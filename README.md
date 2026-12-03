@@ -70,6 +70,18 @@ venv\Scripts\python.exe manage.py test diary
 через `venv\Scripts\python.exe scripts/check.py`. Подготовка окружения и команды
 описаны в [docs/development.md](docs/development.md).
 
+Проверка с отчётом о покрытии кода:
+
+```cmd
+venv\Scripts\python.exe scripts/check.py --coverage
+```
+
+После успешного запуска процент покрытия выводится в консоль. Подробный отчёт
+с подсветкой строк находится в `test-results/coverage/html/index.html`.
+Измеряется Python-код приложения `diary` и настроек `config`, без тестовых файлов
+и миграций. Покрытие JavaScript этой командой не измеряется.
+
+
 В списках препаратов и дневника доступны поиск, фильтрация, сортировка и страницы
 по 20 записей. Параметры сохраняются в URL. Реализация и сценарий защиты задания:
 [docs/search_filter_sort.md](docs/search_filter_sort.md).

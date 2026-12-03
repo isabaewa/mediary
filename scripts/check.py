@@ -18,14 +18,28 @@ def main():
         default='chromium',
         help='Использовать установленный браузер вместо Chromium Playwright.',
     )
+    parser.add_argument(
+        '--coverage', action='store_true', help='Измерить покрытие Python-кода серверными тестами.'
+    )
     args = parser.parse_args()
     commands = [
         ['-m', 'ruff', 'check', '.'],
         ['-m', 'ruff', 'format', '--check', '.'],
         ['manage.py', 'check'],
         ['manage.py', 'makemigrations', '--check', '--dry-run'],
-        ['manage.py', 'test', 'diary'],
     ]
+    if args.coverage:
+        (ROOT / 'test-results' / 'coverage').mkdir(parents=True, exist_ok=True)
+        commands.extend(
+            [
+                ['-m', 'coverage', 'run', 'manage.py', 'test', 'diary'],
+                ['-m', 'coverage', 'report'],
+                ['-m', 'coverage', 'html'],
+                ['-m', 'coverage', 'json'],
+            ]
+        )
+    else:
+        commands.append(['manage.py', 'test', 'diary'])
     env = os.environ.copy()
     if args.browser:
         commands.append(['manage.py', 'test', 'browser_tests'])
