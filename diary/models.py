@@ -34,6 +34,8 @@ class Medication(models.Model):
     start_date = models.DateField(null=True, blank=True, verbose_name='Дата начала курса')
     end_date = models.DateField(null=True, blank=True, verbose_name='Дата окончания курса')
 
+    stopped_on = models.DateField(null=True, blank=True, verbose_name='Курс завершён досрочно')
+
     # Ограничения БД действуют и при записи вне ModelForm.
     class Meta:
         verbose_name = 'Препарат'
@@ -81,9 +83,20 @@ class Medication(models.Model):
             raise ValidationError({'scheduled_times': 'Время приёмов не должно повторяться.'})
 
     @property
+    def is_active_course(self):
+        today = timezone.localdate()
+        return (
+            not self.as_needed
+            and self.stopped_on is None
+            and self.start_date <= today <= self.end_date
+        )
+
+    @property
     def course_status(self):
         if self.as_needed:
             return 'Иногда'
+        if self.stopped_on:
+            return 'Курс завершён досрочно'
         today = timezone.localdate()
         if today < self.start_date:
             return 'Курс ещё не начался'

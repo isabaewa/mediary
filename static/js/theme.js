@@ -1,6 +1,7 @@
 /** Применяем тему до отрисовки страницы, чтобы избежать светлой вспышки. */
 (() => {
     const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    let transitionTimer;
     let saved;
     try {
         saved = localStorage.getItem('mediary-theme');
@@ -22,8 +23,13 @@
     document.addEventListener('DOMContentLoaded', () => {
         apply(document.documentElement.dataset.theme);
         document.querySelector('.theme-toggle').addEventListener('click', () => {
+            clearTimeout(transitionTimer);
+            document.documentElement.classList.add('is-changing-theme');
             saved = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
             apply(saved);
+            transitionTimer = setTimeout(() => {
+                document.documentElement.classList.remove('is-changing-theme');
+            }, 320);
             try {
                 localStorage.setItem('mediary-theme', saved);
             } catch {

@@ -70,6 +70,18 @@ venv\Scripts\python.exe manage.py test diary
 через `venv\Scripts\python.exe scripts/check.py`. Подготовка окружения и команды
 описаны в [docs/development.md](docs/development.md).
 
+Проверка с отчётом о покрытии кода:
+
+```cmd
+venv\Scripts\python.exe scripts/check.py --coverage
+```
+
+После успешного запуска процент покрытия выводится в консоль. Подробный отчёт
+с подсветкой строк находится в `test-results/coverage/html/index.html`.
+Измеряется Python-код приложения `diary` и настроек `config`, без тестовых файлов
+и миграций. Покрытие JavaScript этой командой не измеряется.
+
+
 В списках препаратов и дневника доступны поиск, фильтрация, сортировка и страницы
 по 20 записей. Параметры сохраняются в URL. Реализация и сценарий защиты задания:
 [docs/search_filter_sort.md](docs/search_filter_sort.md).
@@ -95,3 +107,9 @@ venv\Scripts\python.exe manage.py test diary
 Первое открытие сайта перенаправляет на /accounts/login/. Новый пользователь регистрируется через ссылку «Зарегистрироваться». Пароли проверяются средствами Django и сохраняются хешированными. В меню есть «Сменить пароль» и «Выйти».
 
 Для развёртывания новой копии выполнить migrate и зарегистрировать свой аккаунт; локальные пароли и ключи не включены в исходники. Обновление существующей базы описано в [docs/authentication.md](docs/authentication.md). Учебные задания оформлены отдельно: [регистрация и доступ](docs/authentication.md), [Session и Cookies](docs/session_cookies.md).
+
+## Завершение учебного проекта
+
+[Карта ЛЗ 1–15](docs/labs_01_15.md), [ветки и PR для ЛЗ 14](docs/git_workflow_lab14.md), [сборка и запуск ЛЗ 15](docs/final_build.md).
+
+Собрать архив исходников можно командой `venv\Scripts\python.exe scripts/build_release.py`.

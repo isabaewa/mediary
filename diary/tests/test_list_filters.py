@@ -43,6 +43,59 @@ class MedicationListFilterTests(OwnedTestCase):
     def ids(self, response):
         return [record.pk for record in response.context['medications']]
 
+    def test_default_order_groups_active_courses_before_other_medications(self):
+        stopped = self.make_med('Архивный', start=0, end=3)
+        stopped.stopped_on = self.today
+        stopped.save()
+        response = self.get()
+        self.assertEqual(
+            self.ids(response),
+            [
+                self.active.pk,
+                self.upcoming.pk,
+                self.occasional.pk,
+                stopped.pk,
+                self.finished.pk,
+            ],
+        )
+        self.assertTrue(response.context['grouped_by_status'])
+        self.assertEqual(
+            [m.list_group for m in response.context['medications']],
+            [
+                'Активные курсы',
+                'Будущие курсы',
+                'Без курса',
+                'Завершённые курсы',
+                'Завершённые курсы',
+            ],
+        )
+        self.assertFalse(self.get(sort='name_asc').context['grouped_by_status'])
+
+    def test_default_group_order_is_applied_before_pagination(self):
+        for index in range(22):
+            self.make_med(f'Курс {index:02}', start=0, end=2)
+        first = self.get()
+        second = self.get(page=2)
+        self.assertTrue(all(m.is_active_course for m in first.context['medications']))
+        combined = self.ids(first) + self.ids(second)
+        self.assertEqual(len(combined), len(set(combined)))
+        self.assertEqual(
+            set(combined),
+            set(
+                Medication.objects.filter(
+                    owner=self.user,
+                ).values_list('pk', flat=True)
+            ),
+        )
+        self.assertEqual(
+            combined[-3:],
+            [
+                self.upcoming.pk,
+                self.occasional.pk,
+                self.finished.pk,
+            ],
+        )
+
     def test_cyrillic_search_ignores_case_in_name_and_other_text(self):
         for query, expected in [
             ('ёлКА', self.active),

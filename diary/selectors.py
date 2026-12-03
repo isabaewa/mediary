@@ -1,6 +1,6 @@
 """Чтение списков: сначала ограничение владельцем, затем поиск и фильтры."""
 
-from django.db.models import Count, F, Max, Q
+from django.db.models import Case, Count, F, IntegerField, Max, Q, Value, When
 from django.utils import timezone
 
 from .db_functions import UnicodeLower
@@ -16,6 +16,7 @@ def account_summary_for(user):
             'pk',
             filter=Q(
                 as_needed=False,
+                stopped_on__isnull=True,
                 start_date__lte=today,
                 end_date__gte=today,
             ),
@@ -30,6 +31,7 @@ def account_summary_for(user):
 
 
 MEDICATION_ORDERING = {
+    'status_first': ('_course_rank', '_name_lower', 'pk'),
     'name_asc': ('_name_lower', 'pk'),
     'name_desc': ('-_name_lower', '-pk'),
     'start_desc': (F('start_date').desc(nulls_last=True), '_name_lower', 'pk'),
@@ -71,11 +73,23 @@ def medications_for(user, filters):
     if status:
         records = records.filter(as_needed=False)
         if status == 'active':
-            records = records.filter(start_date__lte=today, end_date__gte=today)
+            records = records.filter(
+                start_date__lte=today, end_date__gte=today, stopped_on__isnull=True
+            )
         elif status == 'upcoming':
-            records = records.filter(start_date__gt=today)
+            records = records.filter(start_date__gt=today, stopped_on__isnull=True)
         elif status == 'finished':
-            records = records.filter(end_date__lt=today)
+            records = records.filter(Q(end_date__lt=today) | Q(stopped_on__isnull=False))
+    if filters['sort'] == 'status_first':
+        records = records.annotate(
+            _course_rank=Case(
+                When(as_needed=True, then=Value(2)),
+                When(Q(stopped_on__isnull=False) | Q(end_date__lt=today), then=Value(3)),
+                When(start_date__gt=today, then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        )
     # Набор SQL-полей задан в коде; строка из URL никогда не передаётся в order_by.
     return records.order_by(*MEDICATION_ORDERING[filters['sort']])
 

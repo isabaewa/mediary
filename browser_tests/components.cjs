@@ -107,14 +107,125 @@ const scenarios = {
         assert.equal(await page.locator('.list-result-count').innerText(), 'Найдено: 26 из 26');
     },
 
+    async stopCourses(page) {
+        let nativeDialog = false;
+        page.on('dialog', async dialog => {
+            nativeDialog = true;
+            await dialog.dismiss();
+        });
+        async function snapshot(stage) {
+            if (!config.MEDIARY_TEST_SCREENSHOTS) return;
+            fs.mkdirSync(config.MEDIARY_TEST_SCREENSHOTS, {recursive: true});
+            await page.screenshot({
+                path: path.join(config.MEDIARY_TEST_SCREENSHOTS, `courses-${stage}-${config.MEDIARY_TEST_WIDTH}.png`),
+                fullPage: true,
+            });
+        }
+
+        await page.goto(root + '/medications/');
+        const opener = page.getByRole('button', {name: 'Завершить курс', exact: true});
+        assert.deepEqual(await page.locator('.medication-group-title').allTextContents(), [
+            'Активные курсы', 'Будущие курсы', 'Без курса', 'Завершённые курсы',
+        ]);
+        assert.equal(await page.locator('.medication-group').first().locator('.medication-card').count(), 2);
+        const boxes = page.locator('[name="medications"]');
+        assert.equal(await boxes.count(), 2);
+        assert.equal(await boxes.first().isVisible(), false);
+        assert.equal(await boxes.first().isDisabled(), true);
+        assert.equal(await page.locator('#course-bulk-actions').isVisible(), false);
+        await snapshot('idle');
+
+        await opener.click();
+        const selectAll = page.getByRole('checkbox', {name: 'Выбрать все активные курсы на странице'});
+        assert.equal(await selectAll.isChecked(), false);
+        assert.equal(await selectAll.evaluate(input => input.indeterminate), false);
+        assert.equal(await selectAll.locator('xpath=ancestor::section').locator('.medication-group-title').innerText(), 'Активные курсы');
+        assert.equal(await page.locator('#course-selection-count').innerText(), 'Выбрано: 0');
+        assert.equal(await page.locator('#review-courses').isDisabled(), true);
+        assert.equal(await page.locator('.medication-card.is-unavailable').count(), 3);
+        assert.equal(await page.locator('.medication-card.is-unavailable').first().evaluate(card => card.inert), true);
+        await boxes.first().check();
+        assert.equal(await page.getByRole('button', {name: 'Завершить (1)', exact: true}).isEnabled(), true);
+        assert.equal(await selectAll.isChecked(), false);
+        assert.equal(await selectAll.evaluate(input => input.indeterminate), true);
+        await selectAll.check();
+        assert.equal(await selectAll.evaluate(input => input.indeterminate), false);
+        await selectAll.uncheck();
+        assert.equal(await page.locator('[name="medications"]:checked').count(), 0);
+        assert.equal(await page.locator('#review-courses').isDisabled(), true);
+        await selectAll.check();
+        assert.equal(await page.locator('[name="medications"]:checked').count(), 2);
+        await snapshot('selection');
+
+        await page.getByRole('button', {name: 'Отмена', exact: true}).click();
+        assert.equal(await boxes.first().isVisible(), false);
+        assert.equal(await page.locator('[name="medications"]:checked').count(), 0);
+        assert.equal(await page.locator('.medication-card.is-unavailable').count(), 0);
+        await opener.click();
+        await selectAll.check();
+        await page.getByRole('button', {name: 'Завершить (2)', exact: true}).click();
+        assert.equal(await page.locator('#course-confirmation').isVisible(), true);
+        assert.match(await page.locator('#course-confirmation').innerText(), /История приёмов сохранится/);
+        await snapshot('confirmation');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#course-confirmation').isVisible(), false);
+        assert.equal(await page.locator('[name="medications"]:checked').count(), 2);
+        await page.getByRole('button', {name: 'Завершить (2)', exact: true}).click();
+        await page.getByRole('button', {name: 'Назад', exact: true}).click();
+        await page.getByRole('button', {name: 'Завершить (2)', exact: true}).click();
+        await Promise.all([
+            page.waitForEvent('load'),
+            page.locator('#stop-courses-submit').click(),
+        ]);
+        assert.equal(nativeDialog, false);
+        await page.goto(root + '/medications/?scope=active');
+        assert.equal(await page.locator('.medication-card').count(), 0);
+        await page.goto(root + '/medications/?scope=finished');
+        assert.equal(await page.locator('.medication-card').count(), 3);
+        assert.equal(await page.locator('[name="medications"]').count(), 0);
+        assert.match(await page.locator('.medication-grid').innerText(), /Курс завершён досрочно/);
+        await page.goto(root + '/');
+        assert.equal(await page.locator('.intake-toggle').count(), 0);
+    },
+
+    async singleCourseSelection(page) {
+        await page.goto(root + '/medications/');
+        await page.getByRole('button', {name: 'Завершить курс', exact: true}).click();
+        assert.equal(await page.locator('[name="medications"]').count(), 1);
+        assert.equal(await page.locator('#select-courses').isVisible(), false);
+        await page.locator('[name="medications"]').check();
+        assert.equal(await page.locator('#course-selection-count').innerText(), 'Выбрано: 1');
+        await page.getByRole('button', {name: 'Отмена', exact: true}).click();
+        assert.equal(await page.locator('#select-courses').isVisible(), false);
+
+        // Алфавитный список использует тот же чекбокс без заголовков групп.
+        await page.goto(root + '/medications/?sort=name_asc');
+        await page.getByRole('button', {name: 'Завершить курс', exact: true}).click();
+        assert.equal(await page.locator('#select-courses').isVisible(), false);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.is-selecting').count(), 0);
+    },
+
     async diaryList(page) {
         await page.goto(root + '/diary/');
         const form = page.locator('form[role="search"]');
+        await page.evaluate(() => { window.diaryDocument = true; });
+
+        async function updateList(action) {
+            const [response] = await Promise.all([
+                page.waitForResponse(response => response.ok()
+                    && response.request().headers()['x-diary-fragment'] === '1'),
+                action(),
+            ]);
+            assert.equal(response.request().resourceType(), 'fetch');
+            await page.locator('#diary-list[aria-busy]').waitFor({state: 'detached'});
+            assert.equal(await page.evaluate(() => window.diaryDocument), true);
+        }
         await form.locator('[name="q"]').fill('ГОЛОВНАЯ');
         await form.locator('summary').click();
         await form.locator('[name="sort"]').selectOption('date_asc');
-        await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Применить', exact: true}).click()]);
-        await Promise.all([page.waitForEvent('load'), page.locator('a[rel="next"]').click()]);
+        await updateList(() => form.getByRole('button', {name: 'Применить', exact: true}).click());
+        await updateList(() => page.locator('a[rel="next"]').click());
         assert.equal(new URL(page.url()).searchParams.get('q'), 'ГОЛОВНАЯ');
         assert.equal(await page.locator('tbody tr').count(), 5);
         await form.locator('summary').click();
@@ -125,7 +236,7 @@ const scenarios = {
         await form.locator('[name="pain_min"]').fill('3');
         await form.locator('[name="pain_max"]').fill('7');
         await form.locator('[name="sort"]').selectOption('pain_desc');
-        await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Применить', exact: true}).click()]);
+        await updateList(() => form.getByRole('button', {name: 'Применить', exact: true}).click());
         assert.equal(new URL(page.url()).searchParams.has('page'), false);
         assert.equal(await page.locator('tbody tr').count(), 11);
         assert.match(await page.locator('tbody tr').first().innerText(), /7 \/ 10/);
@@ -133,13 +244,17 @@ const scenarios = {
         await form.locator('summary').click();
         await form.locator('[name="pain_min"]').fill('8');
         await form.locator('[name="pain_max"]').fill('3');
-        await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Применить', exact: true}).click()]);
+        await updateList(() => form.getByRole('button', {name: 'Применить', exact: true}).click());
         assert.equal(await page.locator('[role="alert"]').count(), 1);
         assert.match(await form.locator('.errorlist').innerText(), /Верхняя граница/);
-        await Promise.all([page.waitForEvent('load'), form.getByText('Сбросить', {exact: true}).click()]);
+        await updateList(() => form.getByText('Сбросить', {exact: true}).click());
         assert.equal(await form.locator('[name="q"]').inputValue(), '');
         assert.equal(await form.locator('[name="sort"]').inputValue(), 'date_desc');
         assert.equal(await page.locator('tbody tr').count(), 20);
+        assert.equal(await page.locator('.list-result-count').innerText(), 'Найдено: 26 из 26');
+        await updateList(() => page.goBack());
+        assert.match(await form.locator('.errorlist').innerText(), /Верхняя граница/);
+        await updateList(() => page.goForward());
         assert.equal(await page.locator('.list-result-count').innerText(), 'Найдено: 26 из 26');
     },
     async medication(page) {

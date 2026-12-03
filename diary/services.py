@@ -82,6 +82,10 @@ def sync_intakes(medication):
     if medication.as_needed:
         intakes.filter(taken=False, is_extra=False).delete()
         return
+    if medication.stopped_on:
+        # Завершённый курс не восстанавливает план даже после редактирования.
+        intakes.filter(date__gte=medication.stopped_on, taken=False, is_extra=False).delete()
+        return
     intakes.filter(taken=False, is_extra=False).exclude(
         date__range=(medication.start_date, medication.end_date)
     ).delete()

@@ -7,6 +7,7 @@ from .validators import DIARY_MIN_DATE, validate_diary_date
 
 MEDICATION_SECTIONS = [('all', 'Все'), ('courses', 'Курсы'), ('occasional', 'Без курса')]
 MEDICATION_SORTS = [
+    ('status_first', 'Сначала активные'),
     ('name_asc', 'Название: А–Я'),
     ('name_desc', 'Название: Я–А'),
     ('start_desc', 'Начало курса: сначала новые'),
@@ -54,8 +55,12 @@ class MedicationFilterForm(ListFilterForm):
     section = forms.ChoiceField(choices=MEDICATION_SECTIONS, widget=forms.HiddenInput)
     status = forms.ChoiceField(
         required=False,
-        choices=[('', 'Любой статус'), ('active', 'Активный'),
-                 ('upcoming', 'Ещё не начался'), ('finished', 'Завершён')],
+        choices=[
+            ('', 'Любой статус'),
+            ('active', 'Активный'),
+            ('upcoming', 'Ещё не начался'),
+            ('finished', 'Завершён'),
+        ],
         widget=forms.HiddenInput,
     )
     sort = forms.ChoiceField(label='Сортировка', choices=MEDICATION_SORTS)

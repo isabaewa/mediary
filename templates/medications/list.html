@@ -5,7 +5,15 @@
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
-<div class="section-header"><h2 class="fw-bold page-title-compact">Мои препараты</h2><a href="{% url 'medication_create' %}" class="btn btn-primary btn-sm">Добавить препарат</a></div>
+<div class="section-header">
+    <h2 class="fw-bold page-title-compact">Мои препараты</h2>
+    <div class="medication-header-actions">
+        {% if can_stop_courses %}
+        <button type="button" class="btn btn-light btn-sm" id="manage-courses" aria-expanded="false" aria-controls="course-bulk-actions" hidden>Завершить курс</button>
+        {% endif %}
+        <a href="{% url 'medication_create' %}" class="btn btn-primary btn-sm">Добавить препарат</a>
+    </div>
+</div>
 {# Поиск и настройки отправляются вместе, чтобы сохранять выбранные условия. #}
 <form method="get" class="list-filters medication-list-toolbar" role="search" aria-label="Поиск препаратов">
     {% if filter_form.errors %}
@@ -28,7 +36,7 @@
             <summary>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
                 Фильтры
-                {% if filter_form.scope.value != 'all' or filter_form.sort.value != 'name_asc' %}<span class="list-filter-active" aria-label="Настройки изменены"></span>{% endif %}
+                {% if filter_form.scope.value != 'all' or filter_form.sort.value != 'status_first' %}<span class="list-filter-active" aria-label="Настройки изменены"></span>{% endif %}
             </summary>
             <div class="card list-filter-panel">
                 <label class="form-label" for="{{ filter_form.scope.id_for_label }}">Препараты</label>
@@ -46,13 +54,59 @@
     </div>
 </form>
 {% if not filter_form.errors %}
-<p class="list-result-count" role="status">Найдено: {{ page_obj.paginator.count }} из {{ total_records }}</p>
+<div class="medication-results-row">
+    <p class="list-result-count" role="status">Найдено: {{ page_obj.paginator.count }} из {{ total_records }}</p>
+</div>
 {% endif %}
 {# Общая сетка сохраняет выбранный порядок и между регулярными и разовыми препаратами. #}
 {% if medications %}
-<div class="medication-grid">{% include 'medications/cards.html' with items=medications %}</div>
+<form id="stop-courses" method="post" action="{% url 'medication_stop' %}?{{ request.GET.urlencode }}">
+    {% csrf_token %}
+    {% if can_stop_courses %}
+    <div class="course-bulk-actions" id="course-bulk-actions" hidden>
+        <span id="course-selection-count" role="status">Выбрано: 0</span>
+        <div class="course-bulk-buttons">
+            <button type="button" class="btn btn-primary btn-sm" id="review-courses" disabled>Завершить</button>
+            <button type="button" class="course-action" id="cancel-course-selection">Отмена</button>
+        </div>
+    </div>
+    <div class="course-confirmation" id="course-confirmation" role="region" aria-labelledby="course-confirmation-title" hidden>
+        <div>
+            <strong id="course-confirmation-title">Завершить выбранные курсы?</strong>
+            <p>Оставшееся расписание отменится. История приёмов сохранится.</p>
+        </div>
+        <div class="course-bulk-buttons">
+            <button type="submit" class="btn btn-primary btn-sm" id="stop-courses-submit">Завершить курсы</button>
+            <button type="button" class="course-action" id="back-to-courses">Назад</button>
+        </div>
+    </div>
+    {% endif %}
+    {% if grouped_by_status %}
+        {% regroup medications by list_group as medication_groups %}
+        {% for group in medication_groups %}
+        <section class="medication-group" aria-labelledby="medication-group-{{ forloop.counter }}">
+            <div class="medication-group-heading">
+                <h3 id="medication-group-{{ forloop.counter }}" class="medication-group-title">{{ group.grouper }}</h3>
+                {% if group.grouper == 'Активные курсы' %}
+                    {% include 'medications/select_all_courses.html' %}
+                {% endif %}
+            </div>
+            <div class="medication-grid">{% include 'medications/cards.html' with items=group.list %}</div>
+        </section>
+        {% endfor %}
+    {% else %}
+        {% if can_stop_courses %}
+        <div class="course-select-all-row">{% include 'medications/select_all_courses.html' %}</div>
+        {% endif %}
+        <div class="medication-grid">{% include 'medications/cards.html' with items=medications %}</div>
+    {% endif %}
+</form>
 {% elif not filter_form.errors %}
 <p class="list-empty card">{% if total_records %}По заданным условиям препараты не найдены. Измените поиск или сбросьте фильтры.{% else %}Препаратов пока нет. Добавьте первый препарат.{% endif %}</p>
 {% endif %}
 {% include 'components/pagination.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/medication-list.js' %}" defer></script>
 {% endblock %}

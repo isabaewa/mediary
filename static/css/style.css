@@ -464,6 +464,9 @@ html {
 }
 
 .brand-logo svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 3;
     fill: inherit;
 }
 
@@ -525,6 +528,8 @@ textarea.form-control {
 }
 
 .account-menu summary {
+    box-sizing: border-box;
+    height: 42px;
     display: flex;
     align-items: center;
     gap: 7px;

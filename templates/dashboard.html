@@ -8,7 +8,10 @@
     {# Сводка дневника и переходы к формам. #}
     <div class="col-md-5">
         <div class="card">
-            <h2 class="fw-bold welcome-title">Привет! 👋</h2>
+            <h2 class="fw-bold welcome-title" id="dashboard-greeting" data-name="{{ user.first_name|default:'' }}">
+                <span class="greeting-text">Привет{% if user.first_name %}, {{ user.first_name }}{% endif %}!</span>
+                <span class="greeting-emoji" aria-hidden="true"></span>
+            </h2>
             <p class="text-muted intro-text">Это твой дневник самочувствия на сегодня.</p>
             
             {% if today_entry %}

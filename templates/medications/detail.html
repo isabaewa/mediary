@@ -19,6 +19,7 @@
         </div>
     </div>
     
+    {% if medication.stopped_on %}<p class="text-muted">Курс завершён досрочно {{ medication.stopped_on|date:"d.m.Y" }}. История приёмов сохранена.</p>{% endif %}
     {% if not medication.as_needed %}<p class="text-muted compact-description">Сроки курса лечения: <strong>{{ medication.start_date|date:"d.m.Y" }}</strong> — <strong>{{ medication.end_date|date:"d.m.Y" }}</strong></p>{% endif %}
 </div>
 
