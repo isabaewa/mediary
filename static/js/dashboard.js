@@ -1,5 +1,23 @@
 /** Плановые приёмы: POST → подтверждение сервера → статус кнопки и прогресс. */
 (() => {
+    const greeting = document.getElementById('dashboard-greeting');
+    if (greeting) {
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let text = 'Доброй ночи';
+            if (hour >= 5 && hour < 12) text = 'Доброе утро';
+            else if (hour >= 12 && hour < 18) text = 'Добрый день';
+            else if (hour >= 18) text = 'Добрый вечер';
+            const name = greeting.dataset.name.trim();
+            greeting.querySelector('.greeting-text').textContent =
+                text + (name ? ', ' + name : '') + '!';
+            const daytime = hour >= 5 && hour < 18;
+            greeting.querySelector('.greeting-emoji').textContent = daytime ? '🌞' : '🌙';
+        }
+        updateGreeting();
+        // Обновляем приветствие и в оставленной открытой вкладке.
+        setInterval(updateGreeting, 60000);
+    }
     const intakeForms = [...document.querySelectorAll('.intake-toggle')];
     if (!intakeForms.length || !window.fetch) return;
 

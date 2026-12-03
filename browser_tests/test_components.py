@@ -10,6 +10,49 @@ from .base import BrowserCase
 
 
 class ComponentTests(BrowserCase):
+    def test_single_course_has_no_select_all_control(self):
+        self.run_browser('singleCourseSelection')
+        self.medication.refresh_from_db()
+        self.assertIsNone(self.medication.stopped_on)
+
+    def test_bulk_stop_courses_from_list(self):
+        second = Medication.objects.create(
+            owner=self.user,
+            name='Второй тестовый курс',
+            dosage='Тестовая дозировка',
+            start_date=timezone.localdate(),
+            end_date=timezone.localdate(),
+        )
+        yesterday = timezone.localdate() - timedelta(days=1)
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        Medication.objects.create(
+            owner=self.user,
+            name='Архивный тестовый курс',
+            dosage='1',
+            start_date=yesterday,
+            end_date=yesterday,
+        )
+        Medication.objects.create(
+            owner=self.user,
+            name='Препарат без курса',
+            dosage='1',
+            as_needed=True,
+        )
+        Medication.objects.create(
+            owner=self.user,
+            name='Будущий тестовый курс',
+            dosage='1',
+            start_date=tomorrow,
+            end_date=tomorrow,
+        )
+        self.run_browser('stopCourses')
+        self.medication.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(self.medication.stopped_on, timezone.localdate())
+        self.assertEqual(second.stopped_on, timezone.localdate())
+        self.assertEqual(self.medication.intakes.count(), 1)
+        self.assertTrue(self.medication.intakes.get().taken)
+
     def test_profile_can_be_opened_and_edited_without_losing_session(self):
         self.run_browser('profile')
         self.user.refresh_from_db()

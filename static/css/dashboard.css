@@ -1,13 +1,16 @@
 .extra-intakes {
     border-top: 1px solid var(--line, #e2e8f0);
-    margin-top: 24px;
-    padding-top: 20px;
+    margin-top: 16px;
+    padding-top: 16px;
 }
 
 .quick-open {
     width: 100%;
     box-sizing: border-box;
     gap: 10px;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: .9rem;
 }
 
 .quick-plus {
@@ -55,7 +58,7 @@
 }
 
 .medication-group {
-    padding: 16px 0;
+    padding: 14px 0;
     border-bottom: 1px solid var(--muted-surface, #f1f5f9);
 }
 
@@ -77,7 +80,7 @@
 }
 
 .medication-group .list-group-item {
-    padding: 8px 0 !important;
+    padding: 6px 0 !important;
     border-bottom: 0;
 }
 
@@ -100,8 +103,7 @@
 }
 
 .day-complete.is-hidden {
-    visibility: hidden;
-    opacity: 0;
+    display: none;
 }
 
 .day-progress.is-complete .progress-track {
@@ -156,8 +158,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     border-radius: 50%;
     border: 2px solid var(--line-strong, #cbd5e1);
@@ -310,4 +312,8 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
+}
+.greeting-emoji {
+    font-size: .95em;
+    vertical-align: baseline;
 }

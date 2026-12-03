@@ -76,3 +76,231 @@
     font-weight: normal;
     margin-left: 6px;
 }
+
+.medication-results-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0 14px;
+}
+
+.medication-results-row .list-result-count {
+    margin: 0;
+}
+
+.course-action {
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    font: inherit;
+    font-size: .85rem;
+    color: var(--muted, #64748b);
+    cursor: pointer;
+}
+
+.course-action:hover {
+    color: var(--text, #1e293b);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.course-action:focus-visible {
+    outline: 2px solid var(--primary, #059669);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+.course-action[hidden],
+.course-bulk-actions[hidden],
+.course-confirmation[hidden],
+.course-selection input[hidden] {
+    display: none;
+}
+
+.course-bulk-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--line, #dce5e0);
+}
+
+#course-selection-count {
+    font-size: .85rem;
+    color: var(--muted, #64748b);
+}
+
+.course-bulk-buttons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+}
+
+.course-confirmation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: var(--muted-surface, #eef3f0);
+    border-radius: 12px;
+    font-size: .9rem;
+}
+
+.course-confirmation p {
+    margin: 4px 0 0;
+    color: var(--muted, #64748b);
+    font-size: .85rem;
+}
+
+.course-selection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+}
+
+.is-selecting .course-selection {
+    cursor: pointer;
+}
+
+.course-selection input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary, #009b72);
+    flex-shrink: 0;
+}
+
+.medication-card.is-selected {
+    border-color: var(--primary, #059669);
+    box-shadow: 0 0 0 1px var(--primary, #059669);
+}
+
+@media (max-width: 600px) {
+    .medication-results-row {
+        align-items: baseline;
+    }
+
+    .medication-results-row .course-action {
+        font-size: .8rem;
+        white-space: nowrap;
+    }
+
+    .course-bulk-actions {
+        gap: 8px 14px;
+    }
+
+    .course-bulk-buttons {
+        gap: 14px;
+    }
+
+    .course-confirmation .course-bulk-buttons {
+        margin-left: 0;
+    }
+}
+
+.medication-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.medication-header-actions [hidden] {
+    display: none;
+}
+
+.medication-header-actions #manage-courses {
+    border: 1px solid var(--line-strong, #cbd5e1);
+}
+
+.medication-group + .medication-group {
+    margin-top: 28px;
+}
+
+.medication-group-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--heading, #1e293b);
+}
+
+.medication-status.is-active {
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--green-text, #047857);
+    background: var(--green-surface, #eaf8f2);
+}
+
+.medication-card.is-unavailable {
+    opacity: .4;
+}
+
+@media (max-width: 600px) {
+    .medication-header-actions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .medication-header-actions .btn {
+        padding: 8px 12px;
+        font-size: .8rem;
+    }
+}
+
+.medication-group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.course-select-all-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.course-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    color: var(--text, #334155);
+    font-size: .85rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.course-select-all[hidden] {
+    display: none;
+}
+
+.course-select-all input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--primary, #059669);
+}
+
+#review-courses:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .medication-group-heading {
+        gap: 10px;
+    }
+
+    .course-select-all {
+        font-size: .8rem;
+    }
+}

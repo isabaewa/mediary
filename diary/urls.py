@@ -22,6 +22,7 @@ urlpatterns = [
     # Лекарства CRUD
     path('medications/', views.medication_list_view, name='medication_list'),
     path('medications/add/', views.medication_create_view, name='medication_create'),
+    path('medications/stop/', views.medication_stop_view, name='medication_stop'),
     path('medications/<int:pk>/', views.medication_detail_view, name='medication_detail'),
     path('medications/<int:pk>/edit/', views.medication_update_view, name='medication_update'),
     path('medications/<int:pk>/delete/', views.medication_delete_view, name='medication_delete'),

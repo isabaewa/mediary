@@ -115,6 +115,14 @@ class MedicationForm(forms.ModelForm):
         return data
 
 
+class MedicationStopForm(forms.Form):
+    medications = forms.ModelMultipleChoiceField(queryset=Medication.objects.none())
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['medications'].queryset = Medication.objects.filter(owner=user, as_needed=False)
+
+
 class HealthEntryForm(forms.ModelForm):
     """Форма для дневника самочувствия с валидацией оценки боли"""
 

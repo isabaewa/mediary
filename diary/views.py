@@ -22,7 +22,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from django.views.decorators.vary import vary_on_headers
 
 from .filter_forms import HealthEntryFilterForm, MedicationFilterForm
-from .forms import HealthEntryForm, MedicationForm, QuickIntakeForm
+from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
 from .selectors import health_entries_for, medications_for
 from .services import record_extra_intake, sync_intakes
@@ -40,6 +40,7 @@ def dashboard_view(request):
             medication__owner=request.user,
             date=today,
             medication__as_needed=False,
+            medication__stopped_on__isnull=True,
             is_extra=False,
             medication__start_date__lte=today,
             medication__end_date__gte=today,
@@ -143,6 +144,12 @@ def toggle_intake_status_view(request, pk):
         intake = get_object_or_404(
             MedicationIntake.objects.select_for_update(), pk=pk, medication__owner=request.user
         )
+        if (
+            not intake.is_extra
+            and intake.medication.stopped_on
+            and intake.date >= intake.medication.stopped_on
+        ):
+            return JsonResponse({'error': 'Этот курс уже завершён.'}, status=409)
         # Явный статус защищает повторные запросы от двойного переключения.
         taken = desired == 'true' if desired is not None else not intake.taken
         if taken != intake.taken:
@@ -189,7 +196,7 @@ def medication_list_view(request):
         section = 'all'
     params = request.GET.copy()
     params.setdefault('section', section)
-    params.setdefault('sort', 'name_asc')
+    params.setdefault('sort', 'status_first')
     form = MedicationFilterForm(params)
     records = Medication.objects.filter(owner=request.user)
     total = records.count()
@@ -200,11 +207,18 @@ def medication_list_view(request):
         records = records.none()
     # Разбиваем на страницы уже отфильтрованный и отсортированный список.
     page = Paginator(records, 20).get_page(request.GET.get('page'))
+    grouped_by_status = not form.errors and form.cleaned_data['sort'] == 'status_first'
+    if grouped_by_status:
+        groups = {0: 'Активные курсы', 1: 'Будущие курсы', 2: 'Без курса', 3: 'Завершённые курсы'}
+        for medication in page:
+            medication.list_group = groups[medication._course_rank]
     return render(
         request,
         'medications/list.html',
         {
             'medications': page,
+            'can_stop_courses': any(med.is_active_course for med in page),
+            'grouped_by_status': grouped_by_status,
             'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
             'page_obj': page,
             'filter_form': form,
@@ -212,6 +226,33 @@ def medication_list_view(request):
             'reset_url': reverse('medication_list') + '?section=all',
         },
     )
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def medication_stop_view(request):
+    form = MedicationStopForm(request.POST, user=request.user)
+    if not form.is_valid():
+        return HttpResponseBadRequest('Выберите свои активные курсы для завершения.')
+    today = timezone.localdate()
+    courses = list(
+        form.cleaned_data['medications']
+        .select_for_update()
+        .filter(stopped_on__isnull=True, start_date__lte=today, end_date__gte=today)
+    )
+    ids = [med.pk for med in courses]
+    Medication.objects.filter(pk__in=ids).update(stopped_on=today)
+    MedicationIntake.objects.filter(
+        medication_id__in=ids, date__gte=today, taken=False, is_extra=False
+    ).delete()
+    if ids:
+        messages.success(request, f'Завершено курсов: {len(ids)}. История приёмов сохранена.')
+    else:
+        messages.info(request, 'Выбранные курсы уже не активны.')
+    url = reverse('medication_list')
+    query = request.GET.urlencode()
+    return redirect(f'{url}?{query}' if query else url)
 
 
 @require_POST
@@ -280,9 +321,12 @@ def medication_create_view(request):
 
 
 @login_required
+@transaction.atomic
 def medication_update_view(request, pk):
     """Обновить свой препарат и пересчитать только невыполненный план."""
-    medication = get_object_or_404(Medication, pk=pk, owner=request.user)
+    medication = get_object_or_404(
+        Medication.objects.select_for_update(), pk=pk, owner=request.user
+    )
     if request.method == 'POST':
         form = MedicationForm(request.POST, instance=medication)
         if form.is_valid():
