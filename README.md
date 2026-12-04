@@ -100,7 +100,7 @@ venv\Scripts\python.exe scripts/check.py --coverage
 
 
 ## Session и Cookies
-Выбор раздела хранится в request.session. Вход сохраняется сессионной cookie sessionid; «Запомнить меня» продлевает сессию на 14 дней. Собственная cookie mediary_remember сохраняет предпочтение флажка на 30 дней. Реализация и сценарий демонстрации: [docs/session_cookies.md](docs/session_cookies.md).
+Фильтр и сортировка препаратов хранятся в request.session и восстанавливаются при возвращении через меню. Вход сохраняется сессионной cookie sessionid; «Запомнить меня» продлевает сессию на 14 дней. Собственная cookie mediary_remember сохраняет предпочтение флажка на 30 дней. Реализация и сценарий демонстрации: [docs/session_cookies.md](docs/session_cookies.md).
 
 
 ## Регистрация и вход
@@ -110,6 +110,6 @@ venv\Scripts\python.exe scripts/check.py --coverage
 
 ## Завершение учебного проекта
 
-[Карта ЛЗ 1–15](docs/labs_01_15.md), [ветки и PR для ЛЗ 14](docs/git_workflow_lab14.md), [сборка и запуск ЛЗ 15](docs/final_build.md).
+[Карта ЛЗ 1–15](docs/labs_01_15.md), [пояснения кода и результатов](docs/lab_evidence.md), [ветки и PR для ЛЗ 14](docs/git_workflow_lab14.md), [сборка и запуск ЛЗ 15](docs/final_build.md).
 
 Собрать архив исходников можно командой `venv\Scripts\python.exe scripts/build_release.py`.
