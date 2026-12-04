@@ -1,59 +1,16 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+<link rel="stylesheet" href="{% static 'css/history.css' %}?v=20261204">
+{% endblock %}
 {% block content %}
 <h2 class="fw-bold page-title">История записей и приёмов</h2>
-
-<div class="row">
-    <!-- Архив приёмов -->
-    <div class="col-md-6">
-        <div class="card">
-            <h3 class="fw-bold section-title-primary">Архив приёма лекарств</h3>
-            <div class="history-scroll">
-                {% for intake in all_intakes %}
-                <div class="list-group-item history-row">
-                    <div>
-                        <div class="fw-bold text-body">{{ intake.medication.name }}</div>
-                        <div class="text-muted history-metadata">{{ intake.date|date:"d.m.Y" }} · {% if intake.is_extra or intake.medication.as_needed %}Дополнительно ·{% else %}Приём {{ intake.slot }} ·{% endif %} {% if intake.scheduled_time %}План: {{ intake.scheduled_time|time:"H:i" }}{% else %}Без заданного времени{% endif %}<br>{% if intake.taken_at %}Принято: {{ intake.taken_at|date:"d.m.Y H:i" }}{% elif intake.taken %}Фактическое время не записано{% endif %}</div>{% if intake.reason %}<div class="text-muted reason-note">Причина: {{ intake.reason }}</div>{% endif %}
-                    </div>
-                    {% if intake.taken %}
-                        <span class="badge badge-taken">✓ Принято</span>
-                    {% elif intake.is_overdue %}
-                        <span class="badge badge-missed">Пропущено</span>
-                    {% else %}
-                        <span class="badge badge-pending">Ожидает</span>
-                    {% endif %}
-                </div>
-                {% empty %}
-                <p class="text-muted text-description">История приёмов пуста.</p>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Архив дневника -->
-    <div class="col-md-6">
-        <div class="card">
-            <h3 class="fw-bold section-title-green">Архив записей дневника</h3>
-            <div class="history-scroll">
-                {% for entry in all_entries %}
-                <div class="history-row-bordered">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <a href="{% url 'diary_detail' entry.pk %}" class="fw-bold back-link">
-                            {{ entry.date|date:"d F Y" }}
-                        </a>
-                        <span class="badge badge-muted">Боль: {{ entry.pain_intensity }}/10</span>
-                    </div>
-                    <div class="course-purpose">
-                        <strong>Состояние:</strong> {{ entry.condition }} | <strong>Настроение:</strong> {{ entry.mood }}
-                    </div>
-                    <div class="text-muted intake-note">
-                        Симптомы: {{ entry.symptoms }}
-                    </div>
-                </div>
-                {% empty %}
-                <p class="text-muted text-description">История дневника пуста.</p>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
+<p id="history-list-status" role="status" hidden></p>
+<div id="history-list" data-fetch-list data-status="history-list-status" data-header="X-History-Fragment" tabindex="-1">
+    {% include 'history/list_fragment.html' %}
 </div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/fetch-list.js' %}?v=20261204" defer></script>
 {% endblock %}

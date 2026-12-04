@@ -122,3 +122,38 @@ class HealthEntryFilterForm(ListFilterForm):
         if low is not None and high is not None and low > high:
             self.add_error('pain_max', 'Верхняя граница боли не может быть меньше нижней.')
         return data
+
+
+class HistoryFilterForm(ListFilterForm):
+    """Общий период и поиск для двух разделов личной истории."""
+
+    kind = forms.ChoiceField(
+        choices=[('intakes', 'Приёмы препаратов'), ('entries', 'Дневник самочувствия')],
+        widget=forms.HiddenInput,
+    )
+    date_from = forms.DateField(
+        label='С даты',
+        required=False,
+        input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+    )
+    date_to = forms.DateField(
+        label='По дату',
+        required=False,
+        input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+    )
+
+    def __init__(self, data):
+        super().__init__(data)
+        self.fields['q'].widget.attrs['placeholder'] = (
+            'Симптомы или заметка'
+            if data.get('kind') == 'entries'
+            else 'Препарат или причина приёма'
+        )
+
+    def clean(self):
+        data = super().clean()
+        if data.get('date_from') and data.get('date_to') and data['date_from'] > data['date_to']:
+            self.add_error('date_to', 'Конец периода не может быть раньше начала.')
+        return data

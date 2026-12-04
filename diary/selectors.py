@@ -113,3 +113,22 @@ def health_entries_for(user, filters):
         if value is not None and value != '':
             records = records.filter(**{lookup: value})
     return records.order_by(*HEALTH_ORDERING[filters['sort']])
+
+
+def history_records_for(user, filters):
+    """Ограничить историю владельцем и периодом до постраничного вывода."""
+    if filters['kind'] == 'entries':
+        records = HealthEntry.objects.filter(owner=user, date__lte=timezone.localdate())
+        records = search_text(records, filters['q'], ['symptoms', 'note'])
+        ordering = ('-date', '-pk')
+    else:
+        records = MedicationIntake.objects.filter(
+            medication__owner=user, date__lte=timezone.localdate()
+        ).select_related('medication')
+        records = search_text(records, filters['q'], ['medication__name', 'reason'])
+        ordering = ('-date', '-taken_at', '-scheduled_time', '-pk')
+    if filters.get('date_from'):
+        records = records.filter(date__gte=filters['date_from'])
+    if filters.get('date_to'):
+        records = records.filter(date__lte=filters['date_to'])
+    return records.order_by(*ordering)

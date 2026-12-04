@@ -11,10 +11,10 @@
 </div>
 
 <p id="diary-list-status" role="status" hidden></p>
-<div id="diary-list" tabindex="-1">
+<div id="diary-list" data-fetch-list data-status="diary-list-status" data-header="X-Diary-Fragment" tabindex="-1">
     {% include 'diary/list_fragment.html' %}
 </div>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/diary-list.js' %}" defer></script>
+<script src="{% static 'js/fetch-list.js' %}" defer></script>
 {% endblock %}

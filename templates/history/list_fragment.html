@@ -1,0 +1,46 @@
+<form method="get" class="list-filters history-filters" role="search" aria-label="Поиск по истории">
+    {{ filter_form.kind }}{{ filter_form.kind.errors }}
+    <div class="history-tabs" aria-label="Раздел истории">
+        <a href="{{ history_tabs.intakes }}" class="btn btn-sm {% if kind == 'intakes' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'intakes' %}aria-current="page"{% endif %}>Приёмы препаратов</a>
+        <a href="{{ history_tabs.entries }}" class="btn btn-sm {% if kind == 'entries' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'entries' %}aria-current="page"{% endif %}>Дневник самочувствия</a>
+    </div>
+    {% if filter_form.errors %}<p class="filter-error-summary" role="alert">Проверьте параметры поиска и периода.</p>{% endif %}
+    <div class="history-filter-grid">
+        <div class="filter-field history-search">
+            <label class="form-label" for="{{ filter_form.q.id_for_label }}">{% if kind == 'entries' %}Поиск по дневнику{% else %}Поиск по приёмам{% endif %}</label>
+            {{ filter_form.q }}{{ filter_form.q.errors }}
+        </div>
+        <div class="filter-field"><label class="form-label" for="{{ filter_form.date_from.id_for_label }}">С даты</label>{{ filter_form.date_from }}{{ filter_form.date_from.errors }}</div>
+        <div class="filter-field"><label class="form-label" for="{{ filter_form.date_to.id_for_label }}">По дату</label>{{ filter_form.date_to }}{{ filter_form.date_to.errors }}</div>
+        <div class="history-filter-actions filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Применить</button>
+            <a href="{{ reset_url }}" class="btn btn-light btn-sm">Сбросить</a>
+        </div>
+    </div>
+</form>
+{% if not filter_form.errors %}<p class="list-result-count" role="status">Найдено: {{ page_obj.paginator.count }}</p>{% endif %}
+<section class="card history-results" aria-label="Результаты истории">
+    {% if kind == 'entries' %}
+        {% for entry in all_entries %}
+        <article class="history-record">
+            <div class="history-record-heading"><a href="{% url 'diary_detail' entry.pk %}" class="fw-bold back-link">{{ entry.date|date:"d.m.Y" }}</a><span class="badge badge-muted">Боль: {{ entry.pain_intensity }}/10</span></div>
+            <p><strong>Состояние:</strong> {{ entry.condition }}. <strong>Настроение:</strong> {{ entry.mood }}.</p>
+            <p class="text-muted">Симптомы: {{ entry.symptoms }}</p>
+            {% if entry.note %}<p class="text-muted">Заметка: {{ entry.note }}</p>{% endif %}
+        </article>
+        {% empty %}<p class="list-empty">{% if filter_form.errors %}Исправьте параметры фильтрации.{% else %}Записи не найдены. Измените поиск или период.{% endif %}</p>{% endfor %}
+    {% else %}
+        {% for intake in all_intakes %}
+        <article class="history-record">
+            <div class="history-record-heading">
+                <a href="{% url 'medication_detail' intake.medication_id %}" class="fw-bold back-link">{{ intake.medication.name }}</a>
+                {% if intake.taken %}<span class="badge badge-taken">✓ Принято</span>{% elif intake.is_overdue %}<span class="badge badge-missed">Пропущено</span>{% else %}<span class="badge badge-pending">Ожидает</span>{% endif %}
+            </div>
+            <p class="text-muted">{{ intake.date|date:"d.m.Y" }} · {% if intake.is_extra or intake.medication.as_needed %}Дополнительно{% else %}Приём {{ intake.slot }}{% endif %} · {% if intake.scheduled_time %}План: {{ intake.scheduled_time|time:"H:i" }}{% else %}Без заданного времени{% endif %}</p>
+            {% if intake.taken_at %}<p>Принято: {{ intake.taken_at|date:"d.m.Y H:i" }}</p>{% elif intake.taken %}<p class="text-muted">Фактическое время не записано</p>{% endif %}
+            {% if intake.reason %}<p class="text-muted">Причина: {{ intake.reason }}</p>{% endif %}
+        </article>
+        {% empty %}<p class="list-empty">{% if filter_form.errors %}Исправьте параметры фильтрации.{% else %}Приёмы не найдены. Измените поиск или период.{% endif %}</p>{% endfor %}
+    {% endif %}
+</section>
+{% include 'components/pagination.html' %}
