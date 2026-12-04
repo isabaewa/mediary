@@ -50,3 +50,10 @@ venv\Scripts\python.exe scripts/check.py --coverage --browser --browser-channel 
 ```
 
 После слияния завершённые ветки удаляются; коммиты и pull request остаются в истории.
+
+
+## Доработки истории и материалов ЛЗ 1–15
+
+Ветка feature/history-and-coursework содержит поиск и период общей истории, страницы, Fetch и сохранение фильтров препаратов в Session. Изменения проверены 124 серверными и 28 браузерными тестами. В PR №4 включены также описание реализации и соответствие критериям итоговой СРС.
+
+[Pull request №4](https://github.com/isabaewa/mediary/pull/4)

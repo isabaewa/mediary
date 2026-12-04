@@ -21,10 +21,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from .filter_forms import HealthEntryFilterForm, MedicationFilterForm
+from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFilterForm
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
-from .selectors import health_entries_for, medications_for
+from .selectors import health_entries_for, history_records_for, medications_for
 from .services import record_extra_intake, sync_intakes
 
 
@@ -195,6 +195,13 @@ def medication_list_view(request):
     if section not in ('all', 'courses', 'occasional'):
         section = 'all'
     params = request.GET.copy()
+    # При переходе из меню восстанавливаем настройки списка, но не поисковый текст.
+    if not params:
+        saved = request.session.get('medication_filters', {})
+        if isinstance(saved, dict):
+            for key in ('scope', 'sort'):
+                if key in saved:
+                    params[key] = saved[key]
     params.setdefault('section', section)
     params.setdefault('sort', 'status_first')
     form = MedicationFilterForm(params)
@@ -202,6 +209,11 @@ def medication_list_view(request):
     total = records.count()
     if form.is_valid():
         records = medications_for(request.user, form.cleaned_data)
+        if request.GET:
+            request.session['medication_filters'] = {
+                'scope': form.cleaned_data['scope'] or 'all',
+                'sort': form.cleaned_data['sort'],
+            }
     else:
         # Невалидный URL показывает ошибки, а не расширяет выборку до всех записей.
         records = records.none()
@@ -223,7 +235,7 @@ def medication_list_view(request):
             'page_obj': page,
             'filter_form': form,
             'total_records': total,
-            'reset_url': reverse('medication_list') + '?section=all',
+            'reset_url': reverse('medication_list') + '?scope=all&sort=status_first',
         },
     )
 
@@ -263,6 +275,7 @@ def medication_section_view(request):
     if section not in ('all', 'courses', 'occasional'):
         return HttpResponseBadRequest('Неизвестный раздел.')
     request.session['medication_section'] = section
+    request.session.pop('medication_filters', None)
     # Переключение сохранённого раздела не сбрасывает поиск и сортировку.
     params = {key: request.POST[key] for key in ('q', 'status', 'sort') if request.POST.get(key)}
     if params:
@@ -504,18 +517,42 @@ def diary_delete_view(request, pk):
 
 
 @login_required
+@require_safe
+@never_cache
+@vary_on_headers('X-History-Fragment')
 def history_view(request):
-    """Показать прошлые приёмы и записи дневника текущего пользователя."""
-    all_intakes = (
-        MedicationIntake.objects.filter(
-            medication__owner=request.user, date__lte=timezone.localdate()
+    """Личная история: проверенные фильтры, страницы и HTML-фрагмент для Fetch."""
+    params = request.GET.copy()
+    params.setdefault('kind', 'intakes')
+    form = HistoryFilterForm(params)
+    valid = form.is_valid()
+    kind = form.cleaned_data.get('kind', 'intakes')
+    if valid:
+        records = history_records_for(request.user, form.cleaned_data)
+    else:
+        records = (
+            HealthEntry.objects.none() if kind == 'entries' else MedicationIntake.objects.none()
         )
-        .select_related('medication')
-        .order_by('-date', '-taken_at', '-scheduled_time', '-pk')
-    )
-    all_entries = HealthEntry.objects.filter(owner=request.user).order_by('-date')
+    page = Paginator(records, 20).get_page(params.get('page'))
+    tabs = {}
+    for name in ('intakes', 'entries'):
+        tab_params = params.copy()
+        tab_params['kind'] = name
+        tab_params.pop('page', None)
+        tabs[name] = reverse('history') + '?' + tab_params.urlencode()
     context = {
-        'all_intakes': all_intakes,
-        'all_entries': all_entries,
+        'filter_form': form,
+        'kind': kind,
+        'history_tabs': tabs,
+        'page_obj': page,
+        'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
+        'reset_url': reverse('history') + '?' + urlencode({'kind': kind}),
+        'all_intakes': page.object_list if kind == 'intakes' else MedicationIntake.objects.none(),
+        'all_entries': page.object_list if kind == 'entries' else HealthEntry.objects.none(),
     }
-    return render(request, 'history.html', context)
+    template = (
+        'history/list_fragment.html'
+        if request.headers.get('X-History-Fragment') == '1'
+        else 'history.html'
+    )
+    return render(request, template, context)

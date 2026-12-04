@@ -16,6 +16,86 @@ async function waitForProgress(page, value) {
 }
 
 const scenarios = {
+    async savedFilters(page) {
+        await page.goto(root + '/medications/');
+        const form = page.locator('form[role="search"]');
+        await form.locator('summary').click();
+        await form.locator('[name="scope"]').selectOption('active');
+        await form.locator('[name="sort"]').selectOption('name_desc');
+        await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name:'Применить', exact:true}).click()]);
+        await page.locator('.primary-nav').getByRole('link', {name:'Дневник', exact:true}).click();
+        await page.locator('.primary-nav').getByRole('link', {name:'Препараты', exact:true}).click();
+        assert.equal(await form.locator('[name="scope"]').inputValue(), 'active');
+        assert.equal(await form.locator('[name="sort"]').inputValue(), 'name_desc');
+        await form.locator('summary').click();
+        await Promise.all([page.waitForEvent('load'), form.getByRole('link', {name:'Сбросить', exact:true}).click()]);
+        await page.goto(root + '/diary/');
+        await page.goto(root + '/medications/');
+        assert.equal(await form.locator('[name="scope"]').inputValue(), 'all');
+        assert.equal(await form.locator('[name="sort"]').inputValue(), 'status_first');
+    },
+
+    async historyList(page) {
+        await page.goto(root + '/history/');
+        await page.evaluate(() => { window.historyDocument = true; });
+        const form = page.locator('form[role="search"]');
+        async function update(action) {
+            const [response] = await Promise.all([
+                page.waitForResponse(r => r.request().headers()['x-history-fragment'] === '1'), action(),
+            ]);
+            assert.equal(response.request().resourceType(), 'fetch');
+            await page.locator('#history-list[aria-busy]').waitFor({state:'detached'});
+            assert.equal(await page.evaluate(() => window.historyDocument), true);
+        }
+        await form.locator('[name="q"]').fill('ПРОВЕРКА');
+        await form.locator('[name="date_from"]').fill(config.MEDIARY_TEST_DATE_FROM);
+        await form.locator('[name="date_to"]').fill(config.MEDIARY_TEST_DATE_TO);
+        await update(() => form.getByRole('button', {name:'Применить', exact:true}).click());
+        assert.equal(await page.locator('.history-record').count(), 20);
+        if (config.MEDIARY_TEST_SCREENSHOTS) {
+            fs.mkdirSync(config.MEDIARY_TEST_SCREENSHOTS, {recursive:true});
+            await page.screenshot({path:path.join(config.MEDIARY_TEST_SCREENSHOTS, `history-filtered-${config.MEDIARY_TEST_WIDTH}.png`),fullPage:true});
+        }
+        await update(() => page.locator('a[rel="next"]').click());
+        assert.equal(await page.locator('.history-record').count(), 5);
+        assert.equal(new URL(page.url()).searchParams.get('date_from'), config.MEDIARY_TEST_DATE_FROM);
+        await update(() => page.goBack());
+        assert.equal(await page.locator('.history-record').count(), 20);
+        await update(() => form.getByRole('link', {name:'Дневник самочувствия',exact:true}).click());
+        assert.equal(await page.locator('.history-record').count(), 20);
+        assert.equal(new URL(page.url()).searchParams.get('kind'), 'entries');
+        assert.equal(new URL(page.url()).searchParams.has('page'), false);
+        await form.locator('[name="date_to"]').fill('2000-01-01');
+        await update(() => form.getByRole('button', {name:'Применить',exact:true}).click());
+        assert.equal(await page.getByRole('alert').count(), 1);
+        assert.equal(await page.locator('.history-record').count(), 0);
+        await update(() => form.getByRole('link', {name:'Сбросить',exact:true}).click());
+        const before = await page.locator('.history-record').first().innerText();
+        await page.route('**/history/?**', route => route.abort());
+        await form.locator('[name="q"]').fill('Проверка');
+        await form.getByRole('button', {name:'Применить',exact:true}).click();
+        await page.getByText('Не удалось загрузить записи. Повторите действие.', {exact:true}).waitFor();
+        assert.equal(await page.locator('.history-record').first().innerText(), before);
+        await page.unroute('**/history/?**');
+        await update(() => form.getByRole('button', {name:'Применить',exact:true}).click());
+        assert.equal(await page.locator('#history-list-status').isVisible(), false);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    },
+
+    async historyNative(page) {
+        await page.goto(root + '/history/');
+        const form = page.locator('form[role="search"]');
+        await form.locator('[name="q"]').fill('Проверка');
+        await form.locator('[name="date_to"]').fill(config.MEDIARY_TEST_DATE_TO);
+        await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name:'Применить',exact:true}).click()]);
+        assert.equal(await page.locator('.history-record').count(), 20);
+        await Promise.all([page.waitForEvent('load'), page.locator('a[rel="next"]').click()]);
+        assert.equal(await page.locator('.history-record').count(), 5);
+        await Promise.all([page.waitForEvent('load'), form.getByRole('link', {name:'Дневник самочувствия',exact:true}).click()]);
+        assert.equal(new URL(page.url()).searchParams.get('kind'), 'entries');
+        assert.equal(await page.locator('.history-record').count(), 20);
+    },
+
     async profile(page) {
         await page.goto(root + '/');
         const themeButton = page.locator('.theme-toggle');
@@ -363,7 +443,7 @@ async function main() {
         const context = await browser.newContext({
             viewport: {width: Number(config.MEDIARY_TEST_WIDTH), height: Number(config.MEDIARY_TEST_HEIGHT)},
             reducedMotion: 'reduce', timezoneId: 'America/New_York',
-            javaScriptEnabled: scenario !== 'native',
+            javaScriptEnabled: !['native', 'historyNative'].includes(scenario),
         });
         await context.addCookies([{
             name: config.MEDIARY_TEST_COOKIE_NAME,

@@ -10,6 +10,35 @@ from .base import BrowserCase
 
 
 class ComponentTests(BrowserCase):
+    def test_medication_filters_survive_navigation_and_reset(self):
+        self.run_browser('savedFilters')
+
+    def prepare_history(self):
+        today = timezone.localdate()
+        self.medication.name = 'Демонстрационный курс'
+        self.medication.save()
+        for offset in range(1, 26):
+            day = today - timedelta(days=offset)
+            MedicationIntake.objects.create(
+                medication=self.medication, date=day, reason='Проверка истории'
+            )
+            HealthEntry.objects.create(
+                owner=self.user,
+                date=day,
+                mood='Хорошее',
+                condition='Нормальное',
+                symptoms='Проверка истории',
+                pain_intensity=2,
+            )
+
+    def test_history_filters_pages_fetch_back_and_retry(self):
+        self.prepare_history()
+        self.run_browser('historyList')
+
+    def test_history_filters_work_without_javascript(self):
+        self.prepare_history()
+        self.run_browser('historyNative')
+
     def test_single_course_has_no_select_all_control(self):
         self.run_browser('singleCourseSelection')
         self.medication.refresh_from_db()

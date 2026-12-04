@@ -1,8 +1,8 @@
 (() => {
-    const list = document.getElementById('diary-list');
+    const list = document.querySelector('[data-fetch-list]');
     if (!list || !window.fetch || !window.AbortController) return;
 
-    const status = document.getElementById('diary-list-status');
+    const status = document.getElementById(list.dataset.status);
     const listPath = location.pathname;
     let pendingRequest;
 
@@ -17,7 +17,7 @@
 
         try {
             const response = await fetch(url, {
-                headers: {'X-Diary-Fragment': '1'},
+                headers: {[list.dataset.header]: '1'},
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error('List request failed');
@@ -72,7 +72,7 @@
     });
 
     list.addEventListener('click', event => {
-        const link = event.target.closest('.list-pagination a, .filter-actions a');
+        const link = event.target.closest('.list-pagination a, .filter-actions a, .history-tabs a');
         if (!link || event.button !== 0 || event.ctrlKey || event.metaKey
             || event.shiftKey || event.altKey) return;
 
