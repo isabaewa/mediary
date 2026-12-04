@@ -1,18 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/medications.css' %}">
+<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=20261204-course-controls">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
 <div class="section-header">
     <h2 class="fw-bold page-title-compact">Мои препараты</h2>
-    <div class="medication-header-actions">
-        {% if can_stop_courses %}
-        <button type="button" class="btn btn-light btn-sm" id="manage-courses" aria-expanded="false" aria-controls="course-bulk-actions" hidden>Завершить курс</button>
-        {% endif %}
-        <a href="{% url 'medication_create' %}" class="btn btn-primary btn-sm">Добавить препарат</a>
-    </div>
+    <a href="{% url 'medication_create' %}" class="btn btn-primary btn-sm">Добавить препарат</a>
 </div>
 {# Поиск и настройки отправляются вместе, чтобы сохранять выбранные условия. #}
 <form method="get" class="list-filters medication-list-toolbar" role="search" aria-label="Поиск препаратов">
@@ -88,7 +83,7 @@
             <div class="medication-group-heading">
                 <h3 id="medication-group-{{ forloop.counter }}" class="medication-group-title">{{ group.grouper }}</h3>
                 {% if group.grouper == 'Активные курсы' %}
-                    {% include 'medications/select_all_courses.html' %}
+                    {% include 'medications/course_controls.html' %}
                 {% endif %}
             </div>
             <div class="medication-grid">{% include 'medications/cards.html' with items=group.list %}</div>
@@ -96,7 +91,7 @@
         {% endfor %}
     {% else %}
         {% if can_stop_courses %}
-        <div class="course-select-all-row">{% include 'medications/select_all_courses.html' %}</div>
+        <div class="course-controls-row">{% include 'medications/course_controls.html' %}</div>
         {% endif %}
         <div class="medication-grid">{% include 'medications/cards.html' with items=medications %}</div>
     {% endif %}

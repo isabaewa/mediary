@@ -206,19 +206,41 @@
     }
 }
 
-.medication-header-actions {
+/* Действие относится к активным курсам, а не к заголовку всей страницы. */
+.course-controls {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
-.medication-header-actions [hidden] {
+.course-manage {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--green-border, #a7d8c3);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--green-text, #047857);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.course-manage:hover {
+    background: var(--green-surface, #eaf8f2);
+}
+
+.course-manage:focus-visible {
+    outline: 2px solid var(--primary, #059669);
+    outline-offset: 3px;
+}
+
+.course-manage[hidden] {
     display: none;
-}
-
-.medication-header-actions #manage-courses {
-    border: 1px solid var(--line-strong, #cbd5e1);
 }
 
 .medication-group + .medication-group {
@@ -243,18 +265,6 @@
     opacity: .4;
 }
 
-@media (max-width: 600px) {
-    .medication-header-actions {
-        width: 100%;
-        gap: 8px;
-    }
-
-    .medication-header-actions .btn {
-        padding: 8px 12px;
-        font-size: .8rem;
-    }
-}
-
 .medication-group-heading {
     display: flex;
     align-items: center;
@@ -263,9 +273,10 @@
     margin-bottom: 12px;
 }
 
-.course-select-all-row {
+.course-controls-row {
     display: flex;
     justify-content: flex-end;
+    margin-bottom: 12px;
 }
 
 .course-select-all {
@@ -300,7 +311,8 @@
         gap: 10px;
     }
 
-    .course-select-all {
+    .course-select-all,
+    .course-manage {
         font-size: .8rem;
     }
 }
