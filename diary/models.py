@@ -20,7 +20,7 @@ class Medication(models.Model):
     )
     name = models.CharField(max_length=100, verbose_name='Название препарата')
     purpose = models.CharField(max_length=200, blank=True, verbose_name='Назначение')
-    as_needed = models.BooleanField(default=False, verbose_name='Иногда')
+    as_needed = models.BooleanField(default=False, verbose_name='По необходимости')
     daily_doses = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(12)],
@@ -94,7 +94,7 @@ class Medication(models.Model):
     @property
     def course_status(self):
         if self.as_needed:
-            return 'Иногда'
+            return 'По необходимости'
         if self.stopped_on:
             return 'Курс завершён досрочно'
         today = timezone.localdate()

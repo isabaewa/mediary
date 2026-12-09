@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261209-cleanup">
 {% endblock %}
 {% block content %}
 <div class="row form-row-centered">
@@ -11,15 +11,14 @@
                 {{ title }}
             </h2>
             
-            <form method="post" id="mainForm" novalidate>
+            <form method="post" id="mainForm" data-edit-form novalidate>
                 {% csrf_token %}
                 
                 {% if form.errors %}
-                <div role="alert" class="text-error">
+                <div role="alert" class="form-error-summary text-error" tabindex="-1" data-form-errors>
+                    <p>Проверьте выделенные поля.</p>
                     {{ form.non_field_errors }}
-                    {% for field in form %}{% for error in field.errors %}
-                    <p>{{ field.label }}: {{ error }}</p>
-                    {% endfor %}{% endfor %}
+                    {% for field in form.hidden_fields %}{{ field.errors }}{% endfor %}
                 </div>
                 {% endif %}
                 {# form_kind передаётся представлением; поля и JS выбираются согласованно. #}
@@ -31,7 +30,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary form-submit">{% if form_kind == 'medication' %}{% if form.instance.pk %}Сохранить изменения{% else %}Добавить препарат{% endif %}{% else %}Сохранить запись{% endif %}</button>
-                    <a href="{% if form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn btn-light form-cancel">Отмена</a>
+                    <a href="{% if form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn form-cancel">Отмена</a>
                 </div>
             </form>
         </div>
@@ -42,8 +41,9 @@
 
 {% block extra_js %}
 {% if form_kind == 'medication' %}
-<script src="{% static 'js/medication-form.js' %}" defer></script>
+<script src="{% static 'js/medication-form.js' %}?v=20261209-cleanup" defer></script>
 {% else %}
 <script src="{% static 'js/health-entry.js' %}" defer></script>
 {% endif %}
+<script src="{% static 'js/form-feedback.js' %}" defer></script>
 {% endblock %}

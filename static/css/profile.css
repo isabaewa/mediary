@@ -166,7 +166,7 @@
 }
 
 .profile-stat:focus-visible, .profile-cancel:focus-visible, .profile-recent a:focus-visible {
-    outline: 3px solid #6ee7b7;
+    outline: 3px solid var(--focus, #27866f);
     outline-offset: 3px;
 }
 

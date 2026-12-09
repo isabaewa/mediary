@@ -8,6 +8,10 @@
     const rows = [...form.querySelectorAll('.dose-slot')];
     const steps = [...form.querySelectorAll('.dose-step')];
     const schedule = form.querySelector('#schedule-details');
+    const startDate = form.querySelector('[name="start_date"]');
+    const endDate = form.querySelector('[name="end_date"]');
+    const duration = form.querySelector('#course-duration');
+    const dayFormat = new Intl.NumberFormat('ru-RU', {style: 'unit', unit: 'day', unitDisplay: 'long'});
     const regularFields = [
         ...form.querySelectorAll('.regular-only'),
         form.querySelector('#daily-count-field'),
@@ -28,6 +32,16 @@
         });
     }
 
+    function updateDuration() {
+        // ISO-даты считаются в UTC, чтобы переходы летнего времени не меняли число дней.
+        const days = (Date.parse(endDate.value) - Date.parse(startDate.value)) / 86400000 + 1;
+        const visible = !isOccasional() && Number.isFinite(days) && days >= 1;
+        duration.hidden = !visible;
+        duration.textContent = visible ? `Курс: ${dayFormat.format(days)}` : '';
+    }
+    startDate.addEventListener('input', updateDuration);
+    endDate.addEventListener('input', updateDuration);
+
     function updateMode() {
         const occasional = isOccasional();
         regularFields.forEach(container => {
@@ -37,6 +51,7 @@
             });
         });
         updateCount();
+        updateDuration();
     }
 
     // И кнопки, и ручной ввод используют один обработчик пересчёта слотов.
@@ -64,19 +79,6 @@
         });
         updateClear();
     });
-
-    // Время предлагается только для нового курса и никогда не заменяет введённое.
-    if (schedule.dataset.new === 'true') {
-        schedule.addEventListener('toggle', () => {
-            if (!schedule.open || schedule.dataset.suggested || isOccasional()) return;
-            const firstTime = form.querySelector('#id_dose_time_1');
-            if (!firstTime.value) {
-                firstTime.value = '07:00';
-                firstTime.dispatchEvent(new Event('input', {bubbles: true}));
-            }
-            schedule.dataset.suggested = 'true';
-        });
-    }
 
     // При ошибке серверной проверки восстанавливаем состояние из полей Django.
     updateMode();

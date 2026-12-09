@@ -10,7 +10,7 @@
             <span class="badge bg-primary space-bottom-8">{{ medication.course_status }}</span>
             <h2 class="fw-bold list-title">{{ medication.name }}</h2>
             <p><strong>Назначение:</strong> {{ medication.purpose|default:"Не указано" }}</p>
-            <p class="text-muted">{% if medication.as_needed %}Иногда{% else %}Приёмов в день: {{ medication.daily_doses }}{% endif %}</p>
+            <p class="text-muted">{% if medication.as_needed %}По необходимости{% else %}Приёмов в день: {{ medication.daily_doses }}{% endif %}</p>
             <p class="text-muted medication-summary">{{ medication.dosage }}{% if medication.frequency %} · {{ medication.frequency }}{% endif %}</p>
         </div>
         <div class="d-flex gap-2">

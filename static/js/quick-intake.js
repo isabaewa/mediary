@@ -7,7 +7,6 @@
     const medication = form.querySelector('[name="medication"]');
     const toggleButton = form.querySelector('#quick-new');
     const takenAt = form.querySelector('[name="taken_at"]');
-    const submitButton = form.querySelector('[type="submit"]');
     const medications = JSON.parse(document.getElementById('quick-medication-data').textContent);
 
     function updateMode() {
@@ -31,6 +30,7 @@
     toggleButton.addEventListener('click', () => {
         mode.value = mode.value === 'new' ? 'existing' : 'new';
         updateMode();
+        mode.dispatchEvent(new Event('change', {bubbles: true}));
         (mode.value === 'new' ? form.querySelector('[name="name"]') : medication).focus();
     });
     medication.addEventListener('change', updateDosage);
@@ -52,13 +52,16 @@
             const now = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
             takenAt.max = now;
             if (!takenAt.dataset.edited) takenAt.value = now;
+            form.dispatchEvent(new Event('form:baseline'));
             dialog.showModal();
         });
         takenAt.addEventListener('input', () => { takenAt.dataset.edited = 'true'; });
         dialog.querySelector('.quick-close').addEventListener('click', () => dialog.close());
     }
 
-    // Нативная валидация проходит до submit; после неё блокируем повторную отправку.
-    form.addEventListener('submit', () => { submitButton.disabled = true; });
-    window.addEventListener('pageshow', () => { submitButton.disabled = false; });
+    form.addEventListener('reset', () => queueMicrotask(() => {
+        delete takenAt.dataset.edited;
+        updateMode();
+        updateDosage();
+    }));
 })();

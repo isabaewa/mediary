@@ -3,10 +3,11 @@
 <div class="mb-3">
     <label class="form-label" for="id_date">Дата записи</label>
     {{ form.date }}
+    {% include "components/field_errors.html" with field=form.date %}
 </div>
 
 <div class="mb-3">
-    <label class="form-label" for="id_mood">Ваше настроение сегодня</label>
+    <label class="form-label" for="id_mood">Настроение</label>
     <div class="native-choice">{{ form.mood }}</div>
     <div class="choice-buttons" role="group" aria-label="Настроение" hidden>
         <button type="button" class="mood-btn m-v1" data-val="Очень плохое">😢 Очень плохое</button>
@@ -15,6 +16,7 @@
         <button type="button" class="mood-btn m-v4" data-val="Хорошее">🙂 Хорошее</button>
         <button type="button" class="mood-btn m-v5" data-val="Отличное">😁 Отличное</button>
     </div>
+    {% include "components/field_errors.html" with field=form.mood %}
 </div>
 
 <div class="mb-3">
@@ -25,12 +27,14 @@
         <button type="button" class="cond-btn c-v2 condition-choice" data-val="Нормальное">Нормальное</button>
         <button type="button" class="cond-btn c-v3 condition-choice" data-val="Отличное">Отличное</button>
     </div>
+    {% include "components/field_errors.html" with field=form.condition %}
 </div>
 
 <p id="condition-support" class="support-note" aria-live="polite" hidden></p>
 <fieldset class="mb-3 pain-question">
     <legend class="form-label">Есть ли боль?</legend>
     {{ form.has_pain }}
+    {% include "components/field_errors.html" with field=form.has_pain %}
 </fieldset>
 <div class="mb-3" id="pain-details">
     <label class="form-label" for="id_pain_intensity">Интенсивность боли: <span id="pain_num" class="pain-number">0</span> / 10</label>
@@ -41,13 +45,16 @@
         {% endfor %}
         <button type="button" class="pain-block p-b" data-val="10">10</button>
     </div>
+    {% include "components/field_errors.html" with field=form.pain_intensity %}
 </div>
 
 <div class="mb-3">
     <label class="form-label" for="id_symptoms">Какие симптомы беспокоят?</label>
     {{ form.symptoms }}
+    {% include "components/field_errors.html" with field=form.symptoms %}
 </div>
 <div class="mb-3">
     <label class="form-label" for="id_note">Дополнительная заметка</label>
     {{ form.note }}
+    {% include "components/field_errors.html" with field=form.note %}
 </div>

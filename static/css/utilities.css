@@ -1,4 +1,4 @@
-/* Shared presentation classes used by the templates. */
+/* Общие классы оформления, используемые шаблонами. */
 .badge.badge-muted {
     background-color: var(--muted, #64748b);
     font-size: 0.75rem;

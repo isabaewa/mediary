@@ -25,9 +25,10 @@ from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFi
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
 from .selectors import health_entries_for, history_records_for, medications_for
-from .services import record_extra_intake, sync_intakes
+from .services import record_extra_intake, stop_courses, sync_intakes
 
 
+# Главная и отметки приёмов
 @login_required
 def dashboard_view(request):
     """Собрать дневник и плановые приёмы текущего пользователя за сегодня."""
@@ -116,7 +117,7 @@ def quick_intake_view(request):
 @require_POST
 @login_required
 def record_as_needed_view(request, pk):
-    """Записать приём существующего препарата «Иногда» текущим временем."""
+    """Записать приём существующего препарата «По необходимости» текущим временем."""
     try:
         intake = record_extra_intake(
             owner=request.user,
@@ -188,6 +189,7 @@ def toggle_intake_status_view(request, pk):
     return redirect('dashboard')
 
 
+# Препараты: список и операции с курсами
 @login_required
 def medication_list_view(request):
     """Показать свои препараты: GET-поиск, фильтры, стабильный порядок и страницы."""
@@ -242,24 +244,17 @@ def medication_list_view(request):
 
 @login_required
 @require_POST
-@transaction.atomic
 def medication_stop_view(request):
+    """Проверить выбранные препараты и передать завершение курсов сервису."""
     form = MedicationStopForm(request.POST, user=request.user)
     if not form.is_valid():
         return HttpResponseBadRequest('Выберите свои активные курсы для завершения.')
-    today = timezone.localdate()
-    courses = list(
-        form.cleaned_data['medications']
-        .select_for_update()
-        .filter(stopped_on__isnull=True, start_date__lte=today, end_date__gte=today)
+    count = stop_courses(
+        owner=request.user,
+        medication_ids=form.cleaned_data['medications'].values_list('pk', flat=True),
     )
-    ids = [med.pk for med in courses]
-    Medication.objects.filter(pk__in=ids).update(stopped_on=today)
-    MedicationIntake.objects.filter(
-        medication_id__in=ids, date__gte=today, taken=False, is_extra=False
-    ).delete()
-    if ids:
-        messages.success(request, f'Завершено курсов: {len(ids)}. История приёмов сохранена.')
+    if count:
+        messages.success(request, f'Завершено курсов: {count}. История приёмов сохранена.')
     else:
         messages.info(request, 'Выбранные курсы уже не активны.')
     url = reverse('medication_list')
@@ -317,11 +312,11 @@ def medication_create_view(request):
                 medication.owner = request.user
                 medication.save()
                 sync_intakes(medication)
-            messages.success(request, f'Курс «{medication.name}» добавлен!')
+            messages.success(request, f'Препарат «{medication.name}» добавлен!')
             return redirect('medication_list')
     else:
         today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
-        form = MedicationForm(initial={'start_date': today_str, 'end_date': today_str})
+        form = MedicationForm(initial={'start_date': today_str})
     return render(
         request,
         'form.html',
@@ -375,6 +370,7 @@ def medication_delete_view(request, pk):
     return render(request, 'medications/confirm_delete.html', {'medication': medication})
 
 
+# Дневник самочувствия
 def diary_search_excerpt(entry, query):
     """Вернуть один фрагмент вокруг первого совпадения."""
     for label, value in (('Симптомы', entry.symptoms), ('Заметка', entry.note)):
@@ -516,6 +512,7 @@ def diary_delete_view(request, pk):
     return render(request, 'diary/confirm_delete.html', {'entry': entry})
 
 
+# Общая история
 @login_required
 @require_safe
 @never_cache

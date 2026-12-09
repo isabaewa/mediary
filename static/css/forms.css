@@ -19,13 +19,10 @@
 }
 
 #id_intake_mode {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr);
     gap: 8px;
-    max-width: 320px;
-}
-
-#id_intake_mode > div {
-    flex: 1;
+    max-width: 420px;
 }
 
 #id_intake_mode label {
@@ -50,6 +47,24 @@
 
 #id_intake_mode input {
     accent-color: var(--primary, #059669);
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.form-grid:has(> #daily-count-field[hidden]) {
+    grid-template-columns: 1fr;
+}
+
+.intake-mode-hint {
+    margin: 8px 0 0;
+    color: var(--muted, #59685e);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+
+.intake-mode:has(input[value="regular"]:checked) [data-mode-hint="occasional"],
+.intake-mode:has(input[value="occasional"]:checked) [data-mode-hint="regular"] {
+    display: none;
 }
 
 .dose-counter {
@@ -81,7 +96,7 @@
 }
 
 .dose-step:focus-visible {
-    outline: 3px solid #6ee7b7;
+    outline: 3px solid var(--focus, #27866f);
     outline-offset: 2px;
 }
 
@@ -111,16 +126,6 @@
     font-size: .78rem;
     font-weight: 400;
     margin-left: 6px;
-}
-
-.time-control {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.time-control input {
-    min-width: 0;
 }
 
 .time-control button {
@@ -191,7 +196,7 @@
 .pain-block.p-b {
     padding: 0;
     min-height: 44px;
-    color: var(--heading, #1e293b);
+    color: #28382f;
     background: hsl(var(--pain-hue) 76% 90%);
     border-color: hsl(var(--pain-hue) 55% 75%);
 }
@@ -201,7 +206,7 @@
     border-color: var(--text, #334155);
     outline: 2px solid var(--text, #334155);
     outline-offset: 2px;
-    color: var(--heading, #1e293b);
+    color: #28382f;
     transform: none;
 }
 
@@ -283,55 +288,83 @@
     box-shadow: 0 4px 6px rgba(0,0,0,0.04);
 }
 
-.mood-btn.m-v1.active {
-    border-color: #ef4444 !important;
-    background-color: #ef4444 !important;
-    color: #fff !important;
+.mood-btn, .cond-btn {
+    color: var(--text);
+    --choice-surface: var(--green-surface);
+    --choice-text: var(--green-dark);
+    --choice-border: var(--green-text);
+}
+.mood-btn.m-v1, .cond-btn.c-v1 {
+    --choice-surface: #fbecea;
+    --choice-text: #942e2b;
+    --choice-border: #ba6661;
+}
+.mood-btn.m-v2 {
+    --choice-surface: #fff0e4;
+    --choice-text: #88400e;
+    --choice-border: #b57948;
+}
+.mood-btn.m-v3, .cond-btn.c-v2 {
+    --choice-surface: var(--muted-surface);
+    --choice-text: var(--heading);
+    --choice-border: var(--muted);
+}
+.mood-btn.active, .cond-btn.active {
+    background: var(--choice-surface);
+    color: var(--choice-text);
+    border-color: var(--choice-border);
+}
+[data-theme="dark"] .mood-btn.m-v1, [data-theme="dark"] .cond-btn.c-v1 {
+    --choice-surface: #452a26;
+    --choice-text: #ffc7bc;
+    --choice-border: #c77867;
+}
+[data-theme="dark"] .mood-btn.m-v2 {
+    --choice-surface: #3f3023;
+    --choice-text: #f0c798;
+    --choice-border: #b68c58;
 }
 
-.mood-btn.m-v2.active {
-    border-color: #f97316 !important;
-    background-color: #f97316 !important;
-    color: #fff !important;
+.form-control:focus-visible, .form-select:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+.form-control[aria-invalid="true"]:focus-visible, .form-select[aria-invalid="true"]:focus-visible {
+    outline-color: var(--danger);
 }
 
-.mood-btn.m-v3.active {
-    border-color: var(--muted, #64748b) !important;
-    background-color: var(--muted, #64748b) !important;
-    color: #fff !important;
+.field-error {
+    margin-top: 6px;
+    color: var(--danger-text);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+.field-error .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.form-control[aria-invalid="true"], .form-select[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+.mb-3:has([aria-invalid="true"]) .choice-buttons,
+.mb-3:has([aria-invalid="true"]) .pain-options {
+    outline: 1px solid var(--danger);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+.form-error-summary {
+    margin-bottom: 16px;
+    font-size: .9rem;
+}
+.form-error-summary p {
+    margin: 0 0 6px;
+}
+.form-error-summary:focus {
+    outline: none;
 }
 
-.mood-btn.m-v4.active {
-    border-color: #10b981 !important;
-    background-color: #10b981 !important;
-    color: #fff !important;
-}
-
-.mood-btn.m-v5.active {
-    border-color: var(--primary, #059669) !important;
-    background-color: var(--primary, #059669) !important;
-    color: #fff !important;
-}
-
-.cond-btn.c-v1.active {
-    border-color: #ef4444 !important;
-    background-color: #ef4444 !important;
-    color: #fff !important;
-}
-
-.cond-btn.c-v2.active {
-    border-color: var(--muted, #64748b) !important;
-    background-color: var(--muted, #64748b) !important;
-    color: #fff !important;
-}
-
-.cond-btn.c-v3.active {
-    border-color: var(--primary, #059669) !important;
-    background-color: var(--primary, #059669) !important;
-    color: #fff !important;
-}
-
-/* The pain scale has ten fixed colors; JavaScript only selects a value. */
+/* Цвета шкалы заданы в CSS; JavaScript только выбирает оценку боли. */
 .pain-block[data-val="1"] {
     --pain-hue: 112.000000;
 }
