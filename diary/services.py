@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .models import Medication, MedicationIntake
 
@@ -29,13 +30,13 @@ def record_extra_intake(
     выбирает представление. Создание нового препарата откатывается при сбое записи.
     """
     if (medication_id is None) == (new_medication is None):
-        raise ValueError('Укажите существующий препарат либо данные нового.')
+        raise ValueError(_('Укажите существующий препарат либо данные нового.'))
 
     taken_at = taken_at if taken_at is not None else timezone.now()
     if timezone.is_naive(taken_at):
-        raise ValueError('Время приёма должно содержать часовой пояс.')
+        raise ValueError(_('Время приёма должно содержать часовой пояс.'))
     if taken_at > timezone.now():
-        raise ValidationError('Приём нельзя записать на будущее.')
+        raise ValidationError(_('Приём нельзя записать на будущее.'))
     taken_at = timezone.localtime(taken_at)
 
     if medication_id is not None:

@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 {% endblock %}
 {% block content %}
 <div class="card auth-card auth-card-narrow">
-    <h1 class="auth-title">Вход в Mediary</h1>
+    <h1 class="auth-title">{% translate "Вход в Mediary" %}</h1>
     <form method="post" novalidate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
         {% include 'registration/fields.html' %}
         <label class="remember-choice">{{ form.remember_me }} {{ form.remember_me.label }}</label>
-        <button type="submit" class="btn btn-primary btn-w100">Войти</button>
+        <button type="submit" class="btn btn-primary btn-w100">{% translate "Войти" %}</button>
     </form>
-    <p class="auth-footer">Нет аккаунта? <a href="{% url 'signup' %}" class="text-success">Зарегистрироваться</a></p>
+    <p class="auth-footer">{% translate "Нет аккаунта?" %} <a href="{% url 'signup' %}" class="text-success">{% translate "Зарегистрироваться" %}</a></p>
 </div>
 {% endblock %}

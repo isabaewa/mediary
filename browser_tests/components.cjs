@@ -146,7 +146,7 @@ const scenarios = {
             assert.equal(await profileMenu.isVisible(), true);
             await profileMenu.click();
             const panel = await page.locator('.account-panel').boundingBox();
-            assert.ok(panel && panel.x >= 0 && panel.x + panel.width <= width);
+            assert.ok(panel && panel.x >= 0 && panel.x + panel.width <= width, JSON.stringify({width, panel}));
             await profileMenu.press('Escape');
             assert.equal(await page.locator('.account-panel').isVisible(), false);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -565,6 +565,68 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await shot('management-dark');
     },
 
+    async languages(page) {
+        await page.goto(root + '/');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'ru');
+        await page.locator('.language-switch select').selectOption('en');
+        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        assert.equal(await page.locator('.primary-nav').getByRole('link', {name:'Home',exact:true}).count(), 1);
+        assert.ok((await page.locator('#day-progress-text').innerText()).includes('Taken'));
+        await page.reload();
+        assert.equal(await page.locator('.language-switch select').inputValue(), 'en');
+        if (config.MEDIARY_TEST_SCREENSHOTS) {
+            fs.mkdirSync(config.MEDIARY_TEST_SCREENSHOTS, {recursive:true});
+            await page.screenshot({path:path.join(config.MEDIARY_TEST_SCREENSHOTS, 'english-home-' + config.MEDIARY_TEST_WIDTH + '.png'),fullPage:true});
+        }
+        await page.goto(root + medicationPath);
+        assert.ok((await page.locator('#course-duration').innerText()).includes('day'));
+        await page.locator('[name="name"]').fill('English test medication');
+        await page.locator('.language-switch select').selectOption('ru');
+        await page.locator('#unsaved-dialog').waitFor({state:'visible'});
+        assert.ok((await page.locator('#unsaved-dialog').innerText()).includes('unsaved changes'));
+        await page.locator('#unsaved-stay').click();
+        assert.equal(await page.locator('[name="name"]').inputValue(), 'English test medication');
+        assert.equal(await page.locator('.language-switch select').inputValue(), 'en');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/medications/');
+        assert.ok((await page.locator('body').innerText()).includes('Medication updated.'));
+        await page.goto(root + entryPath);
+        await page.locator('.mood-btn[data-val="Хорошее"]').click();
+        await page.locator('[name="note"]').fill('English note');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/');
+        await page.goto(root + '/history/');
+        await page.locator('.history-filters [name="q"]').fill('English test');
+        await Promise.all([
+            page.waitForResponse(r => r.request().headers()['x-history-fragment'] === '1'),
+            page.getByRole('button',{name:'Apply',exact:true}).click(),
+        ]);
+        await page.locator('#history-list[aria-busy]').waitFor({state:'detached'});
+        const [download] = await Promise.all([
+            page.waitForEvent('download'),
+            page.getByRole('link',{name:'Download PDF',exact:true}).click(),
+        ]);
+        assert.ok(download.suggestedFilename().endsWith(' - dose records.pdf'));
+        await page.goto(root + '/manage/');
+        assert.equal(await page.getByRole('heading', {name:'Site management',exact:true}).count(), 1);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        if (config.MEDIARY_TEST_SCREENSHOTS) {
+            await page.screenshot({path:path.join(config.MEDIARY_TEST_SCREENSHOTS, 'english-management-' + config.MEDIARY_TEST_WIDTH + '.png'),fullPage:true});
+        }
+        await page.locator('.language-switch select').selectOption('ru');
+        await page.waitForFunction(() => document.documentElement.lang === 'ru');
+        assert.equal(await page.getByRole('heading',{name:'Управление сайтом',exact:true}).count(), 1);
+    },
+
+    async languageNative(page) {
+        await page.goto(root + '/');
+        await page.locator('.language-switch select').selectOption('en');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'ru');
+        await page.locator('.language-switch button').click();
+        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        assert.equal(await page.locator('.primary-nav').getByRole('link',{name:'Home',exact:true}).count(), 1);
+    },
+
     async native(page) {
         await page.goto(root + entryPath);
         assert.equal(await page.locator('#id_mood').isVisible(), true);
@@ -590,7 +652,7 @@ async function main() {
         const context = await browser.newContext({
             viewport: {width: Number(config.MEDIARY_TEST_WIDTH), height: Number(config.MEDIARY_TEST_HEIGHT)},
             reducedMotion: 'reduce', timezoneId: 'America/New_York',
-            javaScriptEnabled: !['native', 'historyNative'].includes(scenario),
+            javaScriptEnabled: !['native', 'historyNative', 'languageNative'].includes(scenario),
         });
         await context.addCookies([{
             name: config.MEDIARY_TEST_COOKIE_NAME,

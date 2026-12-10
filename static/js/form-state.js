@@ -25,7 +25,7 @@
     function confirmLeave(action, closing = false) {
         if (dialog.open) return;
         pendingAction = action;
-        leave.textContent = closing ? 'Закрыть без сохранения' : 'Уйти без сохранения';
+        leave.textContent = closing ? gettext('Закрыть без сохранения') : gettext('Уйти без сохранения');
         dialog.showModal();
     }
     document.getElementById('unsaved-stay').addEventListener('click', () => dialog.close());
@@ -56,7 +56,7 @@
             if (event.defaultPrevented) return;
             state.submitting = true;
             form.setAttribute('aria-busy', 'true');
-            buttons.forEach(button => { button.disabled = true; button.textContent = 'Сохраняем…'; });
+            buttons.forEach(button => { button.disabled = true; button.textContent = gettext('Сохраняем…'); });
         });
         // Возврат кнопок из состояния отправки при восстановлении страницы кнопкой «Назад».
         window.addEventListener('pageshow', () => {
@@ -99,8 +99,15 @@
     // Выход из аккаунта также не должен незаметно терять введённые данные.
     document.addEventListener('submit', event => {
         const form = event.target;
-        if (leaving || forms.includes(form) || !form.action.endsWith('/accounts/logout/') || !hasChanges()) return;
+        if (leaving || forms.includes(form) || !(form.action.endsWith('/accounts/logout/') || form.matches('.language-switch')) || !hasChanges()) return;
         event.preventDefault();
-        confirmLeave(() => { leaving = true; form.requestSubmit(); });
+        const language = form.matches('.language-switch') ? form.querySelector('select') : null;
+        const selectedLanguage = language?.value;
+        if (language) language.value = document.documentElement.lang;
+        confirmLeave(() => {
+            leaving = true;
+            if (language) language.value = selectedLanguage;
+            form.requestSubmit();
+        });
     }, true);
 })();

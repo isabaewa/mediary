@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/diary.css' %}">
 {% endblock %}
@@ -7,26 +7,26 @@
 <article class="card diary-detail">
     <header class="diary-detail-heading">
         <div>
-            <a class="diary-back" href="{% url 'diary_list' %}">← К дневнику</a>
-            <h1>Состояние за {{ entry.date|date:"d E Y" }}</h1>
+            <a class="diary-back" href="{% url 'diary_list' %}">{% translate "← К дневнику" %}</a>
+            <h1>{% translate "Состояние за" %} {{ entry.date|date:"d E Y" }}</h1>
         </div>
         <div class="diary-detail-actions">
-            <a href="{% url 'diary_update' entry.pk %}" class="btn btn-sm btn-light">Редактировать</a>
-            <a href="{% url 'diary_delete' entry.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+            <a href="{% url 'diary_update' entry.pk %}" class="btn btn-sm btn-light">{% translate "Редактировать" %}</a>
+            <a href="{% url 'diary_delete' entry.pk %}" class="btn btn-sm btn-outline-danger">{% translate "Удалить" %}</a>
         </div>
     </header>
     <dl class="diary-detail-metrics">
-        <div><dt>Общее состояние</dt><dd>{{ entry.condition }}</dd></div>
-        <div><dt>Настроение</dt><dd>{{ entry.mood }}</dd></div>
-        <div><dt>Интенсивность боли</dt><dd><span class="badge pain-level-{{ entry.pain_intensity }}">{{ entry.pain_intensity }} / 10</span></dd></div>
+        <div><dt>{% translate "Общее состояние" %}</dt><dd>{{ entry.get_condition_display }}</dd></div>
+        <div><dt>{% translate "Настроение" %}</dt><dd>{{ entry.get_mood_display }}</dd></div>
+        <div><dt>{% translate "Интенсивность боли" %}</dt><dd><span class="badge pain-level-{{ entry.pain_intensity }}">{{ entry.pain_intensity }} / 10</span></dd></div>
     </dl>
     <section class="diary-detail-text">
-        <h2>Симптомы</h2>
+        <h2>{% translate "Симптомы" %}</h2>
         <p>{{ entry.symptoms|linebreaksbr }}</p>
     </section>
     {% if entry.note %}
     <section class="diary-detail-text">
-        <h2>Заметка</h2>
+        <h2>{% translate "Заметка" %}</h2>
         <p>{{ entry.note|linebreaksbr }}</p>
     </section>
     {% endif %}

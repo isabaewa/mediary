@@ -1,24 +1,25 @@
+{% load i18n %}
 {# querystring сохраняет поиск, фильтры и сортировку при смене страницы. #}
 {% if page_obj.paginator.num_pages > 1 %}
-<nav class="list-pagination" aria-label="Страницы результатов">
+<nav class="list-pagination" aria-label="{% translate "Страницы результатов" %}">
     {% if page_obj.has_previous %}
-    <a class="btn btn-light btn-sm" href="{% querystring page=page_obj.previous_page_number %}" rel="prev">← Назад</a>
+    <a class="btn btn-light btn-sm" href="{% querystring page=page_obj.previous_page_number %}" rel="prev">{% translate "← Назад" %}</a>
     {% else %}<span></span>{% endif %}
     <div class="pagination-pages">
         {% for number in page_numbers %}
             {% if number == page_obj.paginator.ELLIPSIS %}
             <span>{{ number }}</span>
             {% elif number == page_obj.number %}
-            <span class="btn btn-primary btn-sm" aria-current="page" aria-label="Страница {{ number }}">{{ number }}</span>
+            <span class="btn btn-primary btn-sm" aria-current="page" aria-label="{% translate "Страница" %} {{ number }}">{{ number }}</span>
             {% else %}
-            <a class="btn btn-light btn-sm" href="{% querystring page=number %}" aria-label="Страница {{ number }}">{{ number }}</a>
+            <a class="btn btn-light btn-sm" href="{% querystring page=number %}" aria-label="{% translate "Страница" %} {{ number }}">{{ number }}</a>
             {% endif %}
         {% empty %}
-        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        <span>{% translate "Страница" %} {{ page_obj.number }} {% translate "из" %} {{ page_obj.paginator.num_pages }}</span>
         {% endfor %}
     </div>
     {% if page_obj.has_next %}
-    <a class="btn btn-light btn-sm" href="{% querystring page=page_obj.next_page_number %}" rel="next">Далее →</a>
+    <a class="btn btn-light btn-sm" href="{% querystring page=page_obj.next_page_number %}" rel="next">{% translate "Далее →" %}</a>
     {% else %}<span></span>{% endif %}
 </nav>
 {% endif %}

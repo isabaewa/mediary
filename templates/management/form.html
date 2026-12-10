@@ -1,18 +1,18 @@
 {% extends 'management/base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block management_content %}
-<a class="management-back" href="{% url 'management:list' section %}">← К списку</a>
+<a class="management-back" href="{% url 'management:list' section %}">{% translate "← К списку" %}</a>
 <section class="card management-form">
     <h2>{{ title }}</h2>
     <form method="post" id="mainForm" data-edit-form novalidate>
         {% csrf_token %}
         {% if form.errors %}
         <div class="form-error-summary text-error" role="alert" tabindex="-1" data-form-errors>
-            <p>Проверьте выделенные поля.</p>{{ form.non_field_errors }}
+            <p>{% translate "Проверьте выделенные поля." %}</p>{{ form.non_field_errors }}
         </div>
         {% endif %}
         {% if section == 'medications' or section == 'entries' %}
-        <div class="mb-3"><label class="form-label" for="{{ form.owner.id_for_label }}">Владелец</label>{{ form.owner }}{{ form.owner.errors }}</div>
+        <div class="mb-3"><label class="form-label" for="{{ form.owner.id_for_label }}">{% translate "Владелец" %}</label>{{ form.owner }}{{ form.owner.errors }}</div>
         {% endif %}
         {% if section == 'medications' %}
             {% include 'medications/fields.html' %}
@@ -32,14 +32,14 @@
             {% endfor %}
         {% endif %}
         <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Сохранить</button>
-            <a class="btn btn-light" href="{% url 'management:list' section %}">Отмена</a>
+            <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+            <a class="btn btn-light" href="{% url 'management:list' section %}">{% translate "Отмена" %}</a>
         </div>
     </form>
 </section>
 {% endblock %}
 {% block extra_js %}
-{% if section == 'medications' %}<script src="{% static 'js/medication-form.js' %}?v=20261209-cleanup" defer></script>{% endif %}
-{% if section == 'entries' %}<script src="{% static 'js/health-entry.js' %}" defer></script>{% endif %}
-<script src="{% static 'js/form-feedback.js' %}" defer></script>
+{% if section == 'medications' %}<script src="{% static 'js/medication-form.js' %}?v=20261210-i18n" defer></script>{% endif %}
+{% if section == 'entries' %}<script src="{% static 'js/health-entry.js' %}?v=20261210-i18n" defer></script>{% endif %}
+<script src="{% static 'js/form-feedback.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/lists.css' %}?v=20261204-2">
 <link rel="stylesheet" href="{% static 'css/history.css' %}?v=20261204">
 {% endblock %}
 {% block content %}
-<h2 class="fw-bold page-title">История записей и приёмов</h2>
+<h2 class="fw-bold page-title">{% translate "История записей и приёмов" %}</h2>
 <p id="history-list-status" role="status" hidden></p>
 <div id="history-list" data-fetch-list data-status="history-list-status" data-header="X-History-Fragment" tabindex="-1">
     {% include 'history/list_fragment.html' %}
 </div>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/fetch-list.js' %}?v=20261210-pdf" defer></script>
+<script src="{% static 'js/fetch-list.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

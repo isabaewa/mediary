@@ -4,10 +4,10 @@
     if (greeting) {
         function updateGreeting() {
             const hour = new Date().getHours();
-            let text = 'Доброй ночи';
-            if (hour >= 5 && hour < 12) text = 'Доброе утро';
-            else if (hour >= 12 && hour < 18) text = 'Добрый день';
-            else if (hour >= 18) text = 'Добрый вечер';
+            let text = gettext('Доброй ночи');
+            if (hour >= 5 && hour < 12) text = gettext('Доброе утро');
+            else if (hour >= 12 && hour < 18) text = gettext('Добрый день');
+            else if (hour >= 18) text = gettext('Добрый вечер');
             const name = greeting.dataset.name.trim();
             greeting.querySelector('.greeting-text').textContent =
                 text + (name ? ', ' + name : '') + '!';
@@ -28,7 +28,7 @@
     function updatePendingState(button, state) {
         const overdue = Boolean(button.dataset.scheduledAt) && Date.parse(button.dataset.scheduledAt) < Date.now();
         state.classList.toggle('intake-missed', overdue);
-        state.textContent = overdue ? 'Пропущено' : 'Ожидает отметки';
+        state.textContent = overdue ? gettext('Пропущено') : gettext('Ожидает отметки');
     }
     // Таймер обновляет только ожидающие записи; ошибки и активные запросы не затираются.
     setInterval(() => document.querySelectorAll('.intake-toggle .pill-button').forEach(button => {
@@ -51,14 +51,14 @@
         bar.max = buttons.length || 1;
         bar.value = done;
         bar.textContent = `${buttons.length ? Math.round(done / buttons.length * 100) : 0}%`;
-        document.getElementById('day-progress-text').textContent = `Принято ${done} из ${buttons.length}`;
+        document.getElementById('day-progress-text').textContent = interpolate(gettext('Принято %(done)s из %(total)s'), {done, total: buttons.length}, true);
     }
     // Без JavaScript остаётся обычная форма с POST и CSRF-защитой.
     intakeForms.forEach(form => {
         let submitting = false;
         const button = form.querySelector('button');
         const state = form.closest('.list-group-item').querySelector('.intake-state');
-        const displayLabel = taken => `${taken ? 'Снять отметку' : 'Отметить приём'} ${button.dataset.name}, приём ${button.dataset.slot}`;
+        const displayLabel = taken => interpolate(gettext('%(action)s %(name)s, приём %(slot)s'), {action: taken ? gettext('Снять отметку') : gettext('Отметить приём'), name: button.dataset.name, slot: button.dataset.slot}, true);
         form.addEventListener('submit', async event => {
             event.preventDefault();
             if (submitting) return;
@@ -92,12 +92,12 @@
                 state.classList.remove('intake-error');
                 state.classList.toggle('intake-done', result.taken);
                 state.classList.remove('intake-missed');
-                if (result.taken) state.textContent = result.taken_at ? `✓ Принято в ${result.taken_at}` : '✓ Принято · время не записано';
+                if (result.taken) state.textContent = result.taken_at ? interpolate(gettext('✓ Принято в %(time)s'), {time: result.taken_at}, true) : gettext('✓ Принято · время не записано');
                 else updatePendingState(button, state);
                 if (!reducedMotion) await new Promise(resolve => setTimeout(resolve, 500));
             } catch (error) {
                 state.classList.add('intake-error');
-                state.textContent = 'Не удалось сохранить. Повторите.';
+                state.textContent = gettext('Не удалось сохранить. Повторите.');
             } finally {
                 // При сетевой ошибке снова разрешаем пользователю отправить ту же отметку.
                 clearTimeout(timeout);

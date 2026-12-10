@@ -1,7 +1,8 @@
+{% load i18n %}
 <div class="course-controls">
     <button type="button" class="btn btn-outline-primary btn-sm course-manage" id="manage-courses" aria-expanded="false" aria-controls="course-bulk-actions" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-        Завершить курс
+        {% translate "Завершить курс" %}
     </button>
     {% include 'medications/select_all_courses.html' %}
 </div>

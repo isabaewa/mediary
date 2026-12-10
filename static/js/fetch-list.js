@@ -12,7 +12,7 @@
         pendingRequest = controller;
         const timeout = setTimeout(() => controller.abort(), 12000);
         status.hidden = false;
-        status.textContent = 'Загрузка записей…';
+        status.textContent = gettext('Загрузка записей…');
         list.setAttribute('aria-busy', 'true');
 
         try {
@@ -47,7 +47,7 @@
                 location.reload();
                 return;
             }
-            status.textContent = 'Не удалось загрузить записи. Повторите действие.';
+            status.textContent = gettext('Не удалось загрузить записи. Повторите действие.');
         } finally {
             clearTimeout(timeout);
             if (pendingRequest === controller) {

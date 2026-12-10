@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/diary.css' %}">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}?v=20261204-2">
 {% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center space-bottom-25">
-    <h2 class="fw-bold list-title">Дневник самочувствия</h2>
-    <a href="{% url 'diary_create' %}" class="btn btn-primary btn-sm">Новая запись</a>
+    <h2 class="fw-bold list-title">{% translate "Дневник самочувствия" %}</h2>
+    <a href="{% url 'diary_create' %}" class="btn btn-primary btn-sm">{% translate "Новая запись" %}</a>
 </div>
 
 <p id="diary-list-status" role="status" hidden></p>
@@ -16,5 +16,5 @@
 </div>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/fetch-list.js' %}" defer></script>
+<script src="{% static 'js/fetch-list.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261204-form-feedback">
 {% endblock %}
 {% block content %}
 <div class="card quick-form-card">
-    <h2 class="quick-form-title">Отметить приём</h2>
+    <h2 class="quick-form-title">{% translate "Отметить приём" %}</h2>
     {% include 'quick_intake_fields.html' %}
-    <a href="{% url 'dashboard' %}" class="cancel-link">Отмена</a>
+    <a href="{% url 'dashboard' %}" class="cancel-link">{% translate "Отмена" %}</a>
 </div>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/quick-intake.js' %}?v=20261204-form-states" defer></script>
-<script src="{% static 'js/form-feedback.js' %}" defer></script>
+<script src="{% static 'js/quick-intake.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/form-feedback.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

@@ -11,7 +11,7 @@
     const startDate = form.querySelector('[name="start_date"]');
     const endDate = form.querySelector('[name="end_date"]');
     const duration = form.querySelector('#course-duration');
-    const dayFormat = new Intl.NumberFormat('ru-RU', {style: 'unit', unit: 'day', unitDisplay: 'long'});
+    const dayFormat = new Intl.NumberFormat(document.documentElement.lang, {style: 'unit', unit: 'day', unitDisplay: 'long'});
     const regularFields = [
         ...form.querySelectorAll('.regular-only'),
         form.querySelector('#daily-count-field'),
@@ -37,7 +37,7 @@
         const days = (Date.parse(endDate.value) - Date.parse(startDate.value)) / 86400000 + 1;
         const visible = !isOccasional() && Number.isFinite(days) && days >= 1;
         duration.hidden = !visible;
-        duration.textContent = visible ? `Курс: ${dayFormat.format(days)}` : '';
+        duration.textContent = visible ? interpolate(gettext('Курс: %(duration)s'), {duration: dayFormat.format(days)}, true) : '';
     }
     startDate.addEventListener('input', updateDuration);
     endDate.addEventListener('input', updateDuration);

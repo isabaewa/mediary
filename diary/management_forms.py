@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .forms import HealthEntryForm, MedicationForm
 from .models import MedicationIntake
@@ -12,18 +13,18 @@ from .models import MedicationIntake
 
 class ManagedUserForm(forms.ModelForm):
     role = forms.ChoiceField(
-        label='Роль',
-        choices=[('user', 'Пользователь'), ('admin', 'Администратор')],
+        label=_('Роль'),
+        choices=[('user', _('Пользователь')), ('admin', _('Администратор'))],
     )
     password1 = forms.CharField(
-        label='Новый пароль',
+        label=_('Новый пароль'),
         required=False,
         strip=False,
         widget=forms.PasswordInput,
-        help_text='При редактировании оставьте пустым, чтобы сохранить текущий пароль.',
+        help_text=_('При редактировании оставьте пустым, чтобы сохранить текущий пароль.'),
     )
     password2 = forms.CharField(
-        label='Повторите пароль',
+        label=_('Повторите пароль'),
         required=False,
         strip=False,
         widget=forms.PasswordInput,
@@ -32,14 +33,14 @@ class ManagedUserForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ['username', 'first_name', 'last_name', 'email', 'is_active']
-        labels = {'is_active': 'Аккаунт активен'}
+        labels = {'is_active': _('Аккаунт активен')}
 
     def __init__(self, *args, actor, **kwargs):
         self.actor = actor
         super().__init__(*args, **kwargs)
         if self.instance.pk:
             if self.instance.is_staff and not self.instance.is_superuser:
-                self.fields['role'].choices.append(('staff', 'Сотрудник с отдельными правами'))
+                self.fields['role'].choices.append(('staff', _('Сотрудник с отдельными правами')))
             self.initial['role'] = (
                 'admin'
                 if self.instance.is_superuser
@@ -57,7 +58,7 @@ class ManagedUserForm(forms.ModelForm):
         data = super().clean()
         password = data.get('password1')
         if password != data.get('password2'):
-            self.add_error('password2', 'Пароли не совпадают.')
+            self.add_error('password2', _('Пароли не совпадают.'))
         if password:
             # Проверяем пароль с новыми данными пользователя, включая логин.
             candidate = get_user_model()(
@@ -72,9 +73,9 @@ class ManagedUserForm(forms.ModelForm):
                 self.add_error('password1', error)
         if self.instance.pk == self.actor.pk:
             if not data.get('is_active'):
-                self.add_error('is_active', 'Нельзя отключить собственный аккаунт.')
+                self.add_error('is_active', _('Нельзя отключить собственный аккаунт.'))
             if data.get('role') != 'admin':
-                self.add_error('role', 'Нельзя снять права администратора у себя.')
+                self.add_error('role', _('Нельзя снять права администратора у себя.'))
         return data
 
     def save(self, commit=True):
@@ -96,7 +97,7 @@ class ManagedMedicationForm(MedicationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['owner'].disabled = bool(self.instance.pk)
-        self.fields['owner'].help_text = 'Владелец сохраняется при редактировании препарата.'
+        self.fields['owner'].help_text = _('Владелец сохраняется при редактировании препарата.')
 
 
 class ManagedHealthEntryForm(HealthEntryForm):
@@ -131,7 +132,7 @@ class ManagedIntakeForm(forms.ModelForm):
             'reason': forms.Textarea(attrs={'rows': 3}),
         }
         help_texts = {
-            'slot': 'Номер должен быть уникальным для препарата в пределах выбранного дня.',
+            'slot': _('Номер должен быть уникальным для препарата в пределах выбранного дня.'),
         }
 
     def __init__(self, *args, **kwargs):
@@ -150,13 +151,13 @@ class ManagedIntakeForm(forms.ModelForm):
         taken_at = data.get('taken_at')
         if taken_at:
             if taken_at > timezone.now():
-                self.add_error('taken_at', 'Фактический приём не может быть в будущем.')
+                self.add_error('taken_at', _('Фактический приём не может быть в будущем.'))
             if not data.get('taken'):
                 self.add_error(
-                    'taken_at', 'Укажите статус «Выполнен» или очистите фактическое время.'
+                    'taken_at', _('Укажите статус «Выполнен» или очистите фактическое время.')
                 )
             if data.get('date') and timezone.localtime(taken_at).date() != data['date']:
                 self.add_error(
-                    'taken_at', 'Дата фактического приёма должна совпадать с датой записи.'
+                    'taken_at', _('Дата фактического приёма должна совпадать с датой записи.')
                 )
         return data

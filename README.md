@@ -117,3 +117,18 @@ venv\Scripts\python.exe scripts/check.py --coverage
 [Карта ЛЗ 1–15](docs/labs_01_15.md), [пояснения кода и результатов](docs/lab_evidence.md), [ветки и PR для ЛЗ 14](docs/git_workflow_lab14.md), [сборка и запуск ЛЗ 15](docs/final_build.md).
 
 Собрать архив исходников можно командой `venv\Scripts\python.exe scripts/build_release.py`.
+
+## Язык интерфейса
+
+По умолчанию Mediary открывается на русском. Переключатель RU / EN в шапке
+сохраняет выбор в браузере. Переведены страницы, формы, сообщения, управление
+сайтом и PDF-отчёты. Пользовательские записи остаются на языке ввода.
+
+Готовые каталоги переводов входят в проект. После изменения .po-файлов
+в locale/en/LC_MESSAGES выполните:
+
+```powershell
+python scripts/compile_translations.py
+```
+
+Для этой команды нужен Babel из requirements-dev.txt.

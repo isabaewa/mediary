@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/medication-detail.css' %}">
 {% endblock %}
@@ -9,56 +9,56 @@
         <div>
             <span class="badge bg-primary space-bottom-8">{{ medication.course_status }}</span>
             <h2 class="fw-bold list-title">{{ medication.name }}</h2>
-            <p><strong>Назначение:</strong> {{ medication.purpose|default:"Не указано" }}</p>
-            <p class="text-muted">{% if medication.as_needed %}По необходимости{% else %}Приёмов в день: {{ medication.daily_doses }}{% endif %}</p>
+            <p><strong>{% translate "Назначение:" %}</strong> {{ medication.purpose|default:_("Не указано") }}</p>
+            <p class="text-muted">{% if medication.as_needed %}{% translate "По необходимости" %}{% else %}{% translate "Приёмов в день:" %} {{ medication.daily_doses }}{% endif %}</p>
             <p class="text-muted medication-summary">{{ medication.dosage }}{% if medication.frequency %} · {{ medication.frequency }}{% endif %}</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{% url 'medication_update' medication.pk %}" class="btn btn-sm btn-light">Редактировать</a>
-            <a href="{% url 'medication_delete' medication.pk %}" class="btn btn-sm btn-light button-delete">Удалить препарат</a>
+            <a href="{% url 'medication_update' medication.pk %}" class="btn btn-sm btn-light">{% translate "Редактировать" %}</a>
+            <a href="{% url 'medication_delete' medication.pk %}" class="btn btn-sm btn-light button-delete">{% translate "Удалить препарат" %}</a>
         </div>
     </div>
     
-    {% if medication.stopped_on %}<p class="text-muted">Курс завершён досрочно {{ medication.stopped_on|date:"d.m.Y" }}. История приёмов сохранена.</p>{% endif %}
-    {% if not medication.as_needed %}<p class="text-muted compact-description">Сроки курса лечения: <strong>{{ medication.start_date|date:"d.m.Y" }}</strong> — <strong>{{ medication.end_date|date:"d.m.Y" }}</strong></p>{% endif %}
+    {% if medication.stopped_on %}<p class="text-muted">{% translate "Курс завершён досрочно" %} {{ medication.stopped_on|date:"d.m.Y" }}{% translate ". История приёмов сохранена." %}</p>{% endif %}
+    {% if not medication.as_needed %}<p class="text-muted compact-description">{% translate "Сроки курса лечения:" %} <strong>{{ medication.start_date|date:"d.m.Y" }}</strong> — <strong>{{ medication.end_date|date:"d.m.Y" }}</strong></p>{% endif %}
 </div>
 
 <div class="card card-detail">
-    <h3 class="fw-bold history-title">История и расписание приёмов</h3>
+    <h3 class="fw-bold history-title">{% translate "История и расписание приёмов" %}</h3>
     <div class="table-scroll">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Дата приёма</th>
-                    <th>Приём / план</th>
-                    <th>Фактически принято</th>
-                    <th>Статус</th>
+                    <th>{% translate "Дата приёма" %}</th>
+                    <th>{% translate "Приём / план" %}</th>
+                    <th>{% translate "Фактически принято" %}</th>
+                    <th>{% translate "Статус" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for intake in intakes %}
                 <tr>
                     <td><strong>{{ intake.date|date:"d.m.Y" }}</strong></td>
-                    <td>{% if intake.is_extra or intake.medication.as_needed %}Дополнительно ·{% else %}Приём {{ intake.slot }} ·{% endif %} {% if intake.scheduled_time %}{{ intake.scheduled_time|time:"H:i" }}{% else %}Без времени{% endif %}</td>
-                    <td>{% if intake.taken_at %}{{ intake.taken_at|date:"d.m.Y H:i" }}{% elif intake.taken %}Время не записано{% else %}—{% endif %}{% if intake.reason %}<div class="text-muted">{{ intake.reason }}</div>{% endif %}</td>
+                    <td>{% if intake.is_extra or intake.medication.as_needed %}{% translate "Дополнительно ·" %}{% else %}{% translate "Приём" %} {{ intake.slot }} ·{% endif %} {% if intake.scheduled_time %}{{ intake.scheduled_time|time:"H:i" }}{% else %}{% translate "Без времени" %}{% endif %}</td>
+                    <td>{% if intake.taken_at %}{{ intake.taken_at|date:"d.m.Y H:i" }}{% elif intake.taken %}{% translate "Время не записано" %}{% else %}—{% endif %}{% if intake.reason %}<div class="text-muted">{{ intake.reason }}</div>{% endif %}</td>
                     <td>
                         {% if intake.taken %}
-                            <span class="badge badge-taken">✓ Принято</span>
+                            <span class="badge badge-taken">{% translate "✓ Принято" %}</span>
                         {% elif intake.is_overdue %}
-                            <span class="badge badge-missed">Пропущено</span>
+                            <span class="badge badge-missed">{% translate "Пропущено" %}</span>
                         {% else %}
-                            <span class="badge badge-pending">Ожидает</span>
+                            <span class="badge badge-pending">{% translate "Ожидает" %}</span>
                         {% endif %}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="text-center text-muted table-empty">Приёмов не найдено.</td>
+                    <td colspan="4" class="text-center text-muted table-empty">{% translate "Приёмов не найдено." %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-    {% if intake_page.paginator.count %}<div class="intake-pagination"><span class="text-muted">{{ intake_page.start_index }}–{{ intake_page.end_index }} из {{ intake_page.paginator.count }}</span><div>{% if intake_page.has_previous %}<a class="btn btn-light btn-sm" href="?page={{ intake_page.previous_page_number }}">Назад</a>{% endif %}{% if intake_page.has_next %}<a class="btn btn-outline-primary btn-sm" href="?page={{ intake_page.next_page_number }}">Показать ещё</a>{% endif %}</div></div>{% endif %}
+    {% if intake_page.paginator.count %}<div class="intake-pagination"><span class="text-muted">{{ intake_page.start_index }}–{{ intake_page.end_index }} {% translate "из" %} {{ intake_page.paginator.count }}</span><div>{% if intake_page.has_previous %}<a class="btn btn-light btn-sm" href="?page={{ intake_page.previous_page_number }}">{% translate "Назад" %}</a>{% endif %}{% if intake_page.has_next %}<a class="btn btn-outline-primary btn-sm" href="?page={{ intake_page.next_page_number }}">{% translate "Показать ещё" %}</a>{% endif %}</div></div>{% endif %}
 </div>
 {% endblock %}

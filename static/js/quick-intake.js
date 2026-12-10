@@ -13,7 +13,7 @@
         const isNew = mode.value === 'new';
         form.querySelector('#quick-existing').hidden = isNew;
         form.querySelector('#quick-new-fields').hidden = !isNew;
-        toggleButton.textContent = isNew ? 'Выбрать из моих лекарств' : '＋ Новое лекарство';
+        toggleButton.textContent = isNew ? gettext('Выбрать из моих лекарств') : gettext('＋ Новое лекарство');
         medication.disabled = isNew;
         form.querySelectorAll('[name="name"], [name="dosage"]').forEach(input => {
             input.disabled = !isNew;

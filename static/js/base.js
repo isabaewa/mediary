@@ -1,5 +1,10 @@
 /** Общее поведение шапки. Подключается один раз через базовый шаблон. */
 (() => {
+    const languageForm = document.querySelector('.language-switch');
+    if (languageForm) {
+        languageForm.querySelector('select').addEventListener('change', () => languageForm.requestSubmit());
+        languageForm.querySelector('button').hidden = true;
+    }
     const accountMenu = document.querySelector('.account-menu');
     if (!accountMenu) return;
     const trigger = accountMenu.querySelector('summary');

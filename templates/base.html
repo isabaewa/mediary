@@ -1,12 +1,14 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="ru">
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mediary — Личный трекер здоровья</title>
-    <script src="{% static 'js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261209-cleanup">
+    <title>{% translate "Mediary — Личный трекер здоровья" %}</title>
+    <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'js/theme.js' %}?v=20261210-i18n"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261210-i18n-2">
     <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
     {% block extra_css %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20261209-brand">
@@ -22,37 +24,46 @@
                 <span class="navbar-brand">Mediary</span>
             </a>
             {% if user.is_authenticated %}
-            <nav class="primary-nav" aria-label="Основное меню">
+            <nav class="primary-nav" aria-label="{% translate "Основное меню" %}">
                 <ul class="navbar-nav">
-                    <li><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Главная</a></li>
-                    <li><a class="nav-link{% if 'medication_' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'medication_list' %}"{% if 'medication_' in request.resolver_match.url_name %} aria-current="page"{% endif %}>Препараты</a></li>
-                    <li><a class="nav-link{% if 'diary_' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'diary_list' %}"{% if 'diary_' in request.resolver_match.url_name %} aria-current="page"{% endif %}>Дневник</a></li>
-                    <li><a class="nav-link{% if request.resolver_match.url_name == 'history' %} active{% endif %}" href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>История</a></li>
+                    <li><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>{% translate "Главная" %}</a></li>
+                    <li><a class="nav-link{% if 'medication_' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'medication_list' %}"{% if 'medication_' in request.resolver_match.url_name %} aria-current="page"{% endif %}>{% translate "Препараты" %}</a></li>
+                    <li><a class="nav-link{% if 'diary_' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'diary_list' %}"{% if 'diary_' in request.resolver_match.url_name %} aria-current="page"{% endif %}>{% translate "Дневник" %}</a></li>
+                    <li><a class="nav-link{% if request.resolver_match.url_name == 'history' %} active{% endif %}" href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>{% translate "История" %}</a></li>
                 </ul>
             </nav>
             <div class="header-tools">
             <details class="account-menu">
                 <summary{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'password_change' %} class="active"{% endif %}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-                    {% if user.is_staff %}Администратор{% else %}Профиль{% endif %}
+                    <span class="account-label">{% if user.is_staff %}{% translate "Администратор" %}{% else %}{% translate "Профиль" %}{% endif %}</span>
                     <svg class="account-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
                 </summary>
                 <div class="account-panel">
-                    <a href="{% url 'profile' %}" class="account-profile-link"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>Личный кабинет</a>
+                    <a href="{% url 'profile' %}" class="account-profile-link"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>{% translate "Личный кабинет" %}</a>
                     {% if user.is_staff %}
-                    <a href="{% url 'management:index' %}">Управление сайтом</a>
+                    <a href="{% url 'management:index' %}">{% translate "Управление сайтом" %}</a>
                     {% endif %}
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
-                        <button type="submit">Выйти</button>
+                        <button type="submit">{% translate "Выйти" %}</button>
                     </form>
                 </div>
             </details>
             {% else %}
             <div class="header-tools">
-            <a class="nav-link header-login" href="{% url 'login' %}">Войти</a>
+            <a class="nav-link header-login" href="{% url 'login' %}">{% translate "Войти" %}</a>
             {% endif %}
-            <button type="button" class="theme-toggle" aria-label="Включить тёмную тему" aria-pressed="false">
+            <form class="language-switch" action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select name="language" aria-label="{% translate 'Язык интерфейса' %}" title="{% translate 'Язык интерфейса' %}">
+                    <option value="ru"{% if LANGUAGE_CODE == 'ru' %} selected{% endif %}>RU</option>
+                    <option value="en"{% if LANGUAGE_CODE == 'en' %} selected{% endif %}>EN</option>
+                </select>
+                <button class="language-apply" type="submit">{% translate "Применить" %}</button>
+            </form>
+            <button type="button" class="theme-toggle" aria-label="{% translate "Включить тёмную тему" %}" aria-pressed="false">
                 <svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg>
                 <svg class="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
             </button>
@@ -74,13 +85,13 @@
         </div>
     </div>
 
-    <footer class="footer"><div class="container"><p class="footer-note">Mediary — дневник самочувствия и приёма лекарств.<br>Помогает вести записи и не заменяет консультацию врача.</p></div></footer>
+    <footer class="footer"><div class="container"><p class="footer-note">{% translate "Mediary — дневник самочувствия и приёма лекарств." %}<br>{% translate "Помогает вести записи и не заменяет консультацию врача." %}</p></div></footer>
 
 {# defer запускает код после разбора HTML, не блокируя загрузку страницы. #}
-<script src="{% static 'js/base.js' %}?v=20261209-cleanup" defer></script>
-<script src="{% static 'js/navigation.js' %}" defer></script>
+<script src="{% static 'js/base.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/navigation.js' %}?v=20261210-i18n" defer></script>
 {% block extra_js %}{% endblock %}
 {% include 'components/unsaved_changes.html' %}
-<script src="{% static 'js/form-state.js' %}?v=20261204" defer></script>
+<script src="{% static 'js/form-state.js' %}?v=20261210-i18n" defer></script>
 </body>
 </html>
