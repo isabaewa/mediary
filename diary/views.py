@@ -537,10 +537,13 @@ def history_view(request):
         tab_params['kind'] = name
         tab_params.pop('page', None)
         tabs[name] = reverse('history') + '?' + tab_params.urlencode()
+    export_params = params.copy()
+    export_params.pop('page', None)
     context = {
         'filter_form': form,
         'kind': kind,
         'history_tabs': tabs,
+        'export_url': reverse('history_pdf') + '?' + export_params.urlencode(),
         'page_obj': page,
         'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         'reset_url': reverse('history') + '?' + urlencode({'kind': kind}),

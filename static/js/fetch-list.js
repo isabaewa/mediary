@@ -73,7 +73,7 @@
 
     list.addEventListener('click', event => {
         const link = event.target.closest('.list-pagination a, .filter-actions a, .history-tabs a');
-        if (!link || event.button !== 0 || event.ctrlKey || event.metaKey
+        if (!link || link.hasAttribute('data-pdf-export') || event.button !== 0 || event.ctrlKey || event.metaKey
             || event.shiftKey || event.altKey) return;
 
         event.preventDefault();

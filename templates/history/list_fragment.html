@@ -15,6 +15,7 @@
         <div class="history-filter-actions filter-actions">
             <button type="submit" class="btn btn-primary btn-sm">Применить</button>
             <a href="{{ reset_url }}" class="btn btn-light btn-sm">Сбросить</a>
+            {% if not filter_form.errors %}<a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>Скачать PDF</a>{% endif %}
         </div>
     </div>
 </form>

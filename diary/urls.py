@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import auth_views, views
+from . import auth_views, report_views, views
 
 urlpatterns = [
     # Аутентификация использует стандартные механизмы паролей и сессий Django.
@@ -37,4 +37,5 @@ urlpatterns = [
     path('diary/<int:pk>/delete/', views.diary_delete_view, name='diary_delete'),
     # История
     path('history/', views.history_view, name='history'),
+    path('history/export/pdf/', report_views.history_pdf_view, name='history_pdf'),
 ]
