@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Один компонент используется на главной и на отдельной странице при ошибках валидации. #}
 {% load tz %}
 {% get_current_timezone as current_timezone %}
@@ -6,45 +7,45 @@
     {{ quick_form.mode }}
     {% if quick_form.errors %}
     <div role="alert" class="form-error-summary text-error" tabindex="-1" data-form-errors>
-        <p>Проверьте выделенные поля.</p>
+        <p>{% translate "Проверьте выделенные поля." %}</p>
         {{ quick_form.non_field_errors }}{{ quick_form.mode.errors }}
     </div>
     {% endif %}
 
     {# Queryset поля medication ограничен владельцем в QuickIntakeForm. #}
     <div id="quick-existing" class="mb-3">
-        <label for="id_medication" class="form-label">Какое лекарство?</label>
+        <label for="id_medication" class="form-label">{% translate "Какое лекарство?" %}</label>
         {{ quick_form.medication }}
         {% include "components/field_errors.html" with field=quick_form.medication %}
         <p id="quick-dose" class="text-muted text-body-small"></p>
     </div>
-    <button type="button" id="quick-new" class="btn btn-light btn-w100 space-bottom-20">＋ Новое лекарство</button>
+    <button type="button" id="quick-new" class="btn btn-light btn-w100 space-bottom-20">{% translate "＋ Новое лекарство" %}</button>
     <div id="quick-new-fields" hidden>
         <div class="mb-3">
-            <label for="id_name" class="form-label">Название</label>
+            <label for="id_name" class="form-label">{% translate "Название" %}</label>
             {{ quick_form.name }}
             {% include "components/field_errors.html" with field=quick_form.name %}
         </div>
         <div class="mb-3">
-            <label for="id_dosage" class="form-label">Доза за один приём</label>
+            <label for="id_dosage" class="form-label">{% translate "Доза за один приём" %}</label>
             {{ quick_form.dosage }}
             {% include "components/field_errors.html" with field=quick_form.dosage %}
         </div>
     </div>
 
     <div class="mb-3">
-        <label class="form-label" for="id_taken_at">Когда приняли?</label>
+        <label class="form-label" for="id_taken_at">{% translate "Когда приняли?" %}</label>
         {{ quick_form.taken_at }}
         {% include "components/field_errors.html" with field=quick_form.taken_at %}
     </div>
     <div class="mb-3">
         <label for="id_reason" class="form-label">
-            Причина приёма <span class="text-muted font-normal">(необязательно)</span>
+            {% translate "Причина приёма" %} <span class="text-muted font-normal">{% translate "(необязательно)" %}</span>
         </label>
         {{ quick_form.reason }}
         {% include "components/field_errors.html" with field=quick_form.reason %}
     </div>
-    <button type="submit" class="btn btn-primary btn-w100">Принято</button>
+    <button type="submit" class="btn btn-primary btn-w100">{% translate "Принято" %}</button>
 </form>
 {# json_script безопасно передаёт данные JS, не вставляя их в исполняемый код. #}
 {{ quick_medications_data|json_script:"quick-medication-data" }}

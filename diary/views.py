@@ -17,6 +17,7 @@ from django.http import Http404, HttpResponseBadRequest, HttpResponseNotAllowed,
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.decorators.vary import vary_on_headers
@@ -99,8 +100,10 @@ def quick_intake_view(request):
             )
         except Medication.DoesNotExist as error:
             # Препарат мог быть удалён в другой вкладке после проверки формы.
-            raise Http404('Препарат не найден.') from error
-        messages.success(request, f'Приём записан: {intake.medication.name}')
+            raise Http404(_('Препарат не найден.')) from error
+        messages.success(
+            request, (_('Приём записан: %(value1)s') % {'value1': intake.medication.name})
+        )
         return redirect('dashboard')
     return render(
         request,
@@ -125,8 +128,8 @@ def record_as_needed_view(request, pk):
             as_needed_only=True,
         )
     except Medication.DoesNotExist as error:
-        raise Http404('Препарат не найден.') from error
-    messages.success(request, f'Приём записан: {intake.medication.name}')
+        raise Http404(_('Препарат не найден.')) from error
+    messages.success(request, (_('Приём записан: %(value1)s') % {'value1': intake.medication.name}))
     return redirect('dashboard')
 
 
@@ -140,7 +143,7 @@ def toggle_intake_status_view(request, pk):
     """
     desired = request.POST.get('taken')
     if desired is not None and desired not in ('true', 'false'):
-        return JsonResponse({'error': 'Некорректный статус приёма.'}, status=400)
+        return JsonResponse({'error': _('Некорректный статус приёма.')}, status=400)
     with transaction.atomic():
         intake = get_object_or_404(
             MedicationIntake.objects.select_for_update(), pk=pk, medication__owner=request.user
@@ -150,7 +153,7 @@ def toggle_intake_status_view(request, pk):
             and intake.medication.stopped_on
             and intake.date >= intake.medication.stopped_on
         ):
-            return JsonResponse({'error': 'Этот курс уже завершён.'}, status=409)
+            return JsonResponse({'error': _('Этот курс уже завершён.')}, status=409)
         # Явный статус защищает повторные запросы от двойного переключения.
         taken = desired == 'true' if desired is not None else not intake.taken
         if taken != intake.taken:
@@ -183,9 +186,13 @@ def toggle_intake_status_view(request, pk):
             }
         )
     if intake.taken:
-        messages.success(request, f'✓ Вы приняли лекарство: {intake.medication.name}')
+        messages.success(
+            request, (_('✓ Вы приняли лекарство: %(value1)s') % {'value1': intake.medication.name})
+        )
     else:
-        messages.info(request, f'Отметка о приёме {intake.medication.name} снята.')
+        messages.info(
+            request, (_('Отметка о приёме %(value1)s снята.') % {'value1': intake.medication.name})
+        )
     return redirect('dashboard')
 
 
@@ -223,7 +230,12 @@ def medication_list_view(request):
     page = Paginator(records, 20).get_page(request.GET.get('page'))
     grouped_by_status = not form.errors and form.cleaned_data['sort'] == 'status_first'
     if grouped_by_status:
-        groups = {0: 'Активные курсы', 1: 'Будущие курсы', 2: 'Без курса', 3: 'Завершённые курсы'}
+        groups = {
+            0: _('Активные курсы'),
+            1: _('Будущие курсы'),
+            2: _('Без курса'),
+            3: _('Завершённые курсы'),
+        }
         for medication in page:
             medication.list_group = groups[medication._course_rank]
     return render(
@@ -248,15 +260,18 @@ def medication_stop_view(request):
     """Проверить выбранные препараты и передать завершение курсов сервису."""
     form = MedicationStopForm(request.POST, user=request.user)
     if not form.is_valid():
-        return HttpResponseBadRequest('Выберите свои активные курсы для завершения.')
+        return HttpResponseBadRequest(_('Выберите свои активные курсы для завершения.'))
     count = stop_courses(
         owner=request.user,
         medication_ids=form.cleaned_data['medications'].values_list('pk', flat=True),
     )
     if count:
-        messages.success(request, f'Завершено курсов: {count}. История приёмов сохранена.')
+        messages.success(
+            request,
+            (_('Завершено курсов: %(value1)s. История приёмов сохранена.') % {'value1': count}),
+        )
     else:
-        messages.info(request, 'Выбранные курсы уже не активны.')
+        messages.info(request, _('Выбранные курсы уже не активны.'))
     url = reverse('medication_list')
     query = request.GET.urlencode()
     return redirect(f'{url}?{query}' if query else url)
@@ -268,7 +283,7 @@ def medication_section_view(request):
     """Сохранить только допустимое значение раздела в сессии."""
     section = request.POST.get('section')
     if section not in ('all', 'courses', 'occasional'):
-        return HttpResponseBadRequest('Неизвестный раздел.')
+        return HttpResponseBadRequest(_('Неизвестный раздел.'))
     request.session['medication_section'] = section
     request.session.pop('medication_filters', None)
     # Переключение сохранённого раздела не сбрасывает поиск и сортировку.
@@ -312,7 +327,9 @@ def medication_create_view(request):
                 medication.owner = request.user
                 medication.save()
                 sync_intakes(medication)
-            messages.success(request, f'Препарат «{medication.name}» добавлен!')
+            messages.success(
+                request, (_('Препарат «%(value1)s» добавлен!') % {'value1': medication.name})
+            )
             return redirect('medication_list')
     else:
         today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
@@ -323,7 +340,7 @@ def medication_create_view(request):
         {
             'form': form,
             'form_kind': 'medication',
-            'title': 'Добавление препарата',
+            'title': _('Добавление препарата'),
         },
     )
 
@@ -343,7 +360,7 @@ def medication_update_view(request, pk):
                 medication.owner = request.user
                 medication.save()
                 sync_intakes(medication)
-            messages.success(request, 'Препарат успешно обновлен.')
+            messages.success(request, _('Препарат успешно обновлен.'))
             return redirect('medication_list')
     else:
         form = MedicationForm(instance=medication)
@@ -353,7 +370,7 @@ def medication_update_view(request, pk):
         {
             'form': form,
             'form_kind': 'medication',
-            'title': 'Редактирование препарата',
+            'title': _('Редактирование препарата'),
         },
     )
 
@@ -365,7 +382,7 @@ def medication_delete_view(request, pk):
     if request.method == 'POST':
         name = medication.name
         medication.delete()
-        messages.success(request, f'Препарат «{name}» удален.')
+        messages.success(request, (_('Препарат «%(value1)s» удален.') % {'value1': name}))
         return redirect('medication_list')
     return render(request, 'medications/confirm_delete.html', {'medication': medication})
 
@@ -373,7 +390,7 @@ def medication_delete_view(request, pk):
 # Дневник самочувствия
 def diary_search_excerpt(entry, query):
     """Вернуть один фрагмент вокруг первого совпадения."""
-    for label, value in (('Симптомы', entry.symptoms), ('Заметка', entry.note)):
+    for label, value in ((_('Симптомы'), entry.symptoms), (_('Заметка'), entry.note)):
         if not value:
             continue
         start = value.lower().find(query.lower())
@@ -460,7 +477,7 @@ def diary_create_view(request):
             entry = form.save(commit=False)
             entry.owner = request.user
             entry.save()
-            messages.success(request, 'Запись в дневнике сохранена!')
+            messages.success(request, _('Запись в дневнике сохранена!'))
             return redirect('dashboard')
     else:
         today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
@@ -471,7 +488,7 @@ def diary_create_view(request):
         {
             'form': form,
             'form_kind': 'health',
-            'title': 'Новая запись самочувствия',
+            'title': _('Новая запись самочувствия'),
         },
     )
 
@@ -485,7 +502,7 @@ def diary_update_view(request, pk):
         form = HealthEntryForm(request.POST, instance=entry, user=request.user)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Изменения сохранены.')
+            messages.success(request, _('Изменения сохранены.'))
             return redirect('dashboard')
     else:
         form = HealthEntryForm(instance=entry, user=request.user)
@@ -495,7 +512,7 @@ def diary_update_view(request, pk):
         {
             'form': form,
             'form_kind': 'health',
-            'title': 'Редактирование записи',
+            'title': _('Редактирование записи'),
         },
     )
 
@@ -507,7 +524,7 @@ def diary_delete_view(request, pk):
     entry = get_object_or_404(HealthEntry, pk=pk, owner=request.user)
     if request.method == 'POST':
         entry.delete()
-        messages.success(request, 'Запись удалена.')
+        messages.success(request, _('Запись удалена.'))
         return redirect('dashboard')
     return render(request, 'diary/confirm_delete.html', {'entry': entry})
 

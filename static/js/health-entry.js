@@ -31,9 +31,9 @@
     // Подсказка зависит от значения поля, а не от способа его изменения.
     const support = form.querySelector('#condition-support');
     const supportTexts = {
-        'Плохое': 'Сегодня непростой день. Будьте к себе бережнее — не обязательно успевать всё.',
-        'Нормальное': 'Спасибо, что нашли время прислушаться к себе.',
-        'Отличное': 'Приятно, что сегодня вы чувствуете себя хорошо. Пусть в дне найдётся место тому, что вас радует.',
+        'Плохое': gettext('Сегодня непростой день. Будьте к себе бережнее — не обязательно успевать всё.'),
+        'Нормальное': gettext('Спасибо, что нашли время прислушаться к себе.'),
+        'Отличное': gettext('Приятно, что сегодня вы чувствуете себя хорошо. Пусть в дне найдётся место тому, что вас радует.'),
     };
     function updateSupport() {
         support.textContent = supportTexts[condition.value] || '';
@@ -46,7 +46,7 @@
     const painNumber = form.querySelector('#pain_num');
     pain.addEventListener('input', () => { painNumber.textContent = pain.value; });
     painButtons.forEach(button => {
-        button.setAttribute('aria-label', `Боль ${button.dataset.val} из 10`);
+        button.setAttribute('aria-label', interpolate(gettext('Боль %(value)s из 10'), {value: button.dataset.val}, true));
     });
 
     function updatePainVisibility() {

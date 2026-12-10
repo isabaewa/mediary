@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
@@ -9,31 +9,31 @@
     <div class="col-md-5">
         <div class="card">
             <h2 class="fw-bold welcome-title" id="dashboard-greeting" data-name="{{ user.first_name|default:'' }}">
-                <span class="greeting-text">Привет{% if user.first_name %}, {{ user.first_name }}{% endif %}!</span>
+                <span class="greeting-text">{% translate "Привет" %}{% if user.first_name %}, {{ user.first_name }}{% endif %}!</span>
                 <span class="greeting-emoji" aria-hidden="true"></span>
             </h2>
-            <p class="text-muted intro-text">Это твой дневник самочувствия на сегодня.</p>
+            <p class="text-muted intro-text">{% translate "Это твой дневник самочувствия на сегодня." %}</p>
             
             {% if today_entry %}
                 <div class="alert-success space-bottom-20">
-                    <h5 class="fw-bold entry-success-title">Запись за сегодня заполнена!</h5>
+                    <h5 class="fw-bold entry-success-title">{% translate "Запись за сегодня заполнена!" %}</h5>
                     <div class="entry-summary">
-                        <strong>Физическое состояние:</strong> {{ today_entry.condition }}<br>
-                        <strong>Настроение:</strong> {{ today_entry.mood }}<br>
-                        <strong>Симптомы:</strong> {{ today_entry.symptoms }}
+                        <strong>{% translate "Физическое состояние:" %}</strong> {{ today_entry.get_condition_display }}<br>
+                        <strong>{% translate "Настроение:" %}</strong> {{ today_entry.get_mood_display }}<br>
+                        <strong>{% translate "Симптомы:" %}</strong> {{ today_entry.symptoms }}
                     </div>
                 </div>
-                <a href="{% url 'diary_detail' today_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">Посмотреть запись</a>
+                <a href="{% url 'diary_detail' today_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">{% translate "Посмотреть запись" %}</a>
             {% else %}
                 <div class="empty-diary-prompt">
-                    <p class="text-muted compact-description">Ты ещё не отмечала самочувствие сегодня.</p>
+                    <p class="text-muted compact-description">{% translate "Ты ещё не отмечала самочувствие сегодня." %}</p>
                 </div>
-                <a href="{% url 'diary_create' %}" class="btn btn-primary btn-w100">Заполни дневник</a>
+                <a href="{% url 'diary_create' %}" class="btn btn-primary btn-w100">{% translate "Заполни дневник" %}</a>
             {% endif %}
             <div class="dashboard-diary-action">
                 <a class="dashboard-action" href="{% url 'diary_create' %}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-                    Запись за прошлые дни
+                    {% translate "Запись за прошлые дни" %}
                 </a>
             </div>
         </div>
@@ -44,20 +44,20 @@
         <div class="card">
             <div class="dashboard-intakes-heading">
                 <h3 class="fw-bold intakes-title">
-                    Приём лекарств на сегодня <span class="text-muted date-caption">({{ today|date:"d E" }})</span>
+                    {% translate "Приём лекарств на сегодня" %} <span class="text-muted date-caption">({{ today|date:"d E" }})</span>
                 </h3>
                 <a class="dashboard-action" href="{% url 'medication_create' %}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Добавить препарат
+                    {% translate "Добавить препарат" %}
                 </a>
             </div>
-            <p class="text-muted intakes-hint">Нажмите на пилюлю справа, чтобы отметить выполненный приём</p>
+            <p class="text-muted intakes-hint">{% translate "Нажмите на пилюлю справа, чтобы отметить выполненный приём" %}</p>
             
             {% if today_intakes %}
                 <div class="day-progress{% if taken_intakes == total_intakes %} is-complete{% endif %}">
-                    <p id="day-progress-text" aria-live="polite">Принято {{ taken_intakes }} из {{ total_intakes }}</p>
-                    <p id="day-complete" class="day-complete{% if taken_intakes != total_intakes %} is-hidden{% endif %}" aria-live="polite">Все приёмы на сегодня отмечены</p>
-                    <progress id="day-progress-bar" class="progress-track" aria-label="Приёмы лекарств за сегодня" max="{{ total_intakes }}" value="{{ taken_intakes }}">{{ intake_progress }}%</progress>
+                    <p id="day-progress-text" aria-live="polite">{% translate "Принято" %} {{ taken_intakes }} {% translate "из" %} {{ total_intakes }}</p>
+                    <p id="day-complete" class="day-complete{% if taken_intakes != total_intakes %} is-hidden{% endif %}" aria-live="polite">{% translate "Все приёмы на сегодня отмечены" %}</p>
+                    <progress id="day-progress-bar" class="progress-track" aria-label="{% translate "Приёмы лекарств за сегодня" %}" max="{{ total_intakes }}" value="{{ taken_intakes }}">{{ intake_progress }}%</progress>
                 </div>
                 <div class="intake-stack">
                     {% regroup today_intakes by medication as medication_groups %}
@@ -69,8 +69,8 @@
                         <div class="list-group-item intake-row">
                             <div>
                                 <div class="text-muted intake-metadata">
-                                    Приём {{ intake.slot }} · {% if intake.scheduled_time %}{{ intake.scheduled_time|time:"H:i" }}{% else %}Без заданного времени{% endif %}<br>
-                                    <span class="intake-state {% if intake.taken %}intake-done{% elif intake.is_overdue %}intake-missed{% endif %}" aria-live="polite">{% if intake.taken %}✓ Принято{% if intake.taken_at %} в {{ intake.taken_at|time:"H:i" }}{% else %} · время не записано{% endif %}{% elif intake.is_overdue %}Пропущено{% else %}Ожидает отметки{% endif %}</span>
+                                    {% translate "Приём" %} {{ intake.slot }} · {% if intake.scheduled_time %}{{ intake.scheduled_time|time:"H:i" }}{% else %}{% translate "Без заданного времени" %}{% endif %}<br>
+                                    <span class="intake-state {% if intake.taken %}intake-done{% elif intake.is_overdue %}intake-missed{% endif %}" aria-live="polite">{% if intake.taken %}{% translate "✓ Принято" %}{% if intake.taken_at %} {% translate "в" %} {{ intake.taken_at|time:"H:i" }}{% else %} {% translate "· время не записано" %}{% endif %}{% elif intake.is_overdue %}{% translate "Пропущено" %}{% else %}{% translate "Ожидает отметки" %}{% endif %}</span>
                                 </div>
                             </div>
                             
@@ -79,7 +79,7 @@
                                 <button type="submit" 
                                    data-scheduled-at="{% if intake.scheduled_at %}{{ intake.scheduled_at|date:"c" }}{% endif %}" data-name="{{ intake.medication.name }}" data-slot="{{ intake.slot }}"
                                    class="pill-button {% if intake.taken %}taken{% endif %}"
-                                   aria-pressed="{% if intake.taken %}true{% else %}false{% endif %}" aria-label="{% if intake.taken %}Снять отметку{% else %}Отметить приём{% endif %} {{ intake.medication.name }}, приём {{ intake.slot }}" title="Переключить статус приёма">
+                                   aria-pressed="{% if intake.taken %}true{% else %}false{% endif %}" aria-label="{% if intake.taken %}{% translate "Снять отметку" %}{% else %}{% translate "Отметить приём" %}{% endif %} {{ intake.medication.name }}{% translate ", приём" %} {{ intake.slot }}" title="{% translate "Переключить статус приёма" %}">
                                     <svg class="smile-icon" aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
                                         <circle cx="16" cy="16" r="12"/>
                                         <circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/>
@@ -99,21 +99,21 @@
                 </div>
             {% else %}
                 <div class="empty-intakes">
-                    <p class="text-muted empty-intakes-text">На сегодня приёмов лекарств не запланировано.</p>
-                    <small class="text-muted empty-intakes-hint">Добавьте активный курс во вкладке «Препараты».</small>
+                    <p class="text-muted empty-intakes-text">{% translate "На сегодня приёмов лекарств не запланировано." %}</p>
+                    <small class="text-muted empty-intakes-hint">{% translate "Добавьте активный курс во вкладке «Препараты»." %}</small>
                 </div>
             {% endif %}
             {# Дополнительные приёмы показаны отдельно от ежедневной цели. #}
             <section class="extra-intakes">
-                <a href="{% url 'quick_intake' %}" class="btn btn-primary quick-open"><span class="quick-plus" aria-hidden="true">＋</span> Отметить приём</a>
-                {% if as_needed_intakes %}<h3 class="extra-intakes-title">Дополнительно сегодня</h3>
-                {% for intake in as_needed_intakes %}<div class="list-group-item"><div><strong>{{ intake.medication.name }}</strong><div class="text-muted text-small">{{ intake.medication.dosage }} · принято в {{ intake.taken_at|time:"H:i" }}</div>{% if intake.reason %}<div class="text-muted intake-description">{{ intake.reason }}</div>{% endif %}</div><span aria-label="Принято" class="text-success">✓</span></div>{% endfor %}{% endif %}
+                <a href="{% url 'quick_intake' %}" class="btn btn-primary quick-open"><span class="quick-plus" aria-hidden="true">＋</span> {% translate "Отметить приём" %}</a>
+                {% if as_needed_intakes %}<h3 class="extra-intakes-title">{% translate "Дополнительно сегодня" %}</h3>
+                {% for intake in as_needed_intakes %}<div class="list-group-item"><div><strong>{{ intake.medication.name }}</strong><div class="text-muted text-small">{{ intake.medication.dosage }} {% translate "· принято в" %} {{ intake.taken_at|time:"H:i" }}</div>{% if intake.reason %}<div class="text-muted intake-description">{{ intake.reason }}</div>{% endif %}</div><span aria-label="{% translate "Принято" %}" class="text-success">✓</span></div>{% endfor %}{% endif %}
             </section>
             <dialog id="quick-dialog" class="quick-dialog" aria-labelledby="quick-dialog-title">
                 <div class="quick-panel">
                     <div class="quick-heading">
-                        <h2 id="quick-dialog-title">Отметить приём</h2>
-                        <button type="button" class="quick-close" aria-label="Закрыть">×</button>
+                        <h2 id="quick-dialog-title">{% translate "Отметить приём" %}</h2>
+                        <button type="button" class="quick-close" aria-label="{% translate "Закрыть" %}">×</button>
                     </div>
                     {% include 'quick_intake_fields.html' %}
                 </div>
@@ -126,6 +126,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/dashboard.js' %}" defer></script>
-<script src="{% static 'js/quick-intake.js' %}?v=20261204-form-states" defer></script>
+<script src="{% static 'js/dashboard.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/quick-intake.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

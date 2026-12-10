@@ -1,30 +1,31 @@
 {% extends 'management/base.html' %}
+{% load i18n %}
 {% block management_content %}
 <div class="management-section-heading">
     <h2>{{ info.title }}</h2>
-    {% if can_add %}<a class="btn btn-primary btn-sm" href="{% url 'management:add' section %}">{% if section == 'users' %}Добавить пользователя{% else %}Добавить запись{% endif %}</a>{% endif %}
+    {% if can_add %}<a class="btn btn-primary btn-sm" href="{% url 'management:add' section %}">{% if section == 'users' %}{% translate "Добавить пользователя" %}{% else %}{% translate "Добавить запись" %}{% endif %}</a>{% endif %}
 </div>
 <form method="get" class="management-search" role="search">
-    <label class="management-search-label" for="management-search">Поиск в разделе</label>
-    <input class="form-control" type="search" name="q" id="management-search" value="{{ query }}" placeholder="Поиск по названию или логину" maxlength="150">
-    <button class="btn btn-light" type="submit">Найти</button>
-    {% if query %}<a class="management-reset" href="{% url 'management:list' section %}">Сбросить</a>{% endif %}
+    <label class="management-search-label" for="management-search">{% translate "Поиск в разделе" %}</label>
+    <input class="form-control" type="search" name="q" id="management-search" value="{{ query }}" placeholder="{% translate "Поиск по названию или логину" %}" maxlength="150">
+    <button class="btn btn-light" type="submit">{% translate "Найти" %}</button>
+    {% if query %}<a class="management-reset" href="{% url 'management:list' section %}">{% translate "Сбросить" %}</a>{% endif %}
 </form>
-<p class="management-description">Найдено: {{ page_obj.paginator.count }}</p>
+<p class="management-description">{% translate "Найдено:" %} {{ page_obj.paginator.count }}</p>
 <div class="card management-table-wrap">
 <table class="management-table">
-    <thead><tr>{% for column in info.columns %}<th scope="col">{{ column }}</th>{% endfor %}<th scope="col">Действия</th></tr></thead>
+    <thead><tr>{% for column in info.columns %}<th scope="col">{{ column }}</th>{% endfor %}<th scope="col">{% translate "Действия" %}</th></tr></thead>
     <tbody>
     {% for row in rows %}
     <tr>
         {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
         <td><div class="management-row-actions">
-            {% if can_change %}<a href="{% url 'management:edit' section row.object.pk %}" aria-label="Изменить {{ row.object }}">Изменить</a>{% endif %}
-            {% if can_delete %}<a class="management-danger" href="{% url 'management:delete' section row.object.pk %}" aria-label="Удалить {{ row.object }}">Удалить</a>{% endif %}
-            {% if not can_change and not can_delete %}<span class="text-muted">Только просмотр</span>{% endif %}
+            {% if can_change %}<a href="{% url 'management:edit' section row.object.pk %}" aria-label="{% translate "Изменить" %} {{ row.object }}">{% translate "Изменить" %}</a>{% endif %}
+            {% if can_delete %}<a class="management-danger" href="{% url 'management:delete' section row.object.pk %}" aria-label="{% translate "Удалить" %} {{ row.object }}">{% translate "Удалить" %}</a>{% endif %}
+            {% if not can_change and not can_delete %}<span class="text-muted">{% translate "Только просмотр" %}</span>{% endif %}
         </div></td>
     </tr>
-    {% empty %}<tr><td colspan="5" class="management-empty">Записи не найдены.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="5" class="management-empty">{% translate "Записи не найдены." %}</td></tr>{% endfor %}
     </tbody>
 </table>
 </div>

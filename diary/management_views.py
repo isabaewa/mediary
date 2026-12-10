@@ -11,6 +11,7 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
@@ -27,36 +28,36 @@ from .services import sync_intakes
 # Только перечисленные разделы и поля доступны через интерфейс управления.
 SECTIONS = {
     'users': {
-        'title': 'Пользователи',
-        'singular': 'Пользователь',
+        'title': _('Пользователи'),
+        'singular': _('Пользователь'),
         'model': get_user_model(),
         'form': ManagedUserForm,
         'search': ['username', 'first_name', 'last_name', 'email'],
-        'columns': ['Логин', 'Имя', 'Роль', 'Статус'],
+        'columns': [_('Логин'), _('Имя'), _('Роль'), _('Статус')],
     },
     'medications': {
-        'title': 'Препараты',
-        'singular': 'Препарат',
+        'title': _('Препараты'),
+        'singular': _('Препарат'),
         'model': Medication,
         'form': ManagedMedicationForm,
         'search': ['name', 'owner__username', 'purpose'],
-        'columns': ['Препарат', 'Владелец', 'Дозировка', 'Статус'],
+        'columns': [_('Препарат'), _('Владелец'), _('Дозировка'), _('Статус')],
     },
     'intakes': {
-        'title': 'Приёмы',
-        'singular': 'Приём',
+        'title': _('Приёмы'),
+        'singular': _('Приём'),
         'model': MedicationIntake,
         'form': ManagedIntakeForm,
         'search': ['medication__name', 'medication__owner__username', 'reason'],
-        'columns': ['Препарат', 'Владелец', 'Дата', 'Статус'],
+        'columns': [_('Препарат'), _('Владелец'), _('Дата'), _('Статус')],
     },
     'entries': {
-        'title': 'Дневник',
-        'singular': 'Запись самочувствия',
+        'title': _('Дневник'),
+        'singular': _('Запись самочувствия'),
         'model': HealthEntry,
         'form': ManagedHealthEntryForm,
         'search': ['owner__username', 'symptoms', 'note'],
-        'columns': ['Дата', 'Владелец', 'Состояние', 'Боль'],
+        'columns': [_('Дата'), _('Владелец'), _('Состояние'), _('Боль')],
     },
 }
 
@@ -101,15 +102,15 @@ def navigation(user):
 def record_cells(section, obj):
     if section == 'users':
         role = (
-            'Администратор'
+            _('Администратор')
             if obj.is_superuser
-            else ('Сотрудник' if obj.is_staff else 'Пользователь')
+            else (_('Сотрудник') if obj.is_staff else _('Пользователь'))
         )
         return [
             obj.username,
             obj.get_full_name() or '—',
             role,
-            'Активен' if obj.is_active else 'Отключён',
+            _('Активен') if obj.is_active else _('Отключён'),
         ]
     if section == 'medications':
         return [obj.name, obj.owner.username, obj.dosage, obj.course_status]
@@ -117,10 +118,10 @@ def record_cells(section, obj):
         return [
             obj.date.strftime('%d.%m.%Y'),
             obj.owner.username,
-            obj.condition,
+            obj.get_condition_display(),
             f'{obj.pain_intensity}/10',
         ]
-    status = 'Принято' if obj.taken else 'Пропущено' if obj.is_overdue else 'Ожидает'
+    status = _('Принято') if obj.taken else _('Пропущено') if obj.is_overdue else _('Ожидает')
     return [
         obj.medication.name,
         obj.medication.owner.username,
@@ -199,7 +200,7 @@ def record_edit(request, section, pk=None):
                 sync_intakes(obj)
         if section == 'users' and obj.pk == request.user.pk:
             update_session_auth_hash(request, obj)
-        messages.success(request, 'Изменения сохранены.' if pk else 'Запись добавлена.')
+        messages.success(request, _('Изменения сохранены.') if pk else _('Запись добавлена.'))
         return redirect('management:list', section=section)
     return render(
         request,
@@ -207,9 +208,9 @@ def record_edit(request, section, pk=None):
         {
             'form': form,
             'section': section,
-            'title': f'Редактирование: {info["singular"].lower()}'
+            'title': (_('Редактирование: %(value1)s') % {'value1': info['singular'].lower()})
             if pk
-            else f'Добавление: {info["singular"].lower()}',
+            else (_('Добавление: %(value1)s') % {'value1': info['singular'].lower()}),
             'management_nav': navigation(request.user),
         },
     )
@@ -224,19 +225,22 @@ def record_delete(request, section, pk):
     related = []
     if section == 'users':
         related = [
-            f'Препараты: {obj.medications.count()}',
-            f'Приёмы: {MedicationIntake.objects.filter(medication__owner=obj).count()}',
-            f'Записи самочувствия: {obj.health_entries.count()}',
+            (_('Препараты: %(value1)s') % {'value1': obj.medications.count()}),
+            (
+                _('Приёмы: %(value1)s')
+                % {'value1': MedicationIntake.objects.filter(medication__owner=obj).count()}
+            ),
+            (_('Записи самочувствия: %(value1)s') % {'value1': obj.health_entries.count()}),
         ]
     elif section == 'medications':
-        related = [f'Приёмы: {obj.intakes.count()}']
+        related = [(_('Приёмы: %(value1)s') % {'value1': obj.intakes.count()})]
     if request.method == 'POST':
         if self_delete:
-            messages.error(request, 'Нельзя удалить собственный аккаунт.')
+            messages.error(request, _('Нельзя удалить собственный аккаунт.'))
         else:
             with transaction.atomic():
                 obj.delete()
-            messages.success(request, 'Запись удалена.')
+            messages.success(request, _('Запись удалена.'))
         return redirect('management:list', section=section)
     return render(
         request,

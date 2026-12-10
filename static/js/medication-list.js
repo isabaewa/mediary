@@ -27,9 +27,9 @@
 
     function updateSelection() {
         const count = selectedCount();
-        document.getElementById('course-selection-count').textContent = `Выбрано: ${count}`;
+        document.getElementById('course-selection-count').textContent = interpolate(gettext('Выбрано: %(count)s'), {count}, true);
         review.disabled = count === 0;
-        review.textContent = count ? `Завершить (${count})` : 'Завершить';
+        review.textContent = count ? interpolate(gettext('Завершить (%(count)s)'), {count}, true) : gettext('Завершить');
         selectAll.checked = count === choices.length;
         selectAll.indeterminate = count > 0 && count < choices.length;
         choices.forEach(input => {
@@ -77,7 +77,7 @@
     review.addEventListener('click', () => {
         if (!selectedCount()) return;
         document.getElementById('course-confirmation-title').textContent =
-            `Завершить курсы (${selectedCount()})?`;
+            interpolate(gettext('Завершить курсы (%(count)s)?'), {count: selectedCount()}, true);
         toolbar.hidden = true;
         confirmation.hidden = false;
         submit.focus({preventScroll: true});

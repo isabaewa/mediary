@@ -7,6 +7,7 @@ from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import ProfileForm, SignInForm, SignUpForm
@@ -24,7 +25,7 @@ def profile_view(request):
     if request.method == 'POST':
         if form.is_valid():
             form.save()
-            messages.success(request, 'Данные профиля сохранены.')
+            messages.success(request, _('Данные профиля сохранены.'))
             return redirect('profile')
         # ModelForm меняет instance при проверке; шапка должна показывать сохранённые данные.
         request.user.refresh_from_db()
@@ -43,7 +44,7 @@ class ProfilePasswordChangeView(SuccessMessageMixin, PasswordChangeView):
 
     template_name = 'registration/password_change.html'
     success_url = reverse_lazy('profile')
-    success_message = 'Пароль изменён.'
+    success_message = _('Пароль изменён.')
 
 
 class SignInView(LoginView):
@@ -82,7 +83,7 @@ def signup_view(request):
     form = SignUpForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
         form.save()  # UserCreationForm сохраняет хеш, а не исходный пароль.
-        messages.success(request, 'Аккаунт создан. Войдите с вашим логином и паролем.')
+        messages.success(request, _('Аккаунт создан. Войдите с вашим логином и паролем.'))
         return redirect('login')
     return render(request, 'registration/signup.html', {'form': form})
 

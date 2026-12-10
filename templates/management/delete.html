@@ -1,18 +1,19 @@
 {% extends 'management/base.html' %}
+{% load i18n %}
 {% block management_content %}
 <section class="card management-form">
-    <h2>Удалить запись?</h2>
+    <h2>{% translate "Удалить запись?" %}</h2>
     <p class="management-object">{{ object }}</p>
     {% if self_delete %}
-    <p>Нельзя удалить собственный аккаунт администратора.</p>
+    <p>{% translate "Нельзя удалить собственный аккаунт администратора." %}</p>
     {% else %}
-    <p>Это действие нельзя отменить.</p>
-    {% if related %}<p>Вместе с записью будут удалены связанные данные:</p><ul>{% for item in related %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+    <p>{% translate "Это действие нельзя отменить." %}</p>
+    {% if related %}<p>{% translate "Вместе с записью будут удалены связанные данные:" %}</p><ul>{% for item in related %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
     {% endif %}
     <form method="post" class="form-actions">
         {% csrf_token %}
-        {% if not self_delete %}<button class="btn management-delete-button" type="submit">Удалить</button>{% endif %}
-        <a class="btn btn-light" href="{% url 'management:list' section %}">Отмена</a>
+        {% if not self_delete %}<button class="btn management-delete-button" type="submit">{% translate "Удалить" %}</button>{% endif %}
+        <a class="btn btn-light" href="{% url 'management:list' section %}">{% translate "Отмена" %}</a>
     </form>
 </section>
 {% endblock %}

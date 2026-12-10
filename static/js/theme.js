@@ -14,7 +14,7 @@
         if (!button) return;
         const dark = theme === 'dark';
         button.setAttribute('aria-pressed', String(dark));
-        const label = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+        const label = dark ? gettext('Включить светлую тему') : gettext('Включить тёмную тему');
         button.setAttribute('aria-label', label);
         button.title = label;
     }

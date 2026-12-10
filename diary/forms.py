@@ -4,6 +4,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .models import HealthEntry, Medication
 from .validators import DIARY_MIN_DATE, validate_diary_date
@@ -13,8 +14,8 @@ class MedicationForm(forms.ModelForm):
     """Количество приёмов обязательно, конкретное время — по желанию."""
 
     intake_mode = forms.ChoiceField(
-        label='Режим приёма',
-        choices=[('regular', 'Курсом'), ('occasional', 'По необходимости')],
+        label=_('Режим приёма'),
+        choices=[('regular', _('Курсом')), ('occasional', _('По необходимости'))],
         initial='regular',
         widget=forms.RadioSelect,
     )
@@ -31,12 +32,12 @@ class MedicationForm(forms.ModelForm):
             'start_date',
             'end_date',
         ]
-        labels = {'dosage': 'Доза за один приём'}
+        labels = {'dosage': _('Доза за один приём')}
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'purpose': forms.TextInput(attrs={'class': 'form-control'}),
             'dosage': forms.TextInput(
-                attrs={'class': 'form-control', 'placeholder': 'Например: 1 таблетка или 5 мл'}
+                attrs={'class': 'form-control', 'placeholder': _('Например: 1 таблетка или 5 мл')}
             ),
             'frequency': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'daily_doses': forms.NumberInput(
@@ -76,7 +77,7 @@ class MedicationForm(forms.ModelForm):
         for n in range(1, 13):
             self.fields[f'dose_time_{n}'] = forms.TimeField(
                 required=False,
-                label=f'Приём {n}',
+                label=(_('Приём %(value1)s') % {'value1': n}),
                 initial=times[n - 1] if len(times) >= n else None,
                 input_formats=['%H:%M'],
                 widget=forms.TimeInput(
@@ -106,13 +107,13 @@ class MedicationForm(forms.ModelForm):
             return data
         for field in ['start_date', 'end_date', 'daily_doses']:
             if not data.get(field) and field not in self.errors:
-                self.add_error(field, 'Заполните это поле для приёма курсом.')
+                self.add_error(field, _('Заполните это поле для приёма курсом.'))
         count = data.get('daily_doses')
         if count and 1 <= count <= 12:
             times = [data.get(f'dose_time_{n}') for n in range(1, count + 1)]
             selected = [t for t in times if t is not None]
             if len(selected) != len(set(selected)):
-                raise forms.ValidationError('Время приёмов не должно повторяться.')
+                raise forms.ValidationError(_('Время приёмов не должно повторяться.'))
             self.instance.scheduled_times = [t.strftime('%H:%M') if t else None for t in times]
         return data
 
@@ -129,26 +130,26 @@ class HealthEntryForm(forms.ModelForm):
     """Форма для дневника самочувствия с валидацией оценки боли"""
 
     mood = forms.ChoiceField(
-        label='Настроение',
-        choices=[('', 'Выберите настроение')]
-        + [(v, v) for v in ['Очень плохое', 'Плохое', 'Нормальное', 'Хорошее', 'Отличное']],
+        label=_('Настроение'),
+        choices=[('', _('Выберите настроение'))]
+        + [(v, _(v)) for v in ['Очень плохое', 'Плохое', 'Нормальное', 'Хорошее', 'Отличное']],
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     condition = forms.ChoiceField(
-        label='Общее состояние',
-        choices=[('', 'Выберите состояние')]
-        + [(v, v) for v in ['Плохое', 'Нормальное', 'Отличное']],
+        label=_('Общее состояние'),
+        choices=[('', _('Выберите состояние'))]
+        + [(v, _(v)) for v in ['Плохое', 'Нормальное', 'Отличное']],
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
 
     has_pain = forms.ChoiceField(
-        label='Есть ли боль?',
-        choices=[('no', 'Нет'), ('yes', 'Да')],
+        label=_('Есть ли боль?'),
+        choices=[('no', _('Нет')), ('yes', _('Да'))],
         initial='no',
         widget=forms.RadioSelect,
     )
     pain_intensity = forms.IntegerField(
-        label='Интенсивность боли',
+        label=_('Интенсивность боли'),
         required=False,
         min_value=0,
         max_value=10,
@@ -160,6 +161,8 @@ class HealthEntryForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         pain = self.instance.pain_intensity or 0
         self.initial.setdefault('has_pain', 'yes' if pain > 0 else 'no')
+        if not self.instance.pk:
+            self.initial.setdefault('symptoms', _('Нет симптомов'))
         self.initial.setdefault('pain_intensity', pain)
         self.fields['date'].validators.append(validate_diary_date)
         self.fields['date'].widget.attrs.update(
@@ -179,17 +182,17 @@ class HealthEntryForm(forms.ModelForm):
                 attrs={
                     'class': 'form-control',
                     'rows': 2,
-                    'placeholder': 'Например: головная боль, насморк',
+                    'placeholder': _('Например: головная боль, насморк'),
                 }
             ),
             'pain_intensity': forms.NumberInput(
-                attrs={'class': 'form-control', 'min': 0, 'max': 10, 'placeholder': 'От 0 до 10'}
+                attrs={'class': 'form-control', 'min': 0, 'max': 10, 'placeholder': _('От 0 до 10')}
             ),
             'note': forms.Textarea(
                 attrs={
                     'class': 'form-control',
                     'rows': 3,
-                    'placeholder': 'Дополнительные заметки...',
+                    'placeholder': _('Дополнительные заметки...'),
                 }
             ),
         }
@@ -202,9 +205,9 @@ class HealthEntryForm(forms.ModelForm):
             .exclude(pk=self.instance.pk)
             .exists()
         ):
-            raise forms.ValidationError('Запись за эту дату уже существует.')
+            raise forms.ValidationError(_('Запись за эту дату уже существует.'))
         if value > timezone.localdate():
-            raise forms.ValidationError('Самочувствие нельзя записать за будущий день.')
+            raise forms.ValidationError(_('Самочувствие нельзя записать за будущий день.'))
         return value
 
     def clean(self):
@@ -215,7 +218,7 @@ class HealthEntryForm(forms.ModelForm):
             pain = data.get('pain_intensity')
             if pain is None or pain < 1:
                 self.add_error(
-                    'pain_intensity', 'При наличии боли выберите интенсивность от 1 до 10.'
+                    'pain_intensity', _('При наличии боли выберите интенсивность от 1 до 10.')
                 )
         return data
 
@@ -226,14 +229,14 @@ class QuickIntakeForm(forms.Form):
     reason = forms.CharField(
         max_length=300,
         required=False,
-        label='Причина приёма',
+        label=_('Причина приёма'),
         widget=forms.TextInput(
-            attrs={'class': 'form-control', 'placeholder': 'Например: поднялась температура'}
+            attrs={'class': 'form-control', 'placeholder': _('Например: поднялась температура')}
         ),
     )
     taken_at = forms.DateTimeField(
         required=False,
-        label='Когда приняли?',
+        label=_('Когда приняли?'),
         input_formats=['%Y-%m-%dT%H:%M'],
         widget=forms.DateTimeInput(
             format='%Y-%m-%dT%H:%M', attrs={'type': 'datetime-local', 'class': 'form-control'}
@@ -241,29 +244,29 @@ class QuickIntakeForm(forms.Form):
     )
 
     mode = forms.ChoiceField(
-        choices=[('existing', 'Сохранённое'), ('new', 'Новое')],
+        choices=[('existing', _('Сохранённое')), ('new', _('Новое'))],
         initial='existing',
         widget=forms.HiddenInput,
     )
     medication = forms.ModelChoiceField(
         queryset=Medication.objects.none(),
         required=False,
-        label='Какое лекарство?',
-        empty_label='Выберите лекарство',
+        label=_('Какое лекарство?'),
+        empty_label=_('Выберите лекарство'),
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     name = forms.CharField(
         max_length=100,
         required=False,
-        label='Название',
+        label=_('Название'),
         widget=forms.TextInput(attrs={'class': 'form-control'}),
     )
     dosage = forms.CharField(
         max_length=100,
         required=False,
-        label='Доза за один приём',
+        label=_('Доза за один приём'),
         widget=forms.TextInput(
-            attrs={'class': 'form-control', 'placeholder': 'Например: 1 таблетка или 5 мл'}
+            attrs={'class': 'form-control', 'placeholder': _('Например: 1 таблетка или 5 мл')}
         ),
     )
 
@@ -283,7 +286,7 @@ class QuickIntakeForm(forms.Form):
     def clean_taken_at(self):
         value = self.cleaned_data.get('taken_at') or timezone.now()
         if value > timezone.now():
-            raise forms.ValidationError('Приём нельзя записать на будущее.')
+            raise forms.ValidationError(_('Приём нельзя записать на будущее.'))
         return value
 
     def clean(self):
@@ -291,9 +294,9 @@ class QuickIntakeForm(forms.Form):
         if data.get('mode') == 'new':
             for field in ['name', 'dosage']:
                 if not data.get(field):
-                    self.add_error(field, 'Заполните это поле.')
+                    self.add_error(field, _('Заполните это поле.'))
         elif not data.get('medication'):
-            self.add_error('medication', 'Выберите лекарство.')
+            self.add_error('medication', _('Выберите лекарство.'))
         return data
 
 
@@ -304,7 +307,7 @@ class SignUpForm(UserCreationForm):
 class SignInForm(AuthenticationForm):
     """Стандартная аутентификация с дополнительным выбором срока сессии."""
 
-    remember_me = forms.BooleanField(required=False, label='Запомнить меня на 14 дней')
+    remember_me = forms.BooleanField(required=False, label=_('Запомнить меня на 14 дней'))
 
 
 class ProfileForm(forms.ModelForm):
@@ -314,16 +317,16 @@ class ProfileForm(forms.ModelForm):
         model = get_user_model()
         fields = ['first_name', 'last_name', 'username', 'email']
         labels = {
-            'username': 'Логин',
-            'first_name': 'Имя',
-            'last_name': 'Фамилия',
-            'email': 'Электронная почта',
+            'username': _('Логин'),
+            'first_name': _('Имя'),
+            'last_name': _('Фамилия'),
+            'email': _('Электронная почта'),
         }
         help_texts = {
-            'username': 'Используется для входа в аккаунт.',
+            'username': _('Используется для входа в аккаунт.'),
             'first_name': '',
             'last_name': '',
-            'email': 'Восстановление пароля по почте пока недоступно.',
+            'email': _('Восстановление пароля по почте пока недоступно.'),
         }
         widgets = {
             'username': forms.TextInput(

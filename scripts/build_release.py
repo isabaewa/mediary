@@ -5,7 +5,16 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = ('config', 'diary', 'static', 'templates', 'docs', 'scripts', 'browser_tests')
+SOURCE_DIRS = (
+    'config',
+    'diary',
+    'static',
+    'templates',
+    'docs',
+    'scripts',
+    'browser_tests',
+    'locale',
+)
 ROOT_FILES = (
     'manage.py',
     'README.md',

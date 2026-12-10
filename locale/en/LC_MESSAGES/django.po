@@ -1,0 +1,1336 @@
+# English interface translations for Mediary.
+# Source interface language: Russian.
+msgid ""
+msgstr ""
+"Project-Id-Version: Mediary 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 22:52+0500\n"
+"PO-Revision-Date: 2026-12-10 18:00+0000\n"
+"Last-Translator: Mediary\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#, python-format
+msgid " по %(value1)s"
+msgstr " through %(value1)s"
+
+msgid " по текущую дату"
+msgstr " through today"
+
+#, python-format
+msgid "%(action)s %(name)s, приём %(slot)s"
+msgstr "%(action)s %(name)s, dose %(slot)s"
+
+#, python-format
+msgid "%(value1)s — %(value2)s, приём %(value3)s (%(value4)s)"
+msgstr "%(value1)s — %(value2)s, dose %(value3)s (%(value4)s)"
+
+#, python-format
+msgid "%(value1)s. План: %(value2)s."
+msgstr "%(value1)s. Scheduled: %(value2)s."
+
+msgid "(необязательно)"
+msgstr "(optional)"
+
+msgid ", приём"
+msgstr ", dose"
+
+msgid ". История приёмов сохранена."
+msgstr ". Dose history has been kept."
+
+msgid "Mediary - История"
+msgstr "Mediary - History"
+
+msgid "Mediary - отчёт по истории"
+msgstr "Mediary - history report"
+
+#, python-format
+msgid "Mediary · Страница %(value1)s"
+msgstr "Mediary · Page %(value1)s"
+
+msgid "Mediary — Личный трекер здоровья"
+msgstr "Mediary — Personal health tracker"
+
+msgid "Mediary — дневник самочувствия и приёма лекарств."
+msgstr "Mediary — your health and medication diary."
+
+msgid "· Приёмов в день:"
+msgstr "· Doses per day:"
+
+msgid "· время не записано"
+msgstr "· time not recorded"
+
+msgid "· принято в"
+msgstr "· taken at"
+
+msgid "Администратор"
+msgstr "Administrator"
+
+msgid "Администрирование"
+msgstr "Administration"
+
+msgid "Аккаунт активен"
+msgstr "Account is active"
+
+msgid "Аккаунт создан. Войдите с вашим логином и паролем."
+msgstr "Account created. Sign in with your username and password."
+
+msgid "Активен"
+msgstr "Active"
+
+msgid "Активные курсы"
+msgstr "Active courses"
+
+msgid "Активный"
+msgstr "Active"
+
+msgid "Активный курс"
+msgstr "Active course"
+
+msgid "Активных курсов"
+msgstr "Active courses"
+
+msgid "Без времени"
+msgstr "No time set"
+
+msgid "Без заданного времени"
+msgstr "No scheduled time"
+
+msgid "Без курса"
+msgstr "As needed"
+
+msgid "Без расписания. Отмечайте каждый приём самостоятельно."
+msgstr "No schedule. Record each dose when you take it."
+
+msgid "Боль"
+msgstr "Pain"
+
+#, python-format
+msgid "Боль %(value)s из 10"
+msgstr "Pain %(value)s out of 10"
+
+msgid "Боль (0-10)"
+msgstr "Pain (0–10)"
+
+msgid "Боль до"
+msgstr "Pain up to"
+
+msgid "Боль от"
+msgstr "Pain from"
+
+msgid "Боль:"
+msgstr "Pain:"
+
+msgid "Боль: сначала сильнее"
+msgstr "Pain: highest first"
+
+msgid "Боль: сначала слабее"
+msgstr "Pain: lowest first"
+
+msgid "Будущие курсы"
+msgstr "Upcoming courses"
+
+msgid "В Mediary с"
+msgstr "Using Mediary since"
+
+msgid "В дневнике пока нет ни одной записи."
+msgstr "Your health diary is empty."
+
+msgid "Введите текст"
+msgstr "Enter text"
+
+msgid "Введённые данные ещё не сохранены."
+msgstr "Your changes have not been saved."
+
+msgid "Верхняя граница боли не может быть меньше нижней."
+msgstr "The maximum pain level cannot be lower than the minimum."
+
+msgid "Включить светлую тему"
+msgstr "Switch to light theme"
+
+msgid "Включить тёмную тему"
+msgstr "Switch to dark theme"
+
+msgid "Владелец"
+msgstr "Owner"
+
+msgid "Владелец сохраняется при редактировании препарата."
+msgstr "The owner cannot be changed when editing medication."
+
+msgid "Вместе с записью будут удалены связанные данные:"
+msgstr "The following related data will also be deleted:"
+
+msgid "Войти"
+msgstr "Sign in"
+
+msgid "Восстановление пароля по почте пока недоступно."
+msgstr "Password recovery by email is not available yet."
+
+msgid "Время не записано"
+msgstr "Time not recorded"
+
+msgid "Время приёма должно содержать часовой пояс."
+msgstr "The dose time must include a time zone."
+
+msgid "Время приёмов"
+msgstr "Dose times"
+
+msgid "Время приёмов не должно повторяться."
+msgstr "Dose times must not repeat."
+
+msgid "Время указывается в часах и минутах."
+msgstr "Enter the time in hours and minutes."
+
+msgid "Все"
+msgstr "All"
+
+msgid "Все курсы"
+msgstr "All courses"
+
+msgid "Все препараты"
+msgstr "All medications"
+
+msgid "Все приёмы на сегодня отмечены"
+msgstr "All of today's scheduled doses are marked"
+
+#, python-format
+msgid "Всего записей: %(value1)s."
+msgstr "Total records: %(value1)s."
+
+msgid "Вход в Mediary"
+msgstr "Sign in to Mediary"
+
+msgid "Вы уверены, что хотите удалить запись самочувствия за"
+msgstr "Are you sure you want to delete the health entry for"
+
+msgid "Выберите дату не раньше 01.01.2025."
+msgstr "Choose a date on or after 01.01.2025."
+
+msgid "Выберите лекарство"
+msgstr "Choose medication"
+
+msgid "Выберите лекарство."
+msgstr "Choose medication."
+
+msgid "Выберите настроение"
+msgstr "Choose your mood"
+
+msgid "Выберите свои активные курсы для завершения."
+msgstr "Select your active courses to end."
+
+msgid "Выберите состояние"
+msgstr "Choose how you feel"
+
+msgid "Выбранные курсы уже не активны."
+msgstr "The selected courses are no longer active."
+
+#, python-format
+msgid "Выбрано: %(count)s"
+msgstr "Selected: %(count)s"
+
+msgid "Выбрано: 0"
+msgstr "Selected: 0"
+
+msgid "Выбрать все"
+msgstr "Select all"
+
+msgid "Выбрать все активные курсы на странице"
+msgstr "Select all active courses on this page"
+
+msgid "Выбрать из моих лекарств"
+msgstr "Choose from my medications"
+
+msgid "Выйти"
+msgstr "Sign out"
+
+msgid "Главная"
+msgstr "Home"
+
+msgid "График приёма"
+msgstr "Dose schedule"
+
+msgid "Да"
+msgstr "Yes"
+
+msgid "Да, удалить"
+msgstr "Yes, delete"
+
+msgid "Далее →"
+msgstr "Next →"
+
+msgid "Данные профиля"
+msgstr "Profile details"
+
+msgid "Данные профиля сохранены."
+msgstr "Profile details saved."
+
+msgid "Дата"
+msgstr "Date"
+
+msgid "Дата записи"
+msgstr "Entry date"
+
+msgid "Дата начала курса"
+msgstr "Course start date"
+
+msgid "Дата окончания курса"
+msgstr "Course end date"
+
+msgid "Дата окончания курса не может быть раньше даты начала!"
+msgstr "The course end date cannot be before its start date!"
+
+msgid "Дата приёма"
+msgstr "Dose date"
+
+msgid "Дата фактического приёма должна совпадать с датой записи."
+msgstr "The actual dose date must match the record date."
+
+msgid "Дата: сначала новые"
+msgstr "Date: newest first"
+
+msgid "Дата: сначала старые"
+msgstr "Date: oldest first"
+
+msgid "Действия"
+msgstr "Actions"
+
+msgid "Для этого аккаунта пока не выданы разрешения на управление записями."
+msgstr "This account has no record management permissions yet."
+
+msgid "Дневник"
+msgstr "Diary"
+
+msgid "Дневник самочувствия"
+msgstr "Health diary"
+
+msgid "Добавить запись"
+msgstr "Add record"
+
+msgid "Добавить пользователя"
+msgstr "Add user"
+
+msgid "Добавить препарат"
+msgstr "Add medication"
+
+msgid "Добавление препарата"
+msgstr "Add medication"
+
+#, python-format
+msgid "Добавление: %(value1)s"
+msgstr "Add: %(value1)s"
+
+msgid "Добавьте активный курс во вкладке «Препараты»."
+msgstr "Add an active course in the Medications tab."
+
+msgid "Доброе утро"
+msgstr "Good morning"
+
+msgid "Доброй ночи"
+msgstr "Good night"
+
+msgid "Добрый вечер"
+msgstr "Good evening"
+
+msgid "Добрый день"
+msgstr "Good afternoon"
+
+msgid "Доза за один приём"
+msgstr "Dose per intake"
+
+msgid "Дозировка"
+msgstr "Dosage"
+
+msgid "Дозировка / Форма приёма"
+msgstr "Dosage / form"
+
+#, python-format
+msgid "Дозировка: %(value1)s. Статус: %(value2)s."
+msgstr "Dosage: %(value1)s. Status: %(value2)s."
+
+msgid "Дополнительная заметка"
+msgstr "Additional note"
+
+msgid "Дополнительно"
+msgstr "Additional"
+
+msgid "Дополнительно ·"
+msgstr "Additional ·"
+
+msgid "Дополнительно сегодня"
+msgstr "Additional doses today"
+
+msgid "Дополнительные заметки..."
+msgstr "Additional notes..."
+
+msgid "Дополнительный приём"
+msgstr "Additional dose"
+
+msgid "Доступ к управлению сайтом в пределах выданных разрешений."
+msgstr "Site management access is limited to the permissions granted."
+
+msgid "Есть ли боль?"
+msgstr "Are you in pain?"
+
+msgid "Есть несохранённые изменения"
+msgstr "You have unsaved changes"
+
+msgid "Ещё не начался"
+msgstr "Not started"
+
+msgid "За выбранный период записи не найдены."
+msgstr "No records found for the selected period."
+
+#, python-format
+msgid "Завершено курсов: %(value1)s. История приёмов сохранена."
+msgstr "Courses ended: %(value1)s. Dose history has been kept."
+
+msgid "Завершить"
+msgstr "End course"
+
+#, python-format
+msgid "Завершить (%(count)s)"
+msgstr "End courses (%(count)s)"
+
+msgid "Завершить выбранные курсы?"
+msgstr "End the selected courses?"
+
+msgid "Завершить курс"
+msgstr "End course"
+
+msgid "Завершить курсы"
+msgstr "End courses"
+
+#, python-format
+msgid "Завершить курсы (%(count)s)?"
+msgstr "End courses (%(count)s)?"
+
+msgid "Завершён"
+msgstr "Completed"
+
+msgid "Завершён досрочно"
+msgstr "Ended early"
+
+msgid "Завершённые курсы"
+msgstr "Completed courses"
+
+msgid "Загрузка записей…"
+msgstr "Loading records…"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Закрыть без сохранения"
+msgstr "Close without saving"
+
+msgid "Заметка"
+msgstr "Note"
+
+msgid "Заметка:"
+msgstr "Note:"
+
+#, python-format
+msgid "Заметка: %(value1)s"
+msgstr "Note: %(value1)s"
+
+msgid "Записей самочувствия"
+msgstr "Health entries"
+
+msgid "Записей самочувствия пока нет."
+msgstr "No health entries yet."
+
+msgid "Записи не найдены."
+msgstr "No records found."
+
+msgid "Записи не найдены. Измените поиск или период."
+msgstr "No records found. Change the search or date range."
+
+msgid "Записи самочувствия"
+msgstr "Health entries"
+
+#, python-format
+msgid "Записи самочувствия: %(value1)s"
+msgstr "Health entries: %(value1)s"
+
+msgid "Запись в дневнике сохранена!"
+msgstr "Health entry saved!"
+
+msgid "Запись добавлена."
+msgstr "Record added."
+
+msgid "Запись за прошлые дни"
+msgstr "Entry for an earlier date"
+
+msgid "Запись за сегодня заполнена!"
+msgstr "Today's entry is complete!"
+
+msgid "Запись за эту дату уже существует."
+msgstr "An entry for this date already exists."
+
+msgid "Запись самочувствия"
+msgstr "Health entry"
+
+msgid "Запись удалена."
+msgstr "Record deleted."
+
+msgid "Запланированное время приёма"
+msgstr "Scheduled dose time"
+
+msgid "Запланированные приёмы"
+msgstr "Scheduled doses"
+
+msgid "Запланированный приём"
+msgstr "Scheduled dose"
+
+msgid "Заполни дневник"
+msgstr "Fill in your diary"
+
+msgid "Заполните это поле для приёма курсом."
+msgstr "Complete this field for a scheduled course."
+
+msgid "Заполните это поле."
+msgstr "Complete this field."
+
+msgid "Запомнить меня на 14 дней"
+msgstr "Remember me for 14 days"
+
+msgid "Зарегистрироваться"
+msgstr "Sign up"
+
+msgid "Изменения сохранены."
+msgstr "Changes saved."
+
+msgid "Изменить"
+msgstr "Edit"
+
+msgid "Имя"
+msgstr "First name"
+
+msgid "Интенсивность боли"
+msgstr "Pain level"
+
+msgid "Интенсивность боли (0-10)"
+msgstr "Pain level (0–10)"
+
+msgid "Интенсивность боли от 1 до 10"
+msgstr "Pain level from 1 to 10"
+
+msgid "Интенсивность боли:"
+msgstr "Pain level:"
+
+msgid "Используется для входа в аккаунт."
+msgstr "Used to sign in to your account."
+
+msgid "Исправьте параметры фильтрации."
+msgstr "Correct the filter settings."
+
+msgid "История"
+msgstr "History"
+
+msgid "История записей и приёмов"
+msgstr "Entry and dose history"
+
+msgid "История и расписание приёмов"
+msgstr "Dose history and schedule"
+
+msgid "История приёмов"
+msgstr "Dose history"
+
+msgid "К моим записям"
+msgstr "Back to my records"
+
+msgid "Какие симптомы беспокоят?"
+msgstr "What symptoms do you have?"
+
+msgid "Какое лекарство?"
+msgstr "Which medication?"
+
+msgid "Когда приняли?"
+msgstr "When did you take it?"
+
+msgid "Количество времён не должно превышать количество приёмов."
+msgstr "The number of times cannot exceed the number of daily doses."
+
+msgid "Конец периода не может быть раньше начала."
+msgstr "The end date cannot be before the start date."
+
+msgid "Курс ещё не начался"
+msgstr "Course has not started"
+
+msgid "Курс завершён"
+msgstr "Course completed"
+
+msgid "Курс завершён досрочно"
+msgstr "Course ended early"
+
+#, python-format
+msgid "Курс: %(duration)s"
+msgstr "Course: %(duration)s"
+
+msgid "Курсом"
+msgstr "Scheduled course"
+
+msgid "Курсы"
+msgstr "Courses"
+
+msgid "Личный кабинет"
+msgstr "My account"
+
+msgid "Логин"
+msgstr "Username"
+
+msgid "Любое"
+msgstr "Any"
+
+msgid "Любой статус"
+msgstr "Any status"
+
+msgid "Мои записи"
+msgstr "My records"
+
+msgid "Мои препараты"
+msgstr "My medications"
+
+msgid "На сегодня приёмов лекарств не запланировано."
+msgstr "No medication doses are scheduled for today."
+
+msgid "Нажмите на пилюлю справа, чтобы отметить выполненный приём"
+msgstr "Tap the pill on the right to mark a dose as taken"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Название препарата"
+msgstr "Medication name"
+
+msgid "Название, дозировка, назначение"
+msgstr "Name, dosage or purpose"
+
+msgid "Название: А–Я"
+msgstr "Name: A–Z"
+
+msgid "Название: Я–А"
+msgstr "Name: Z–A"
+
+msgid "Назначение"
+msgstr "Purpose"
+
+msgid "Назначение:"
+msgstr "Purpose:"
+
+msgid "Найдено:"
+msgstr "Found:"
+
+msgid "Найти"
+msgstr "Search"
+
+msgid "Например: 1 таблетка или 5 мл"
+msgstr "For example: 1 tablet or 5 ml"
+
+msgid "Например: головная боль, насморк"
+msgstr "For example: headache, runny nose"
+
+msgid "Например: поднялась температура"
+msgstr "For example: a fever"
+
+msgid "Настроение"
+msgstr "Mood"
+
+msgid "Настроение:"
+msgstr "Mood:"
+
+msgid "Настройки аккаунта"
+msgstr "Account settings"
+
+msgid "Настройки изменены"
+msgstr "Settings changed"
+
+msgid "Начало курса"
+msgstr "Course starts"
+
+msgid "Начало курса: сначала новые"
+msgstr "Start date: newest first"
+
+msgid "Начало курса: сначала старые"
+msgstr "Start date: oldest first"
+
+msgid "Не удалось загрузить записи. Повторите действие."
+msgstr "Could not load records. Please try again."
+
+msgid "Не удалось сохранить. Повторите."
+msgstr "Could not save. Please try again."
+
+msgid "Не указано"
+msgstr "Not specified"
+
+msgid "Неизвестный раздел."
+msgstr "Unknown section."
+
+msgid "Некорректный статус приёма."
+msgstr "Invalid dose status."
+
+msgid "Нельзя отключить собственный аккаунт."
+msgstr "You cannot deactivate your own account."
+
+msgid "Нельзя снять права администратора у себя."
+msgstr "You cannot remove your own administrator rights."
+
+msgid "Нельзя удалить собственный аккаунт администратора."
+msgstr "You cannot delete your own administrator account."
+
+msgid "Нельзя удалить собственный аккаунт."
+msgstr "You cannot delete your own account."
+
+msgid "Необязательное время приёмов"
+msgstr "Optional dose times"
+
+msgid "Нет"
+msgstr "No"
+
+msgid "Нет аккаунта?"
+msgstr "Don't have an account?"
+
+msgid "Нет симптомов"
+msgstr "No symptoms"
+
+msgid "Новая запись"
+msgstr "New entry"
+
+msgid "Новая запись самочувствия"
+msgstr "New health entry"
+
+msgid "Новое"
+msgstr "New"
+
+msgid "Новый пароль"
+msgstr "New password"
+
+msgid "Номер должен быть уникальным для препарата в пределах выбранного дня."
+msgstr "The dose number must be unique for this medication on the selected day."
+
+msgid "Номер приёма"
+msgstr "Dose number"
+
+msgid "Нормальное"
+msgstr "Okay"
+
+msgid "Обзор"
+msgstr "Overview"
+
+msgid "Общее состояние"
+msgstr "Overall health"
+
+msgid "Обязателен только логин."
+msgstr "Only the username is required."
+
+msgid "Ожидает"
+msgstr "Pending"
+
+msgid "Ожидает отметки"
+msgstr "Not marked yet"
+
+msgid "Окончание курса"
+msgstr "Course ends"
+
+msgid "Окончание курса: ближайшие"
+msgstr "End date: soonest first"
+
+msgid "Основное меню"
+msgstr "Main navigation"
+
+msgid "Оставшееся расписание отменится. История приёмов сохранится."
+msgstr "The remaining schedule will be cancelled. Dose history will be kept."
+
+msgid "Остаться"
+msgstr "Stay"
+
+msgid "От 0 до 10"
+msgstr "From 0 to 10"
+
+msgid "Отключён"
+msgstr "Inactive"
+
+msgid "Открыть"
+msgstr "Open"
+
+msgid "Открыть дневник"
+msgstr "Open diary"
+
+msgid "Открыть раздел →"
+msgstr "Open section →"
+
+msgid "Отличное"
+msgstr "Great"
+
+msgid "Отмена"
+msgstr "Cancel"
+
+msgid "Отметить приём"
+msgstr "Record dose"
+
+#, python-format
+msgid "Отметка о приёме %(value1)s снята."
+msgstr "Dose mark removed for %(value1)s."
+
+msgid "Отмеченных приёмов"
+msgstr "Recorded doses"
+
+msgid "Очень плохое"
+msgstr "Very poor"
+
+msgid "Очистить время"
+msgstr "Clear time"
+
+msgid "Очистить время:"
+msgstr "Clear time:"
+
+msgid "Пароли не совпадают."
+msgstr "The passwords do not match."
+
+msgid "Пароль"
+msgstr "Password"
+
+msgid "Пароль изменён."
+msgstr "Password changed."
+
+msgid "Переключить статус приёма"
+msgstr "Toggle dose status"
+
+#, python-format
+msgid "Период: %(value1)s"
+msgstr "Period: %(value1)s"
+
+msgid "План:"
+msgstr "Scheduled:"
+
+msgid "Плохое"
+msgstr "Poor"
+
+msgid "По дату"
+msgstr "To date"
+
+msgid "По заданным условиям записи не найдены. Измените поиск или сбросьте фильтры."
+msgstr "No matching entries found. Change the search or reset the filters."
+
+msgid "По заданным условиям препараты не найдены. Измените поиск или сбросьте фильтры."
+msgstr "No matching medications found. Change the search or reset the filters."
+
+msgid "По необходимости"
+msgstr "As needed"
+
+msgid "Повторите пароль"
+msgstr "Confirm password"
+
+msgid "Поиск"
+msgstr "Search"
+
+msgid "Поиск в разделе"
+msgstr "Search this section"
+
+msgid "Поиск и фильтры"
+msgstr "Search and filters"
+
+msgid "Поиск по дневнику"
+msgstr "Search health entries"
+
+msgid "Поиск по истории"
+msgstr "Search history"
+
+msgid "Поиск по названию или логину"
+msgstr "Search by name or username"
+
+msgid "Поиск по приёмам"
+msgstr "Search doses"
+
+msgid "Поиск препаратов"
+msgstr "Search medications"
+
+#, python-format
+msgid "Поиск: %(value1)s"
+msgstr "Search: %(value1)s"
+
+msgid "Показать ещё"
+msgstr "Show more"
+
+msgid "Полный доступ к управлению пользователями, препаратами и записями."
+msgstr "Full access to manage users, medications and records."
+
+msgid "Пользователи"
+msgstr "Users"
+
+msgid "Пользователи и записи Mediary — в одном месте."
+msgstr "Manage Mediary users and records in one place."
+
+msgid "Пользователь"
+msgstr "User"
+
+#, python-format
+msgid "Пользователь: %(value1)s"
+msgstr "User: %(value1)s"
+
+msgid "Помогает вести записи и не заменяет консультацию врача."
+msgstr "Helps you keep records and does not replace medical advice."
+
+msgid "Последняя запись:"
+msgstr "Latest entry:"
+
+msgid "Посмотреть запись"
+msgstr "View entry"
+
+msgid "Препарат"
+msgstr "Medication"
+
+#, python-format
+msgid "Препарат «%(value1)s» добавлен!"
+msgstr "Medication “%(value1)s” added!"
+
+#, python-format
+msgid "Препарат «%(value1)s» удален."
+msgstr "Medication “%(value1)s” deleted."
+
+msgid "Препарат или причина приёма"
+msgstr "Medication or reason for taking it"
+
+msgid "Препарат не найден."
+msgstr "Medication not found."
+
+msgid "Препарат успешно обновлен."
+msgstr "Medication updated."
+
+msgid "Препаратов"
+msgstr "Medications"
+
+msgid "Препаратов пока нет. Добавьте первый препарат."
+msgstr "No medications yet. Add your first medication."
+
+msgid "Препараты"
+msgstr "Medications"
+
+#, python-format
+msgid "Препараты: %(value1)s"
+msgstr "Medications: %(value1)s"
+
+msgid "При наличии боли выберите интенсивность от 1 до 10."
+msgstr "If you are in pain, choose a level from 1 to 10."
+
+msgid "При редактировании оставьте пустым, чтобы сохранить текущий пароль."
+msgstr "Leave blank when editing to keep the current password."
+
+msgid "Привет"
+msgstr "Hello"
+
+msgid "Применить"
+msgstr "Apply"
+
+msgid "Примечание к приёму"
+msgstr "Dose notes"
+
+msgid "Принято"
+msgstr "Taken"
+
+#, python-format
+msgid "Принято %(done)s из %(total)s"
+msgstr "Taken %(done)s of %(total)s"
+
+msgid "Принято:"
+msgstr "Taken:"
+
+#, python-format
+msgid "Принято: %(value1)s"
+msgstr "Taken: %(value1)s"
+
+msgid "Причина приёма"
+msgstr "Reason for taking it"
+
+msgid "Причина:"
+msgstr "Reason:"
+
+#, python-format
+msgid "Причина: %(value1)s"
+msgstr "Reason: %(value1)s"
+
+msgid "Приятно, что сегодня вы чувствуете себя хорошо. Пусть в дне найдётся место тому, что вас радует."
+msgstr "It is good to hear you are feeling well today. Make time for something you enjoy."
+
+msgid "Приём"
+msgstr "Dose"
+
+#, python-format
+msgid "Приём %(value1)s"
+msgstr "Dose %(value1)s"
+
+msgid "Приём / план"
+msgstr "Dose / schedule"
+
+#, python-format
+msgid "Приём записан: %(value1)s"
+msgstr "Dose recorded: %(value1)s"
+
+msgid "Приём лекарств на сегодня"
+msgstr "Today's medications"
+
+msgid "Приём нельзя записать на будущее."
+msgstr "You cannot record a dose in the future."
+
+msgid "Приёмов в день"
+msgstr "Doses per day"
+
+msgid "Приёмов в день:"
+msgstr "Doses per day:"
+
+msgid "Приёмов не найдено."
+msgstr "No doses found."
+
+msgid "Приёмы"
+msgstr "Doses"
+
+msgid "Приёмы лекарств за сегодня"
+msgstr "Today's medication doses"
+
+msgid "Приёмы не найдены. Измените поиск или период."
+msgstr "No doses found. Change the search or date range."
+
+msgid "Приёмы препаратов"
+msgstr "Medication doses"
+
+#, python-format
+msgid "Приёмы: %(value1)s"
+msgstr "Doses: %(value1)s"
+
+msgid "Проверьте выделенные поля."
+msgstr "Check the highlighted fields."
+
+msgid "Проверьте данные профиля."
+msgstr "Check your profile details."
+
+msgid "Проверьте параметры поиска и периода."
+msgstr "Check the search and date range."
+
+msgid "Проверьте параметры поиска и фильтрации."
+msgstr "Check the search and filter settings."
+
+msgid "Пропущено"
+msgstr "Missed"
+
+msgid "Профиль"
+msgstr "Profile"
+
+msgid "Раздел истории"
+msgstr "History section"
+
+#, python-format
+msgid "Раздел: %(value1)s"
+msgstr "Section: %(value1)s"
+
+msgid "Регистрация"
+msgstr "Sign up"
+
+msgid "Редактирование записи"
+msgstr "Edit entry"
+
+msgid "Редактирование препарата"
+msgstr "Edit medication"
+
+#, python-format
+msgid "Редактирование: %(value1)s"
+msgstr "Edit: %(value1)s"
+
+msgid "Редактировать"
+msgstr "Edit"
+
+msgid "Режим приёма"
+msgstr "How do you take it?"
+
+msgid "Результаты истории"
+msgstr "History results"
+
+msgid "Роль"
+msgstr "Role"
+
+msgid "С даты"
+msgstr "From date"
+
+msgid "Самочувствие"
+msgstr "Health"
+
+msgid "Самочувствие нельзя записать за будущий день."
+msgstr "You cannot record your health for a future date."
+
+msgid "Сбросить"
+msgstr "Reset"
+
+msgid "Сбросить даты"
+msgstr "Reset dates"
+
+msgid "Сегодня непростой день. Будьте к себе бережнее — не обязательно успевать всё."
+msgstr "Today is a difficult day. Be kind to yourself — you do not have to do everything."
+
+msgid "Симптомы"
+msgstr "Symptoms"
+
+msgid "Симптомы или заметка"
+msgstr "Symptoms or notes"
+
+msgid "Симптомы:"
+msgstr "Symptoms:"
+
+#, python-format
+msgid "Симптомы: %(value1)s"
+msgstr "Symptoms: %(value1)s"
+
+msgid "Скачать PDF"
+msgstr "Download PDF"
+
+msgid "Смена пароля"
+msgstr "Change password"
+
+msgid "Сменить пароль"
+msgstr "Change password"
+
+msgid "Сначала активные"
+msgstr "Active first"
+
+msgid "Снять отметку"
+msgstr "Unmark dose"
+
+msgid "Создать аккаунт"
+msgstr "Create account"
+
+msgid "Сортировка"
+msgstr "Sort by"
+
+msgid "Состояние"
+msgstr "Health"
+
+msgid "Состояние за"
+msgstr "Health on"
+
+#, python-format
+msgid "Состояние за %(value1)s (%(value2)s)"
+msgstr "Health on %(value1)s (%(value2)s)"
+
+msgid "Состояние:"
+msgstr "Health:"
+
+#, python-format
+msgid "Состояние: %(value1)s. Настроение: %(value2)s. Боль: %(value3)s/10."
+msgstr "Health: %(value1)s. Mood: %(value2)s. Pain: %(value3)s/10."
+
+msgid "Сотрудник"
+msgstr "Staff"
+
+msgid "Сотрудник с отдельными правами"
+msgstr "Staff with individual permissions"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Сохранить запись"
+msgstr "Save entry"
+
+msgid "Сохранить изменения"
+msgstr "Save changes"
+
+msgid "Сохранить пароль"
+msgstr "Save password"
+
+msgid "Сохраняем…"
+msgstr "Saving…"
+
+msgid "Сохранённое"
+msgstr "Saved"
+
+msgid "Спасибо, что нашли время прислушаться к себе."
+msgstr "Thank you for taking a moment to check in with yourself."
+
+msgid "Сроки курса лечения:"
+msgstr "Course dates:"
+
+msgid "Статус"
+msgstr "Status"
+
+msgid "Статус приёма (Выполнен)"
+msgstr "Dose taken"
+
+msgid "Страница"
+msgstr "Page"
+
+msgid "Страницы результатов"
+msgstr "Result pages"
+
+#, python-format
+msgid "Сформирован: %(value1)s"
+msgstr "Generated: %(value1)s"
+
+msgid "Только просмотр"
+msgstr "Read only"
+
+msgid "Ты ещё не отмечала самочувствие сегодня."
+msgstr "You have not recorded how you feel today."
+
+msgid "Увеличить количество приёмов"
+msgstr "Increase daily doses"
+
+msgid "Удалить"
+msgstr "Delete"
+
+msgid "Удалить запись из дневника?"
+msgstr "Delete this diary entry?"
+
+msgid "Удалить запись?"
+msgstr "Delete this record?"
+
+msgid "Удалить препарат"
+msgstr "Delete medication"
+
+msgid "Удалить препарат?"
+msgstr "Delete this medication?"
+
+msgid "Уже есть аккаунт?"
+msgstr "Already have an account?"
+
+msgid "Уйти без сохранения"
+msgstr "Leave without saving"
+
+msgid "Укажите корректное время."
+msgstr "Enter a valid time."
+
+msgid "Укажите срок и количество приёмов в день."
+msgstr "Set the course dates and number of daily doses."
+
+msgid "Укажите статус «Выполнен» или очистите фактическое время."
+msgstr "Mark the dose as taken or clear the actual time."
+
+msgid "Укажите существующий препарат либо данные нового."
+msgstr "Choose an existing medication or enter a new one."
+
+msgid "Уменьшить количество приёмов"
+msgstr "Decrease daily doses"
+
+msgid "Управление сайтом"
+msgstr "Site management"
+
+msgid "Фактически принято"
+msgstr "Actually taken"
+
+msgid "Фактический приём не может быть в будущем."
+msgstr "The actual dose time cannot be in the future."
+
+msgid "Фактическое время не записано"
+msgstr "Actual time not recorded"
+
+msgid "Фактическое время не записано."
+msgstr "Actual time not recorded."
+
+msgid "Фактическое время приёма"
+msgstr "Actual dose time"
+
+msgid "Фамилия"
+msgstr "Last name"
+
+msgid "Физическое самочувствие"
+msgstr "Physical health"
+
+msgid "Физическое состояние:"
+msgstr "Physical health:"
+
+msgid "Фильтры"
+msgstr "Filters"
+
+msgid "Хорошее"
+msgstr "Good"
+
+msgid "Электронная почта"
+msgstr "Email"
+
+msgid "Это действие нельзя отменить."
+msgstr "This action cannot be undone."
+
+msgid "Это твой дневник самочувствия на сегодня."
+msgstr "This is your health diary for today."
+
+msgid "Этот курс уже завершён."
+msgstr "This course has already ended."
+
+msgid "Язык интерфейса"
+msgstr "Interface language"
+
+msgid "без заданного времени"
+msgstr "no scheduled time"
+
+msgid "в"
+msgstr "at"
+
+msgid "дневник самочувствия"
+msgstr "health diary"
+
+msgid "записи приёмов"
+msgstr "dose records"
+
+msgid "и все связанные приёмы?"
+msgstr "and all related doses?"
+
+msgid "из"
+msgstr "of"
+
+msgid "необязательно"
+msgstr "optional"
+
+#, python-format
+msgid "с %(value1)s"
+msgstr "from %(value1)s"
+
+msgid "с начала истории"
+msgstr "from the start of your history"
+
+msgid "← Вернуться в личный кабинет"
+msgstr "← Back to my account"
+
+msgid "← К дневнику"
+msgstr "← Back to diary"
+
+msgid "← К списку"
+msgstr "← Back to list"
+
+msgid "← Назад"
+msgstr "← Back"
+
+#, python-format
+msgid "✓ Вы приняли лекарство: %(value1)s"
+msgstr "✓ Medication taken: %(value1)s"
+
+msgid "✓ Принято"
+msgstr "✓ Taken"
+
+msgid "✓ Принято · время не записано"
+msgstr "✓ Taken · time not recorded"
+
+#, python-format
+msgid "✓ Принято в %(time)s"
+msgstr "✓ Taken at %(time)s"
+
+msgid "＋ Новое лекарство"
+msgstr "＋ New medication"
+
+msgid "😁 Отличное"
+msgstr "😁 Great"
+
+msgid "😐 Нормальное"
+msgstr "😐 Okay"
+
+msgid "😢 Очень плохое"
+msgstr "😢 Very poor"
+
+msgid "🙁 Плохое"
+msgstr "🙁 Poor"
+
+msgid "🙂 Хорошее"
+msgstr "🙂 Good"
+

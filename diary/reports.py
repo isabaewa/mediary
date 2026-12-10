@@ -5,6 +5,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -69,32 +70,48 @@ def build_history_pdf(user, records, filters):
         leftMargin=42,
         topMargin=42,
         bottomMargin=45,
-        title='Mediary - История',
+        title=_('Mediary - История'),
         author=user.get_username(),
     )
-    story = [Paragraph('Mediary - отчёт по истории', heading)]
+    story = [Paragraph(_('Mediary - отчёт по истории'), heading)]
 
     def paragraph(text, style=body):
         # Пользовательский текст не должен интерпретироваться как разметка PDF.
         return Paragraph(escape(str(text)).replace('\n', '<br/>'), style)
 
     kind = filters['kind']
-    section = 'Дневник самочувствия' if kind == 'entries' else 'Приёмы препаратов'
+    section = _('Дневник самочувствия') if kind == 'entries' else _('Приёмы препаратов')
     date_from = filters.get('date_from')
     date_to = filters.get('date_to')
-    period = (f'с {date_from:%d.%m.%Y}' if date_from else 'с начала истории') + (
-        f' по {date_to:%d.%m.%Y}' if date_to else ' по текущую дату'
+    period = (
+        (_('с %(value1)s') % {'value1': format(date_from, '%d.%m.%Y')})
+        if date_from
+        else _('с начала истории')
+    ) + (
+        (_(' по %(value1)s') % {'value1': format(date_to, '%d.%m.%Y')})
+        if date_to
+        else _(' по текущую дату')
     )
     story.extend(
         [
-            paragraph(f'Пользователь: {user.get_full_name() or user.get_username()}'),
-            paragraph(f'Раздел: {section}'),
-            paragraph(f'Период: {period}'),
-            paragraph(f'Сформирован: {timezone.localtime():%d.%m.%Y %H:%M}'),
+            paragraph(
+                (
+                    _('Пользователь: %(value1)s')
+                    % {'value1': user.get_full_name() or user.get_username()}
+                )
+            ),
+            paragraph((_('Раздел: %(value1)s') % {'value1': section})),
+            paragraph((_('Период: %(value1)s') % {'value1': period})),
+            paragraph(
+                (
+                    _('Сформирован: %(value1)s')
+                    % {'value1': format(timezone.localtime(), '%d.%m.%Y %H:%M')}
+                )
+            ),
         ]
     )
     if filters.get('q'):
-        story.append(paragraph(f'Поиск: {filters["q"]}'))
+        story.append(paragraph((_('Поиск: %(value1)s') % {'value1': filters['q']})))
 
     count = 0
     for record in records:
@@ -103,16 +120,24 @@ def build_history_pdf(user, records, filters):
             story.append(paragraph(f'{record.date:%d.%m.%Y}', record_heading))
             story.append(
                 paragraph(
-                    f'Состояние: {record.condition}. Настроение: {record.mood}. '
-                    f'Боль: {record.pain_intensity}/10.'
+                    (
+                        _('Состояние: %(value1)s. Настроение: %(value2)s. Боль: %(value3)s/10.')
+                        % {
+                            'value1': record.get_condition_display(),
+                            'value2': record.get_mood_display(),
+                            'value3': record.pain_intensity,
+                        }
+                    )
                 )
             )
-            story.append(paragraph(f'Симптомы: {record.symptoms}'))
+            story.append(paragraph((_('Симптомы: %(value1)s') % {'value1': record.symptoms})))
             if record.note:
-                story.append(paragraph(f'Заметка: {record.note}'))
+                story.append(paragraph((_('Заметка: %(value1)s') % {'value1': record.note})))
         else:
             status = (
-                'Принято' if record.taken else ('Пропущено' if record.is_overdue else 'Ожидает')
+                _('Принято')
+                if record.taken
+                else (_('Пропущено') if record.is_overdue else _('Ожидает'))
             )
             story.append(
                 paragraph(
@@ -120,34 +145,49 @@ def build_history_pdf(user, records, filters):
                     record_heading,
                 )
             )
-            story.append(paragraph(f'Дозировка: {record.medication.dosage}. Статус: {status}.'))
+            story.append(
+                paragraph(
+                    (
+                        _('Дозировка: %(value1)s. Статус: %(value2)s.')
+                        % {'value1': record.medication.dosage, 'value2': status}
+                    )
+                )
+            )
             plan = (
                 record.scheduled_time.strftime('%H:%M')
                 if record.scheduled_time
-                else 'без заданного времени'
+                else _('без заданного времени')
             )
             label = (
-                'Дополнительный приём'
+                _('Дополнительный приём')
                 if record.is_extra or record.medication.as_needed
-                else f'Приём {record.slot}'
+                else (_('Приём %(value1)s') % {'value1': record.slot})
             )
-            story.append(paragraph(f'{label}. План: {plan}.'))
+            story.append(
+                paragraph((_('%(value1)s. План: %(value2)s.') % {'value1': label, 'value2': plan}))
+            )
             if record.taken_at:
                 taken_at = timezone.localtime(record.taken_at)
-                story.append(paragraph(f'Принято: {taken_at:%d.%m.%Y %H:%M}'))
+                story.append(
+                    paragraph(
+                        (_('Принято: %(value1)s') % {'value1': format(taken_at, '%d.%m.%Y %H:%M')})
+                    )
+                )
             elif record.taken:
-                story.append(paragraph('Фактическое время не записано.'))
+                story.append(paragraph(_('Фактическое время не записано.')))
             if record.reason:
-                story.append(paragraph(f'Причина: {record.reason}'))
+                story.append(paragraph((_('Причина: %(value1)s') % {'value1': record.reason})))
 
     story.append(Spacer(1, 14))
-    story.append(paragraph(f'Всего записей: {count}.'))
+    story.append(paragraph((_('Всего записей: %(value1)s.') % {'value1': count})))
     if not count:
-        story.append(paragraph('За выбранный период записи не найдены.'))
+        story.append(paragraph(_('За выбранный период записи не найдены.')))
 
     def page_footer(canvas, doc):
         canvas.saveState()
-        footer = Paragraph(f'Mediary · Страница {doc.page}', footer_style)
+        footer = Paragraph(
+            (_('Mediary · Страница %(value1)s') % {'value1': doc.page}), footer_style
+        )
         footer.wrap(doc.width, 20)
         footer.drawOn(canvas, doc.leftMargin, 24)
         canvas.restoreState()

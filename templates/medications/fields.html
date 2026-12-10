@@ -1,6 +1,7 @@
+{% load i18n %}
 {# Контракт: MedicationForm с time_fields; поведение — medication-form.js. #}
 <div class="mb-3">
-    <label class="form-label" for="id_name">Название препарата</label>
+    <label class="form-label" for="id_name">{% translate "Название препарата" %}</label>
     {{ form.name }}
     {% include "components/field_errors.html" with field=form.name %}
 </div>
@@ -12,46 +13,46 @@
         {% endfor %}
     </div>
     <p id="intake-mode-hint" class="intake-mode-hint">
-        <span data-mode-hint="regular">Укажите срок и количество приёмов в день.</span>
-        <span data-mode-hint="occasional">Без расписания. Отмечайте каждый приём самостоятельно.</span>
+        <span data-mode-hint="regular">{% translate "Укажите срок и количество приёмов в день." %}</span>
+        <span data-mode-hint="occasional">{% translate "Без расписания. Отмечайте каждый приём самостоятельно." %}</span>
     </p>
     {% include "components/field_errors.html" with field=form.intake_mode %}
 </fieldset>
 <div class="form-grid">
     <div class="mb-3">
-        <label class="form-label" for="id_dosage">Доза за один приём</label>
+        <label class="form-label" for="id_dosage">{% translate "Доза за один приём" %}</label>
         {{ form.dosage }}
         {% include "components/field_errors.html" with field=form.dosage %}
     </div>
     <div class="mb-3" id="daily-count-field">
-        <label class="form-label" for="id_daily_doses">Приёмов в день</label>
+        <label class="form-label" for="id_daily_doses">{% translate "Приёмов в день" %}</label>
         <div class="dose-counter">
-            <button type="button" class="dose-step" data-step="-1" aria-label="Уменьшить количество приёмов" hidden>−</button>
+            <button type="button" class="dose-step" data-step="-1" aria-label="{% translate "Уменьшить количество приёмов" %}" hidden>−</button>
             {{ form.daily_doses }}
-            <button type="button" class="dose-step" data-step="1" aria-label="Увеличить количество приёмов" hidden>+</button>
+            <button type="button" class="dose-step" data-step="1" aria-label="{% translate "Увеличить количество приёмов" %}" hidden>+</button>
         </div>
         {% include "components/field_errors.html" with field=form.daily_doses %}
     </div>
     <div class="mb-3 regular-only">
-        <label class="form-label" for="id_start_date">Начало курса</label>
+        <label class="form-label" for="id_start_date">{% translate "Начало курса" %}</label>
         {{ form.start_date }}
         {% include "components/field_errors.html" with field=form.start_date %}
     </div>
     <div class="mb-3 regular-only">
-        <label class="form-label" for="id_end_date">Окончание курса</label>
+        <label class="form-label" for="id_end_date">{% translate "Окончание курса" %}</label>
         {{ form.end_date }}
         {% include "components/field_errors.html" with field=form.end_date %}
     </div>
 </div>
 <p id="course-duration" class="course-duration regular-only" aria-live="polite" hidden></p>
 <details class="form-details" id="schedule-details" {% if form.has_scheduled_times %}open{% endif %}>
-    <summary>Время приёмов <span class="detail-optional">необязательно</span></summary>
+    <summary>{% translate "Время приёмов" %} <span class="detail-optional">{% translate "необязательно" %}</span></summary>
     <div id="dose-times" class="form-grid">
         {% for field in form.time_fields %}
         <div class="dose-slot" data-slot="{{ forloop.counter }}">
             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
             <div class="time-control">{{ field }}
-                <button type="button" class="time-remove" aria-label="Очистить время: {{ field.label }}" title="Очистить время" hidden>
+                <button type="button" class="time-remove" aria-label="{% translate "Очистить время:" %} {{ field.label }}" title="{% translate "Очистить время" %}" hidden>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>
                 </button>
             </div>
@@ -61,14 +62,14 @@
     </div>
 </details>
 <details class="form-details" {% if form.purpose.value or form.frequency.value or form.purpose.errors or form.frequency.errors %}open{% endif %}>
-    <summary>Дополнительно <span class="detail-optional">необязательно</span></summary>
+    <summary>{% translate "Дополнительно" %} <span class="detail-optional">{% translate "необязательно" %}</span></summary>
     <div class="mb-3">
-        <label class="form-label" for="id_purpose">Назначение</label>
+        <label class="form-label" for="id_purpose">{% translate "Назначение" %}</label>
         {{ form.purpose }}
         {% include "components/field_errors.html" with field=form.purpose %}
     </div>
     <div class="mb-3">
-        <label class="form-label" for="id_frequency">Примечание к приёму</label>
+        <label class="form-label" for="id_frequency">{% translate "Примечание к приёму" %}</label>
         {{ form.frequency }}
         {% include "components/field_errors.html" with field=form.frequency %}
     </div>

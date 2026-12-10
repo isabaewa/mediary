@@ -584,3 +584,67 @@ textarea.form-control {
         padding-top: 6px;
     }
 }
+
+/* Выбор языка общий для гостя и пользователя. */
+.language-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.language-switch select {
+    height: 42px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: .82rem;
+    cursor: pointer;
+}
+
+.language-switch select:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.language-apply {
+    border: 0;
+    border-radius: 8px;
+    padding: 8px;
+    background: var(--muted-surface);
+    color: var(--text);
+    cursor: pointer;
+}
+
+@media (max-width: 480px) {
+    .account-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .header-tools {
+        position: relative;
+        gap: 7px;
+    }
+
+    .account-menu {
+        position: static;
+    }
+
+    .account-menu summary {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    .account-panel {
+        right: 0;
+        max-width: calc(100vw - 32px);
+    }
+}

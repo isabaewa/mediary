@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Medication(models.Model):
@@ -16,30 +17,30 @@ class Medication(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='medications',
-        verbose_name='Владелец',
+        verbose_name=_('Владелец'),
     )
-    name = models.CharField(max_length=100, verbose_name='Название препарата')
-    purpose = models.CharField(max_length=200, blank=True, verbose_name='Назначение')
-    as_needed = models.BooleanField(default=False, verbose_name='По необходимости')
+    name = models.CharField(max_length=100, verbose_name=_('Название препарата'))
+    purpose = models.CharField(max_length=200, blank=True, verbose_name=_('Назначение'))
+    as_needed = models.BooleanField(default=False, verbose_name=_('По необходимости'))
     daily_doses = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(12)],
-        verbose_name='Приёмов в день',
+        verbose_name=_('Приёмов в день'),
     )
     scheduled_times = models.JSONField(
-        default=list, blank=True, verbose_name='Необязательное время приёмов'
+        default=list, blank=True, verbose_name=_('Необязательное время приёмов')
     )
-    dosage = models.CharField(max_length=100, verbose_name='Дозировка / Форма приёма')
-    frequency = models.CharField(max_length=100, blank=True, verbose_name='Примечание к приёму')
-    start_date = models.DateField(null=True, blank=True, verbose_name='Дата начала курса')
-    end_date = models.DateField(null=True, blank=True, verbose_name='Дата окончания курса')
+    dosage = models.CharField(max_length=100, verbose_name=_('Дозировка / Форма приёма'))
+    frequency = models.CharField(max_length=100, blank=True, verbose_name=_('Примечание к приёму'))
+    start_date = models.DateField(null=True, blank=True, verbose_name=_('Дата начала курса'))
+    end_date = models.DateField(null=True, blank=True, verbose_name=_('Дата окончания курса'))
 
-    stopped_on = models.DateField(null=True, blank=True, verbose_name='Курс завершён досрочно')
+    stopped_on = models.DateField(null=True, blank=True, verbose_name=_('Курс завершён досрочно'))
 
     # Ограничения БД действуют и при записи вне ModelForm.
     class Meta:
-        verbose_name = 'Препарат'
-        verbose_name_plural = 'Препараты'
+        verbose_name = _('Препарат')
+        verbose_name_plural = _('Препараты')
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(as_needed=True)
@@ -59,13 +60,13 @@ class Medication(models.Model):
         super().clean()
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError(
-                {'end_date': 'Дата окончания курса не может быть раньше даты начала!'}
+                {'end_date': _('Дата окончания курса не может быть раньше даты начала!')}
             )
 
         values = self.scheduled_times
         if not isinstance(values, list) or len(values) > (self.daily_doses or 0):
             raise ValidationError(
-                {'scheduled_times': 'Количество времён не должно превышать количество приёмов.'}
+                {'scheduled_times': _('Количество времён не должно превышать количество приёмов.')}
             )
         nonempty = []
         for value in values:
@@ -73,14 +74,14 @@ class Medication(models.Model):
                 try:
                     parsed = time.fromisoformat(value)
                 except (ValueError, TypeError):
-                    raise ValidationError({'scheduled_times': 'Укажите корректное время.'})
+                    raise ValidationError({'scheduled_times': _('Укажите корректное время.')})
                 if parsed.second or parsed.microsecond or parsed.tzinfo:
                     raise ValidationError(
-                        {'scheduled_times': 'Время указывается в часах и минутах.'}
+                        {'scheduled_times': _('Время указывается в часах и минутах.')}
                     )
                 nonempty.append(parsed)
         if len(nonempty) != len(set(nonempty)):
-            raise ValidationError({'scheduled_times': 'Время приёмов не должно повторяться.'})
+            raise ValidationError({'scheduled_times': _('Время приёмов не должно повторяться.')})
 
     @property
     def is_active_course(self):
@@ -94,15 +95,15 @@ class Medication(models.Model):
     @property
     def course_status(self):
         if self.as_needed:
-            return 'По необходимости'
+            return _('По необходимости')
         if self.stopped_on:
-            return 'Курс завершён досрочно'
+            return _('Курс завершён досрочно')
         today = timezone.localdate()
         if today < self.start_date:
-            return 'Курс ещё не начался'
+            return _('Курс ещё не начался')
         if today > self.end_date:
-            return 'Курс завершён'
-        return 'Активный курс'
+            return _('Курс завершён')
+        return _('Активный курс')
 
     def __str__(self):
         return self.name
@@ -112,24 +113,26 @@ class MedicationIntake(models.Model):
     """Модель конкретного запланированного приёма лекарства"""
 
     medication = models.ForeignKey(
-        Medication, on_delete=models.CASCADE, related_name='intakes', verbose_name='Препарат'
+        Medication, on_delete=models.CASCADE, related_name='intakes', verbose_name=_('Препарат')
     )
-    date = models.DateField(verbose_name='Дата приёма')
+    date = models.DateField(verbose_name=_('Дата приёма'))
     slot = models.PositiveSmallIntegerField(
-        default=1, validators=[MinValueValidator(1)], verbose_name='Номер приёма'
+        default=1, validators=[MinValueValidator(1)], verbose_name=_('Номер приёма')
     )
-    reason = models.CharField(max_length=300, blank=True, verbose_name='Причина приёма')
-    is_extra = models.BooleanField(default=False, verbose_name='Дополнительный приём')
-    taken_at = models.DateTimeField(null=True, blank=True, verbose_name='Фактическое время приёма')
+    reason = models.CharField(max_length=300, blank=True, verbose_name=_('Причина приёма'))
+    is_extra = models.BooleanField(default=False, verbose_name=_('Дополнительный приём'))
+    taken_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_('Фактическое время приёма')
+    )
     scheduled_time = models.TimeField(
-        null=True, blank=True, verbose_name='Запланированное время приёма'
+        null=True, blank=True, verbose_name=_('Запланированное время приёма')
     )
-    taken = models.BooleanField(default=False, verbose_name='Статус приёма (Выполнен)')
+    taken = models.BooleanField(default=False, verbose_name=_('Статус приёма (Выполнен)'))
 
     # Ограничения БД действуют и при записи вне ModelForm.
     class Meta:
-        verbose_name = 'Запланированный приём'
-        verbose_name_plural = 'Запланированные приёмы'
+        verbose_name = _('Запланированный приём')
+        verbose_name_plural = _('Запланированные приёмы')
         ordering = ['date', 'slot']
         constraints = [
             models.UniqueConstraint(
@@ -158,8 +161,13 @@ class MedicationIntake(models.Model):
         return False
 
     def __str__(self):
-        status = 'Принято' if self.taken else 'Ожидает'
-        return f'{self.medication.name} — {self.date}, приём {self.slot} ({status})'
+        status = _('Принято') if self.taken else _('Ожидает')
+        return _('%(value1)s — %(value2)s, приём %(value3)s (%(value4)s)') % {
+            'value1': self.medication.name,
+            'value2': self.date,
+            'value3': self.slot,
+            'value4': status,
+        }
 
 
 class HealthEntry(models.Model):
@@ -169,30 +177,32 @@ class HealthEntry(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='health_entries',
-        verbose_name='Владелец',
+        verbose_name=_('Владелец'),
     )
-    date = models.DateField(verbose_name='Дата записи')
+    date = models.DateField(verbose_name=_('Дата записи'))
     mood = models.CharField(
-        choices=[(v, v) for v in ['Отличное', 'Хорошее', 'Нормальное', 'Плохое', 'Очень плохое']],
+        choices=[
+            (v, _(v)) for v in ['Отличное', 'Хорошее', 'Нормальное', 'Плохое', 'Очень плохое']
+        ],
         max_length=20,
-        verbose_name='Настроение',
+        verbose_name=_('Настроение'),
     )
     condition = models.CharField(
-        choices=[(v, v) for v in ['Отличное', 'Нормальное', 'Плохое']],
+        choices=[(v, _(v)) for v in ['Отличное', 'Нормальное', 'Плохое']],
         max_length=20,
-        verbose_name='Общее состояние',
+        verbose_name=_('Общее состояние'),
     )
-    symptoms = models.TextField(default='Нет симптомов', verbose_name='Симптомы')
+    symptoms = models.TextField(default='Нет симптомов', verbose_name=_('Симптомы'))
     pain_intensity = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(0), MaxValueValidator(10)],
-        verbose_name='Интенсивность боли (0-10)',
+        verbose_name=_('Интенсивность боли (0-10)'),
     )
-    note = models.TextField(blank=True, null=True, verbose_name='Заметка')
+    note = models.TextField(blank=True, null=True, verbose_name=_('Заметка'))
 
     # Ограничения БД действуют и при записи вне ModelForm.
     class Meta:
-        verbose_name = 'Запись самочувствия'
-        verbose_name_plural = 'Записи самочувствия'
+        verbose_name = _('Запись самочувствия')
+        verbose_name_plural = _('Записи самочувствия')
         ordering = ['-date']
         constraints = [
             models.UniqueConstraint(fields=['owner', 'date'], name='unique_owner_health_date'),
@@ -203,4 +213,7 @@ class HealthEntry(models.Model):
         ]
 
     def __str__(self):
-        return f'Состояние за {self.date} ({self.condition})'
+        return _('Состояние за %(value1)s (%(value2)s)') % {
+            'value1': self.date,
+            'value2': self.get_condition_display(),
+        }

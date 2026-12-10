@@ -1,0 +1,118 @@
+# English interface translations for Mediary.
+# Source interface language: Russian.
+msgid ""
+msgstr ""
+"Project-Id-Version: Mediary 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 22:52+0500\n"
+"PO-Revision-Date: 2026-12-10 18:00+0000\n"
+"Last-Translator: Mediary\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#, python-format
+msgid "%(action)s %(name)s, приём %(slot)s"
+msgstr "%(action)s %(name)s, dose %(slot)s"
+
+#, python-format
+msgid "Боль %(value)s из 10"
+msgstr "Pain %(value)s out of 10"
+
+msgid "Включить светлую тему"
+msgstr "Switch to light theme"
+
+msgid "Включить тёмную тему"
+msgstr "Switch to dark theme"
+
+#, python-format
+msgid "Выбрано: %(count)s"
+msgstr "Selected: %(count)s"
+
+msgid "Выбрать из моих лекарств"
+msgstr "Choose from my medications"
+
+msgid "Доброе утро"
+msgstr "Good morning"
+
+msgid "Доброй ночи"
+msgstr "Good night"
+
+msgid "Добрый вечер"
+msgstr "Good evening"
+
+msgid "Добрый день"
+msgstr "Good afternoon"
+
+msgid "Завершить"
+msgstr "End course"
+
+#, python-format
+msgid "Завершить (%(count)s)"
+msgstr "End courses (%(count)s)"
+
+#, python-format
+msgid "Завершить курсы (%(count)s)?"
+msgstr "End courses (%(count)s)?"
+
+msgid "Загрузка записей…"
+msgstr "Loading records…"
+
+msgid "Закрыть без сохранения"
+msgstr "Close without saving"
+
+#, python-format
+msgid "Курс: %(duration)s"
+msgstr "Course: %(duration)s"
+
+msgid "Не удалось загрузить записи. Повторите действие."
+msgstr "Could not load records. Please try again."
+
+msgid "Не удалось сохранить. Повторите."
+msgstr "Could not save. Please try again."
+
+msgid "Ожидает отметки"
+msgstr "Not marked yet"
+
+msgid "Отметить приём"
+msgstr "Record dose"
+
+#, python-format
+msgid "Принято %(done)s из %(total)s"
+msgstr "Taken %(done)s of %(total)s"
+
+msgid "Приятно, что сегодня вы чувствуете себя хорошо. Пусть в дне найдётся место тому, что вас радует."
+msgstr "It is good to hear you are feeling well today. Make time for something you enjoy."
+
+msgid "Пропущено"
+msgstr "Missed"
+
+msgid "Сегодня непростой день. Будьте к себе бережнее — не обязательно успевать всё."
+msgstr "Today is a difficult day. Be kind to yourself — you do not have to do everything."
+
+msgid "Снять отметку"
+msgstr "Unmark dose"
+
+msgid "Сохраняем…"
+msgstr "Saving…"
+
+msgid "Спасибо, что нашли время прислушаться к себе."
+msgstr "Thank you for taking a moment to check in with yourself."
+
+msgid "Уйти без сохранения"
+msgstr "Leave without saving"
+
+msgid "✓ Принято · время не записано"
+msgstr "✓ Taken · time not recorded"
+
+#, python-format
+msgid "✓ Принято в %(time)s"
+msgstr "✓ Taken at %(time)s"
+
+msgid "＋ Новое лекарство"
+msgstr "＋ New medication"
+
