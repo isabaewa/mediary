@@ -171,10 +171,10 @@ class ProfileTests(OwnedTestCase):
         )
 
     def test_admin_navigation_and_access_follow_account_permissions(self):
-        admin_url = reverse('admin:index')
+        admin_url = reverse('management:index')
         response = self.client.get(reverse('profile'))
         self.assertNotContains(response, 'Управление сайтом')
-        self.assertEqual(self.client.get(admin_url).status_code, 302)
+        self.assertEqual(self.client.get(admin_url).status_code, 403)
 
         self.user.is_staff = True
         self.user.is_superuser = True

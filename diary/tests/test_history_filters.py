@@ -136,9 +136,9 @@ class SavedMedicationFiltersTests(OwnedTestCase):
 
 class RoleAccessTests(OwnedTestCase):
     def test_normal_user_has_no_admin_access_and_superuser_does(self):
-        self.assertEqual(self.client.get('/admin/').status_code, 302)
+        self.assertEqual(self.client.get(reverse('management:index')).status_code, 403)
         admin = get_user_model().objects.create_superuser(
             username='admin_role_test', email='admin@example.test', password='Role-test-439!'
         )
         self.client.force_login(admin)
-        self.assertEqual(self.client.get('/admin/').status_code, 200)
+        self.assertEqual(self.client.get(reverse('management:index')).status_code, 200)

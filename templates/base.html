@@ -40,7 +40,7 @@
                 <div class="account-panel">
                     <a href="{% url 'profile' %}" class="account-profile-link"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>Личный кабинет</a>
                     {% if user.is_staff %}
-                    <a href="{% url 'admin:index' %}">Управление сайтом</a>
+                    <a href="{% url 'management:index' %}">Управление сайтом</a>
                     {% endif %}
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
