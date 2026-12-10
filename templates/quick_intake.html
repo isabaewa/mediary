@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261204-form-feedback">
+{% endblock %}
 {% block content %}
 <div class="card quick-form-card">
     <h2 class="quick-form-title">Отметить приём</h2>
@@ -8,5 +11,6 @@
 </div>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/quick-intake.js' %}" defer></script>
+<script src="{% static 'js/quick-intake.js' %}?v=20261204-form-states" defer></script>
+<script src="{% static 'js/form-feedback.js' %}" defer></script>
 {% endblock %}

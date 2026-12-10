@@ -89,6 +89,7 @@ class MedicationModeTests(OwnedTestCase):
                 'name': 'Иногда',
                 'dosage': '1',
                 'purpose': 'При симптомах',
+                'frequency': 'После еды',
             },
         )
         self.assertRedirects(response, reverse('medication_list'))
@@ -98,11 +99,15 @@ class MedicationModeTests(OwnedTestCase):
         self.assertIsNone(med.end_date)
         self.assertEqual(med.scheduled_times, [])
         self.assertFalse(med.intakes.exists())
-        self.assertEqual(med.course_status, 'Иногда')
+        self.assertEqual(med.course_status, 'По необходимости')
+        self.assertEqual(med.frequency, 'После еды')
         detail = self.client.get(reverse('medication_detail', args=[med.pk]))
         self.assertNotContains(detail, 'Сроки курса лечения')
 
     def test_regular_mode_requires_course_and_count(self):
+        new_form = self.client.get(reverse('medication_create')).context['form']
+        self.assertEqual(new_form['start_date'].value(), timezone.localdate().isoformat())
+        self.assertIsNone(new_form['end_date'].value())
         response = self.client.post(
             reverse('medication_create'), {'intake_mode': 'regular', 'name': 'Курс', 'dosage': '1'}
         )

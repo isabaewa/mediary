@@ -1,3 +1,7 @@
+[data-fetch-list]:focus {
+    outline: none;
+}
+
 .list-search-row {
     position: relative;
     display: flex;

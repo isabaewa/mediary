@@ -6,16 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mediary — Личный трекер здоровья</title>
     <script src="{% static 'js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261209-cleanup">
     <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20261209-brand">
 </head>
 <body>
 
     <header class="navbar">
         <div class="container">
-            <a class="brand-wrapper" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} data-animate-brand{% endif %}>
+            <a class="brand-wrapper" href="{% url 'dashboard' %}">
                 <div class="brand-logo">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                 </div>
@@ -59,7 +59,7 @@
 
     <div class="main-content">
         <div class="container">
-            <!-- БЛОК ВСПЛЫВАЮЩИХ УВЕДОМЛЕНИЙ -->
+            {# Сообщения об успешном выполнении действий после перенаправления. #}
             {% if messages %}
                 {% for message in messages %}
                     <div class="toast-msg">{{ message }}</div>
@@ -74,8 +74,10 @@
     <footer class="footer"><div class="container"><p class="footer-note">Mediary — дневник самочувствия и приёма лекарств.<br>Помогает вести записи и не заменяет консультацию врача.</p></div></footer>
 
 {# defer запускает код после разбора HTML, не блокируя загрузку страницы. #}
-<script src="{% static 'js/base.js' %}" defer></script>
+<script src="{% static 'js/base.js' %}?v=20261209-cleanup" defer></script>
 <script src="{% static 'js/navigation.js' %}" defer></script>
 {% block extra_js %}{% endblock %}
+{% include 'components/unsaved_changes.html' %}
+<script src="{% static 'js/form-state.js' %}?v=20261204" defer></script>
 </body>
 </html>

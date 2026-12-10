@@ -13,8 +13,8 @@ class MedicationForm(forms.ModelForm):
     """Количество приёмов обязательно, конкретное время — по желанию."""
 
     intake_mode = forms.ChoiceField(
-        label='Как принимаете?',
-        choices=[('regular', 'Регулярно'), ('occasional', 'Иногда')],
+        label='Режим приёма',
+        choices=[('regular', 'Курсом'), ('occasional', 'По необходимости')],
         initial='regular',
         widget=forms.RadioSelect,
     )
@@ -31,10 +31,13 @@ class MedicationForm(forms.ModelForm):
             'start_date',
             'end_date',
         ]
+        labels = {'dosage': 'Доза за один приём'}
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'purpose': forms.TextInput(attrs={'class': 'form-control'}),
-            'dosage': forms.TextInput(attrs={'class': 'form-control'}),
+            'dosage': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Например: 1 таблетка или 5 мл'}
+            ),
             'frequency': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'daily_doses': forms.NumberInput(
                 attrs={
@@ -98,13 +101,12 @@ class MedicationForm(forms.ModelForm):
         if data['as_needed']:
             data['start_date'] = None
             data['end_date'] = None
-            data['frequency'] = ''
             data['daily_doses'] = 1
             self.instance.scheduled_times = []
             return data
         for field in ['start_date', 'end_date', 'daily_doses']:
             if not data.get(field) and field not in self.errors:
-                self.add_error(field, 'Заполните это поле для регулярного приёма.')
+                self.add_error(field, 'Заполните это поле для приёма курсом.')
         count = data.get('daily_doses')
         if count and 1 <= count <= 12:
             times = [data.get(f'dose_time_{n}') for n in range(1, count + 1)]
@@ -238,25 +240,6 @@ class QuickIntakeForm(forms.Form):
         ),
     )
 
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop('user', None)
-        super().__init__(*args, **kwargs)
-        # ModelChoiceField отклоняет чужой id, даже если его подставили вручную в POST.
-        self.fields['medication'].queryset = (
-            Medication.objects.filter(owner=user).order_by('name')
-            if user and user.is_authenticated
-            else Medication.objects.none()
-        )
-        now = timezone.localtime().replace(second=0, microsecond=0)
-        self.fields['taken_at'].initial = now
-        self.fields['taken_at'].widget.attrs['max'] = now.strftime('%Y-%m-%dT%H:%M')
-
-    def clean_taken_at(self):
-        value = self.cleaned_data.get('taken_at') or timezone.now()
-        if value > timezone.now():
-            raise forms.ValidationError('Приём нельзя записать на будущее.')
-        return value
-
     mode = forms.ChoiceField(
         choices=[('existing', 'Сохранённое'), ('new', 'Новое')],
         initial='existing',
@@ -278,9 +261,30 @@ class QuickIntakeForm(forms.Form):
     dosage = forms.CharField(
         max_length=100,
         required=False,
-        label='Дозировка',
-        widget=forms.TextInput(attrs={'class': 'form-control'}),
+        label='Доза за один приём',
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Например: 1 таблетка или 5 мл'}
+        ),
     )
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        # ModelChoiceField отклоняет чужой id, даже если его подставили вручную в POST.
+        self.fields['medication'].queryset = (
+            Medication.objects.filter(owner=user).order_by('name')
+            if user and user.is_authenticated
+            else Medication.objects.none()
+        )
+        now = timezone.localtime().replace(second=0, microsecond=0)
+        self.fields['taken_at'].initial = now
+        self.fields['taken_at'].widget.attrs['max'] = now.strftime('%Y-%m-%dT%H:%M')
+
+    def clean_taken_at(self):
+        value = self.cleaned_data.get('taken_at') or timezone.now()
+        if value > timezone.now():
+            raise forms.ValidationError('Приём нельзя записать на будущее.')
+        return value
 
     def clean(self):
         data = super().clean()

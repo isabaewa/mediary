@@ -16,7 +16,7 @@
             <p>Обязателен только логин.</p>
         </header>
         {# Пароль и права доступа не входят в форму редактирования профиля. #}
-        <form method="post" id="profile-form" novalidate>
+        <form method="post" id="profile-form" data-edit-form novalidate>
             {% csrf_token %}
             {% if form.errors %}
             <div class="profile-errors" role="alert">Проверьте данные профиля.{{ form.non_field_errors }}</div>

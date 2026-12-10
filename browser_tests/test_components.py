@@ -118,6 +118,7 @@ class ComponentTests(BrowserCase):
         self.run_browser('medication')
         self.medication.refresh_from_db()
         self.assertTrue(self.medication.as_needed)
+        self.assertEqual(self.medication.frequency, 'После еды')
         self.assertEqual(self.medication.intakes.filter(taken=True).count(), 1)
         self.assertEqual(self.medication.intakes.filter(taken=False).count(), 0)
 

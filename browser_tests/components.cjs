@@ -338,17 +338,85 @@ const scenarios = {
         assert.equal(await page.locator('.list-result-count').innerText(), 'Найдено: 26 из 26');
     },
     async medication(page) {
+        await page.goto(root + '/medications/add/');
+        assert.equal(await page.locator('#id_end_date').inputValue(), '');
+await page.locator('#id_name').fill('Незаполненная форма');
+        await Promise.all([page.waitForEvent('load'), page.locator('#mainForm [type="submit"]').click()]);
+        assert.equal(await page.locator('#mainForm [type="submit"]').isDisabled(), false);
+        await page.locator('#mainForm .form-cancel').click();
+        assert.equal(await page.locator('#unsaved-dialog').isVisible(), true);
+        await Promise.all([page.waitForURL(root + '/medications/'), page.locator('#unsaved-leave').click()]);
+        await page.goto(root + '/medications/add/');
+        const initialStart = await page.locator('#id_start_date').inputValue();
+        await page.locator('#id_start_date').fill('2026-11-01');
+        await page.locator('#id_end_date').fill('2026-11-07');
+        assert.equal(await page.locator('#course-duration').innerText(), 'Курс: 7 дней');
+        await page.locator('#mainForm .form-cancel').click();
+        assert.equal(await page.locator('#unsaved-dialog').isVisible(), true);
+        await page.locator('#unsaved-stay').click();
+        assert.equal(await page.locator('#id_end_date').inputValue(), '2026-11-07');
+        const unloadDialog = page.waitForEvent('dialog');
+        await page.evaluate(() => { setTimeout(() => location.reload(), 0); });
+        const warning = await unloadDialog;
+        assert.equal(warning.type(), 'beforeunload');
+        await warning.dismiss();
+        await page.locator('[name="intake_mode"][value="occasional"]').check();
+        assert.equal(await page.locator('#course-duration').isVisible(), false);
+        await page.locator('[name="intake_mode"][value="regular"]').check();
+        await page.locator('#id_start_date').fill(initialStart);
+        await page.locator('#id_end_date').fill('');
+        assert.equal(await page.locator('#course-duration').isVisible(), false);
+        // Возврат исходных значений снимает предупреждение.
+        await Promise.all([page.waitForURL(root + '/medications/'), page.locator('#mainForm .form-cancel').click()]);
+        await page.goto(root + '/medications/add/');
+        await page.locator('#id_name').fill('Несохранённый препарат');
+        await page.locator('.primary-nav').getByRole('link', {name:'Дневник',exact:true}).click();
+        assert.equal(await page.locator('#unsaved-dialog').isVisible(), true);
+        await Promise.all([page.waitForURL(root + '/diary/'), page.locator('#unsaved-leave').click()]);
+        await page.goto(root + '/medications/add/');
+        await page.locator('#schedule-details summary').click();
+        assert.equal(await page.locator('#id_dose_time_1').inputValue(), '');
         await page.goto(root + medicationPath);
         assert.equal(await page.locator('.dose-slot:visible').count(), 2);
         await page.locator('.dose-step[data-step="1"]').click();
         assert.equal(await page.locator('.dose-slot:visible').count(), 3);
+        const notes = page.locator('details').filter({has:page.locator('#id_frequency')});
+        await notes.locator('summary').click();
+        await page.locator('#id_frequency').fill('После еды');
+        const start = await page.locator('#id_start_date').inputValue();
+        const end = await page.locator('#id_end_date').inputValue();
+        await page.locator('[name="intake_mode"][value="occasional"]').check();
+        assert.equal(await page.locator('#id_start_date').isVisible(), false);
+        assert.equal(await page.locator('#id_end_date').isDisabled(), true);
+        await page.locator('[name="intake_mode"][value="regular"]').check();
+        assert.equal(await page.locator('#id_start_date').inputValue(), start);
+        assert.equal(await page.locator('#id_end_date').inputValue(), end);
         await page.locator('[name="intake_mode"][value="occasional"]').check();
         assert.equal(await page.locator('#schedule-details').isVisible(), false);
         assert.equal(await page.locator('#id_daily_doses').isDisabled(), true);
+        assert.equal(await page.locator('#id_frequency').isVisible(), true);
+        assert.equal(await page.locator('#id_frequency').inputValue(), 'После еды');
+        let saveState;
+        let posts = 0;
+        await page.exposeFunction('captureSavingState', state => { saveState = state; });
+        page.on('request', request => {
+            if (request.method() === 'POST' && new URL(request.url()).pathname === medicationPath) posts++;
+        });
+        await page.locator('#mainForm').evaluate(form => {
+            form.addEventListener('submit', event => {
+                if (event.defaultPrevented) return;
+                const button = form.querySelector('[type="submit"]');
+                window.captureSavingState({disabled:button.disabled, label:button.textContent});
+                // Повторная попытка отправки до окончания первого POST отклоняется.
+                form.requestSubmit();
+            });
+        });
         await Promise.all([
             page.waitForURL(root + '/medications/'),
             page.locator('#mainForm [type="submit"]').click(),
         ]);
+        assert.deepEqual(saveState, {disabled:true, label:'Сохраняем…'});
+        assert.equal(posts, 1);
     },
 
     async health(page) {
@@ -403,6 +471,16 @@ const scenarios = {
     async quick(page) {
         await page.goto(root + '/');
         await page.locator('.quick-open').click();
+        await page.locator('[name="reason"]').fill('Несохранённая причина');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#unsaved-dialog').isVisible(), true);
+        await page.locator('#unsaved-stay').click();
+        assert.equal(await page.locator('[name="reason"]').inputValue(), 'Несохранённая причина');
+        await page.locator('.quick-close').click();
+        await page.locator('#unsaved-leave').click();
+        assert.equal(await page.locator('#quick-dialog').isVisible(), false);
+        await page.locator('.quick-open').click();
+        assert.equal(await page.locator('[name="reason"]').inputValue(), '');
         const value = await page.locator('[name="taken_at"]').inputValue();
         // Границы рассчитаны сервером Django; браузер намеренно использует другой пояс.
         assert.ok(value >= config.MEDIARY_TEST_TIME_MIN && value <= config.MEDIARY_TEST_TIME_MAX);

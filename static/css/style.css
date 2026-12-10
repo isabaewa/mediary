@@ -3,9 +3,7 @@
 }
 
 :root {
-    --primary: var(--primary, #059669);
     --border-color: var(--line, #e2e8f0);
-    --text-dark: var(--heading, #1e293b);
 }
 
 .bg-primary {
@@ -135,6 +133,8 @@ html {
 }
 
 .brand-wrapper {
+    justify-self: start;
+    width: fit-content;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -357,7 +357,7 @@ html {
 }
 
 .btn:focus-visible, summary:focus-visible, .mood-btn:focus-visible, .cond-btn:focus-visible, .pain-block:focus-visible {
-    outline: 3px solid #6ee7b7;
+    outline: 3px solid var(--focus, #27866f);
     outline-offset: 3px;
 }
 
@@ -455,12 +455,7 @@ html {
 }
 
 .brand-logo {
-    transform-origin: center;
-    fill: rgba(5, 150, 105, 0);
-}
-
-.brand-wrapper.is-introducing .brand-logo {
-    animation: heart-beat 1.4s ease-in-out;
+    fill: none;
 }
 
 .brand-logo svg {
@@ -468,35 +463,6 @@ html {
     height: 30px;
     stroke-width: 3;
     fill: inherit;
-}
-
-@keyframes heart-beat {
-    0%, 100% {
-        transform: scale(1);
-        fill: rgba(5, 150, 105, 0);
-    }
-    18% {
-        transform: scale(1.2);
-        fill: rgba(5, 150, 105, .3);
-    }
-    32% {
-        transform: scale(1);
-        fill: rgba(5, 150, 105, .04);
-    }
-    48% {
-        transform: scale(1.14);
-        fill: rgba(5, 150, 105, .38);
-    }
-    70% {
-        transform: scale(1);
-        fill: rgba(5, 150, 105, .06);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .brand-logo {
-        animation: none !important;
-    }
 }
 
 @media (max-width: 650px) {
@@ -617,41 +583,4 @@ textarea.form-control {
         border-top: 1px solid var(--line, #e2e8f0);
         padding-top: 6px;
     }
-}
-
-.brand-logo.is-restarting {
-    animation: none;
-}
-
-
-.brand-wrapper {
-    position: relative;
-}
-
-.brand-intro-wave {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
-    width: 100%;
-    height: 15px;
-    fill: none;
-    stroke: var(--green-text, #047857);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 160;
-    stroke-dashoffset: 160;
-    pointer-events: none;
-    animation: brand-wave 1.2s ease-out both;
-}
-
-@keyframes brand-wave {
-    0% { stroke-dashoffset: 160; opacity: 0; }
-    15% { opacity: 1; }
-    75% { stroke-dashoffset: 0; opacity: 1; }
-    100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .brand-intro-wave { display: none; }
 }

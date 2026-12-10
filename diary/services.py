@@ -1,4 +1,4 @@
-"""Операции с приёмами: запись дополнительного приёма и согласование расписания."""
+"""Операции с данными: дополнительные приёмы, расписание и завершение курсов."""
 
 from datetime import time, timedelta
 
@@ -131,3 +131,28 @@ def sync_intakes(medication):
         if day == medication.end_date:
             break
         day += timedelta(days=1)
+
+
+@transaction.atomic
+def stop_courses(*, owner, medication_ids):
+    """Завершить свои активные курсы и вернуть их количество.
+
+    Выполненная история и дополнительные приёмы сохраняются. Операция атомарна.
+    select_for_update запрашивает блокировку в поддерживающих её СУБД;
+    в SQLite блокировок отдельных строк нет.
+    """
+    today = timezone.localdate()
+    courses = Medication.objects.select_for_update().filter(
+        owner=owner,
+        pk__in=medication_ids,
+        as_needed=False,
+        stopped_on__isnull=True,
+        start_date__lte=today,
+        end_date__gte=today,
+    )
+    ids = list(courses.values_list('pk', flat=True))
+    Medication.objects.filter(pk__in=ids).update(stopped_on=today)
+    MedicationIntake.objects.filter(
+        medication_id__in=ids, date__gte=today, taken=False, is_extra=False
+    ).delete()
+    return len(ids)

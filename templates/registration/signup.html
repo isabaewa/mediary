@@ -2,4 +2,15 @@
 {% load static %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-{% endblock %}{% block content %}<div class="card auth-card auth-card-wide"><h1 class="auth-title">Регистрация</h1><form method="post" novalidate>{% csrf_token %}{% include 'registration/fields.html' %}<button type="submit" class="btn btn-primary btn-w100">Создать аккаунт</button></form><p class="auth-footer">Уже есть аккаунт? <a href="{% url 'login' %}" class="text-success">Войти</a></p></div>{% endblock %}
+{% endblock %}
+{% block content %}
+<div class="card auth-card auth-card-wide">
+    <h1 class="auth-title">Регистрация</h1>
+    <form method="post" data-edit-form novalidate>
+        {% csrf_token %}
+        {% include 'registration/fields.html' %}
+        <button type="submit" class="btn btn-primary btn-w100">Создать аккаунт</button>
+    </form>
+    <p class="auth-footer">Уже есть аккаунт? <a href="{% url 'login' %}" class="text-success">Войти</a></p>
+</div>
+{% endblock %}
