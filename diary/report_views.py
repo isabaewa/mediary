@@ -2,6 +2,7 @@
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseBadRequest
+from django.utils.http import content_disposition_header
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -24,7 +25,7 @@ def history_pdf_view(request):
     records = history_records_for(request.user, filters)
     content = build_history_pdf(request.user, records, filters)
     response = HttpResponse(content, content_type='application/pdf')
-    response['Content-Disposition'] = (
-        f'attachment; filename="mediary-history-{filters["kind"]}.pdf"'
-    )
+    section = 'дневник самочувствия' if filters['kind'] == 'entries' else 'записи приёмов'
+    filename = f'{request.user.get_username()} - {section}.pdf'
+    response['Content-Disposition'] = content_disposition_header(True, filename)
     return response
