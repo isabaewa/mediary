@@ -1,0 +1,74 @@
+.management-heading, .management-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.management-heading h1 { margin: 4px 0 0; font-size: 1.8rem; }
+.management-eyebrow { color: var(--muted); font-size: .8rem; }
+.management-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+}
+.management-nav a {
+    padding: 9px 15px;
+    border-radius: 9px;
+    color: var(--secondary);
+    text-decoration: none;
+}
+.management-nav a:hover { background: var(--muted-surface); }
+.management-nav a[aria-current="page"] { background: var(--green-surface); color: var(--green-text); font-weight: 600; }
+.management-description { color: var(--muted); margin: 0 0 20px; }
+.management-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.management-card { display: flex; flex-direction: column; gap: 16px; text-decoration: none; color: var(--heading); }
+.management-card:hover { border-color: var(--green-border); }
+.management-card strong { font-size: 2.2rem; line-height: 1; }
+.management-card-link { color: var(--green-text); font-size: .85rem; }
+.management-section-heading h2 { margin: 0; font-size: 1.3rem; }
+.management-search { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; max-width: 700px; }
+.management-search input { min-width: 0; flex: 1; }
+.management-reset, .management-back { color: var(--green-text); text-decoration: none; }
+.management-back { display: inline-block; margin-bottom: 18px; }
+.management-table-wrap { padding: 0; overflow-x: auto; }
+.management-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
+.management-table th { color: var(--muted); font-weight: 600; background: var(--subtle); }
+.management-table th, .management-table td { padding: 18px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+.management-table tr:last-child td { border-bottom: 0; }
+.management-row-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.management-row-actions a { color: var(--green-text); text-decoration: none; }
+.management-row-actions a:hover, .management-back:hover { text-decoration: underline; }
+.management-row-actions .management-danger { color: var(--danger-text); }
+.management-empty { text-align: center; color: var(--muted); }
+.management-form { max-width: 850px; margin: 0 auto; }
+.management-form h2 { margin: 0 0 24px; font-size: 1.4rem; }
+.management-form select, .management-field input:not([type="checkbox"]), .management-field textarea {
+    display: block; width: 100%; box-sizing: border-box; padding: 13px 15px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); color: var(--text); font: inherit;
+}
+.management-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.management-field { margin-bottom: 20px; }
+.management-checkbox { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.management-checkbox input { width: 18px; height: 18px; accent-color: var(--primary); }
+.management-help { color: var(--muted); font-size: .8rem; margin-top: 7px; line-height: 1.5; }
+.management-required { color: var(--muted); }
+.management-object { font-weight: 600; overflow-wrap: anywhere; }
+.management-delete-button { background: var(--danger-surface); color: var(--danger-text); border: 1px solid var(--danger-line); }
+.management-delete-button:hover { background: var(--danger-line); }
+@media (max-width: 950px) { .management-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+    .management-heading h1 { font-size: 1.5rem; }
+    .management-cards { grid-template-columns: 1fr; gap: 12px; }
+    .management-card { gap: 12px; }
+    .management-table th, .management-table td { padding: 12px; }
+    .management-table { min-width: 620px; }
+    .management-search { flex-wrap: wrap; }
+}
+
+.management-search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

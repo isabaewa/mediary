@@ -496,6 +496,75 @@ await page.locator('#id_name').fill('Незаполненная форма');
         assert.equal(await page.locator('.extra-intakes').getByText('New browser test medication', {exact: true}).count(), 1);
     },
 
+    async management(page) {
+        await page.goto(root + '/');
+        await page.locator('.account-menu summary').click();
+        await page.locator('.account-panel').getByRole('link', {name: 'Управление сайтом'}).click();
+        await page.waitForURL(root + '/manage/');
+        assert.equal(await page.locator('.management-card').count(), 4);
+        assert.equal(await page.locator('a[href^="/admin/"]').count(), 0);
+        async function shot(name) {
+            if (!config.MEDIARY_TEST_SCREENSHOTS) return;
+            fs.mkdirSync(config.MEDIARY_TEST_SCREENSHOTS, {recursive:true});
+            await page.screenshot({
+                path:path.join(config.MEDIARY_TEST_SCREENSHOTS, name + '-' + config.MEDIARY_TEST_WIDTH + '.png'),
+                fullPage:true,
+            });
+        }
+        await shot('management-overview');
+        await page.locator('.management-nav').getByRole('link', {name:'Пользователи',exact:true}).click();
+        await page.getByRole('link', {name:'Добавить пользователя',exact:true}).click();
+        await page.locator('[name="username"]').fill('managed_browser_user');
+        await page.locator('[name="password1"]').fill('New-Strong-Pass-728!');
+        await page.locator('[name="password2"]').fill('New-Strong-Pass-728!');
+        await page.locator('[name="first_name"]').fill('Тестовый пользователь');
+        await page.locator('[name="is_active"]').check();
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/manage/users/');
+        await page.locator('#management-search').fill('managed_browser_user');
+        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        assert.equal(await page.locator('.management-table tbody tr').count(), 1);
+        await shot('management-users');
+        await page.getByRole('link', {name:'Изменить managed_browser_user',exact:true}).click();
+        await page.locator('[name="first_name"]').fill('Изменённый пользователь');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/manage/users/');
+        await page.locator('#management-search').fill('managed_browser_user');
+        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        assert.ok((await page.locator('tbody').innerText()).includes('Изменённый пользователь'));
+        await page.getByRole('link', {name:'Удалить managed_browser_user',exact:true}).click();
+        assert.ok((await page.locator('.management-form').innerText()).includes('связанные данные'));
+        await page.getByRole('button', {name:'Удалить',exact:true}).click();
+        await page.waitForURL(root + '/manage/users/');
+
+        await page.goto(root + '/manage/medications/' + config.MEDIARY_TEST_MEDICATION + '/edit/');
+        assert.equal(await page.locator('[name="owner"]').isDisabled(), true);
+        await page.locator('[name="name"]').fill('Курс после редактирования');
+        await shot('management-medication-form');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/manage/medications/');
+        assert.ok((await page.locator('tbody').innerText()).includes('Курс после редактирования'));
+
+        await page.goto(root + '/manage/entries/' + config.MEDIARY_TEST_ENTRY + '/edit/');
+        await page.locator('details').filter({has:page.locator('[name="note"]')}).evaluateAll(nodes => nodes.forEach(node => node.open = true));
+        await page.locator('[name="note"]').fill('Исправлено администратором');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/manage/entries/');
+
+        await page.goto(root + '/manage/intakes/');
+        await page.locator('.management-row-actions a').first().click();
+        await page.locator('[name="reason"]').fill('Административная проверка');
+        await page.locator('#mainForm [type="submit"]').click();
+        await page.waitForURL(root + '/manage/intakes/');
+        assert.ok((await page.locator('tbody').innerText()).includes('Курс после редактирования'));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await shot('management-intakes');
+
+        await page.goto(root + '/manage/');
+        await page.locator('.theme-toggle').click();
+        await shot('management-dark');
+    },
+
     async native(page) {
         await page.goto(root + entryPath);
         assert.equal(await page.locator('#id_mood').isVisible(), true);

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261209-cleanup">
+<link rel="stylesheet" href="{% static 'css/management.css' %}?v=20261210">
+{% endblock %}
+{% block content %}
+<div class="management">
+    <header class="management-heading">
+        <div><span class="management-eyebrow">Администрирование</span><h1>Управление сайтом</h1></div>
+        <a class="btn btn-light btn-sm" href="{% url 'dashboard' %}">К моим записям</a>
+    </header>
+    <nav class="management-nav" aria-label="Управление сайтом">
+        <a href="{% url 'management:index' %}"{% if not section %} aria-current="page"{% endif %}>Обзор</a>
+        {% for item in management_nav %}<a href="{{ item.url }}"{% if item.key == section %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+    </nav>
+    {% block management_content %}{% endblock %}
+</div>
+{% endblock %}
