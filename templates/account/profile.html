@@ -1,11 +1,20 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261210-admin">
 {% endblock %}
 {% block content %}
 <header class="profile-heading">
     <h1>Личный кабинет</h1>
+    {% if user.is_staff %}
+    <section class="profile-admin" aria-label="Администрирование">
+        <div>
+            <strong>Администратор</strong>
+            <p>{% if user.is_superuser %}Полный доступ к управлению пользователями, препаратами и записями.{% else %}Доступ к управлению сайтом в пределах выданных разрешений.{% endif %}</p>
+        </div>
+        <a class="btn btn-light" href="{% url 'admin:index' %}">Управление сайтом</a>
+    </section>
+    {% endif %}
     <p><span id="profile-name">{{ user.get_full_name|default:'Настройки аккаунта' }}</span><span aria-hidden="true"> · </span>В Mediary с {{ user.date_joined|date:"d.m.Y" }}</p>
 </header>
 

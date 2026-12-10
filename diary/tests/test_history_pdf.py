@@ -1,0 +1,108 @@
+"""PDF содержит все свои результаты фильтра и требует входа."""
+
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import timezone
+
+from diary.models import HealthEntry, Medication, MedicationIntake
+from diary.reports import build_history_pdf
+
+from .base import OwnedTestCase
+
+
+class HistoryPdfTests(OwnedTestCase):
+    def setUp(self):
+        super().setUp()
+        self.url = reverse('history_pdf')
+        self.today = timezone.localdate()
+
+    def entry(self, user, day, **changes):
+        return HealthEntry.objects.create(
+            owner=user,
+            date=day,
+            mood='Хорошее',
+            condition='Нормальное',
+            symptoms='Контроль',
+            pain_intensity=0,
+            **changes,
+        )
+
+    def test_export_requires_login_and_read_only_method(self):
+        self.assertEqual(self.client.post(self.url).status_code, 405)
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_export_includes_all_pages_but_not_foreign_or_future_records(self):
+        for offset in range(23):
+            self.entry(self.user, self.today - timedelta(days=offset))
+        other = get_user_model().objects.create_user(username='foreign_pdf_owner')
+        self.entry(other, self.today)
+        self.entry(self.user, self.today + timedelta(days=1))
+        with patch('diary.report_views.build_history_pdf', wraps=build_history_pdf) as build:
+            response = self.client.get(self.url, {'kind': 'entries', 'page': 2})
+            records = list(build.call_args.args[1])
+        self.assertEqual(len(records), 23)
+        self.assertTrue(all(record.owner_id == self.user.pk for record in records))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+        self.assertIn('attachment', response['Content-Disposition'])
+        self.assertIn('no-store', response['Cache-Control'])
+
+    def test_period_search_and_literal_text(self):
+        wanted = self.entry(self.user, self.today, note='<script> & заметка')
+        self.entry(self.user, self.today - timedelta(days=1), note='Другая запись')
+        with patch('diary.report_views.build_history_pdf', wraps=build_history_pdf) as build:
+            response = self.client.get(
+                self.url,
+                {
+                    'kind': 'entries',
+                    'q': '<script>',
+                    'date_from': self.today,
+                    'date_to': self.today,
+                },
+            )
+            self.assertEqual(list(build.call_args.args[1]), [wanted])
+        self.assertEqual(response.status_code, 200)
+
+    def test_invalid_filters_and_empty_results(self):
+        for params in [
+            {'kind': 'unknown'},
+            {'date_from': 'wrong'},
+            {'date_from': self.today, 'date_to': self.today - timedelta(days=1)},
+        ]:
+            self.assertEqual(self.client.get(self.url, params).status_code, 400)
+        self.assertEqual(self.client.get(self.url, {'kind': 'entries'}).status_code, 200)
+
+    def test_intake_export_and_link_preserve_filters(self):
+        medication = Medication.objects.create(
+            owner=self.user,
+            name='Препарат & контроль',
+            dosage='1 таблетка',
+            as_needed=True,
+        )
+        MedicationIntake.objects.create(
+            medication=medication,
+            date=self.today,
+            taken=True,
+            reason='Причина <проверка>',
+        )
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+        page = self.client.get(
+            reverse('history'),
+            {
+                'kind': 'intakes',
+                'q': 'контроль',
+                'date_from': self.today,
+                'page': 2,
+            },
+        )
+        self.assertContains(page, 'Скачать PDF')
+        self.assertIn('q=', page.context['export_url'])
+        self.assertIn('date_from=', page.context['export_url'])
+        self.assertNotIn('page=', page.context['export_url'])

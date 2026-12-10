@@ -230,3 +230,23 @@
         grid-template-columns: 1fr;
     }
 }
+
+.profile-admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 12px;
+}
+
+.profile-admin strong {
+    color: var(--heading, #1e293b);
+}
+
+.profile-admin p {
+    margin-top: 4px;
+}

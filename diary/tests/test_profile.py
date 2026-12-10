@@ -169,3 +169,24 @@ class ProfileTests(OwnedTestCase):
                 'taken_count': 1,
             },
         )
+
+    def test_admin_navigation_and_access_follow_account_permissions(self):
+        admin_url = reverse('admin:index')
+        response = self.client.get(reverse('profile'))
+        self.assertNotContains(response, 'Управление сайтом')
+        self.assertEqual(self.client.get(admin_url).status_code, 302)
+
+        self.user.is_staff = True
+        self.user.is_superuser = True
+        self.user.save(update_fields=['is_staff', 'is_superuser'])
+        response = self.client.get(reverse('profile'))
+        self.assertContains(response, 'Администратор')
+        self.assertContains(response, admin_url)
+        self.assertContains(response, 'Полный доступ')
+        self.assertEqual(self.client.get(admin_url).status_code, 200)
+
+        self.user.is_superuser = False
+        self.user.save(update_fields=['is_superuser'])
+        response = self.client.get(reverse('profile'))
+        self.assertContains(response, 'в пределах выданных разрешений')
+        self.assertNotContains(response, 'Полный доступ')
