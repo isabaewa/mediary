@@ -7,6 +7,24 @@ from .db_functions import UnicodeLower
 from .models import HealthEntry, Medication, MedicationIntake
 
 
+def calendar_activity_for(user, start, end):
+    entry_dates = set(
+        HealthEntry.objects.filter(owner=user, date__range=(start, end))
+        .order_by()
+        .values_list('date', flat=True)
+    )
+    taken_counts = dict(
+        MedicationIntake.objects.filter(
+            medication__owner=user, date__range=(start, end), taken=True
+        )
+        .order_by()
+        .values('date')
+        .annotate(count=Count('pk'))
+        .values_list('date', 'count')
+    )
+    return entry_dates, taken_counts
+
+
 def account_summary_for(user):
     """Сводка кабинета: только свои записи, без загрузки истории целиком."""
     today = timezone.localdate()

@@ -136,6 +136,11 @@ class ComponentTests(BrowserCase):
         self.assertFalse(last.taken)
         self.assertIsNone(last.taken_at)
 
+    def test_calendar_indicator_follows_last_taken_dose(self):
+        self.entry.delete()
+        self.run_browser('calendarToggle')
+        self.assertFalse(self.medication.intakes.filter(taken=True).exists())
+
     def test_failed_request_does_not_change_status_and_can_be_retried(self):
         self.run_browser('retry')
         self.assertEqual(self.medication.intakes.filter(taken=True).count(), 2)

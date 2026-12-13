@@ -5,7 +5,8 @@ JSON используется только для отметки планово�
 через POST/redirect/GET и остаются доступны без асинхронных запросов.
 """
 
-from datetime import datetime, time
+from calendar import Calendar, monthrange
+from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -17,6 +18,7 @@ from django.http import Http404, HttpResponseBadRequest, HttpResponseNotAllowed,
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dates import WEEKDAYS_ABBR
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
@@ -25,14 +27,44 @@ from django.views.decorators.vary import vary_on_headers
 from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFilterForm
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
-from .selectors import health_entries_for, history_records_for, medications_for
+from .selectors import (
+    calendar_activity_for,
+    health_entries_for,
+    history_records_for,
+    medications_for,
+)
 from .services import record_extra_intake, stop_courses, sync_intakes
 
 
 # Главная и отметки приёмов
+def _dashboard_calendar(user, month, today, taken_intakes):
+    try:
+        start = date.fromisoformat(f'{month}-01')
+    except ValueError:
+        start = today.replace(day=1)
+    end = start.replace(day=monthrange(start.year, start.month)[1])
+    entry_dates, taken_counts = calendar_activity_for(user, start, end)
+    active_dates = entry_dates | taken_counts.keys()
+    weeks = [
+        [start.replace(day=number) if number else None for number in week]
+        for week in Calendar().monthdayscalendar(start.year, start.month)
+    ]
+    return {
+        'month': start,
+        'previous': (start - timedelta(days=1)).isoformat()[:7] if start > date.min else None,
+        'next': (end + timedelta(days=1)).isoformat()[:7] if end < date.max else None,
+        'weekdays': WEEKDAYS_ABBR.values(),
+        'weeks': weeks,
+        'active_dates': active_dates,
+        # После снятия видимых отметок точку могут сохранять дневник или другие приёмы.
+        'today_has_other_activity': today in entry_dates
+        or taken_counts.get(today, 0) > taken_intakes,
+    }
+
+
 @login_required
 def dashboard_view(request):
-    """Собрать дневник и плановые приёмы текущего пользователя за сегодня."""
+    """Собрать календарь и сводку за сегодня для текущего пользователя."""
     now = timezone.localtime(timezone.now())
     today = now.date()
     today_entry = HealthEntry.objects.filter(owner=request.user, date=today).first()
@@ -59,8 +91,10 @@ def dashboard_view(request):
     total_intakes = len(today_intakes)
     taken_intakes = sum(intake.taken for intake in today_intakes)
 
+    month = request.GET.get('month', today.isoformat()[:7])
     context = {
         'today': today,
+        'calendar': _dashboard_calendar(request.user, month, today, taken_intakes),
         'as_needed_intakes': MedicationIntake.objects.filter(
             medication__owner=request.user,
             date=today,
