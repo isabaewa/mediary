@@ -20,6 +20,7 @@
     }
     const intakeForms = [...document.querySelectorAll('.intake-toggle')];
     if (!intakeForms.length || !window.fetch) return;
+    const todayIndicator = document.querySelector('.calendar-indicator[data-other-activity]');
 
     const STATUS_REFRESH_MS = 15000;
     const REQUEST_TIMEOUT_MS = 12000;
@@ -45,6 +46,9 @@
         const bar = document.getElementById('day-progress-bar');
         if (!bar) return;
         const done = buttons.filter(button => button.getAttribute('aria-pressed') === 'true').length;
+        if (todayIndicator) {
+            todayIndicator.hidden = done === 0 && todayIndicator.dataset.otherActivity === 'false';
+        }
         const complete = buttons.length > 0 && done === buttons.length;
         bar.closest('.day-progress').classList.toggle('is-complete', complete);
         document.getElementById('day-complete').classList.toggle('is-hidden', !complete);

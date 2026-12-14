@@ -37,6 +37,7 @@
                 </a>
             </div>
         </div>
+        {% include 'components/dashboard_calendar.html' %}
     </div>
 
     {# Плановые приёмы: каждая форма соответствует одной записи MedicationIntake. #}
@@ -126,6 +127,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/dashboard.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/dashboard.js' %}?v=20261214-calendar" defer></script>
 <script src="{% static 'js/quick-intake.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

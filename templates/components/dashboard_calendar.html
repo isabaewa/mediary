@@ -1,0 +1,39 @@
+{% load i18n %}
+<section class="card dashboard-calendar" aria-label="{% translate 'Календарь' %}">
+    <table>
+        <caption>
+            <div class="calendar-heading">
+                {% if calendar.previous %}
+                    <a href="?month={{ calendar.previous }}" aria-label="{% translate 'Предыдущий месяц' %}"><span aria-hidden="true">‹</span></a>
+                {% endif %}
+                <span class="calendar-month">{{ calendar.month|date:'F Y' }}</span>
+                {% if calendar.next %}
+                    <a href="?month={{ calendar.next }}" aria-label="{% translate 'Следующий месяц' %}"><span aria-hidden="true">›</span></a>
+                {% endif %}
+            </div>
+        </caption>
+        <thead>
+            <tr>
+                {% for weekday in calendar.weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in calendar.weeks %}
+                <tr>
+                    {% for day in week %}
+                        <td>
+                            {% if day %}
+                                <time class="calendar-day" datetime="{{ day|date:'c' }}"{% if day == today %} aria-current="date"{% endif %}>
+                                    {{ day.day }}
+                                    <span class="calendar-indicator"{% if day == today %} data-other-activity="{{ calendar.today_has_other_activity|yesno:'true,false' }}"{% endif %}{% if day not in calendar.active_dates %} hidden{% endif %}>
+                                        <span class="calendar-indicator-label">{% translate 'Есть запись дневника или отметка о приёме' %}</span>
+                                    </span>
+                                </time>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>

@@ -1,3 +1,83 @@
+.dashboard-calendar table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.calendar-heading {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.calendar-month {
+    grid-column: 2;
+    font-weight: 600;
+    color: var(--heading);
+}
+
+.calendar-heading a {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--green-text);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.calendar-heading a:hover,
+.calendar-heading a:focus-visible,
+.calendar-day[aria-current="date"] {
+    background: var(--green-surface);
+    color: var(--green-text);
+}
+
+.dashboard-calendar th {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.dashboard-calendar td {
+    height: 36px;
+    padding: 0;
+}
+
+.calendar-day {
+    display: grid;
+    grid-template-rows: 1.4em 6px;
+    place-items: center;
+    align-content: center;
+    height: 36px;
+    max-width: 36px;
+    margin: auto;
+    border-radius: 9px;
+    font-size: .9rem;
+}
+
+.calendar-day[aria-current="date"] {
+    font-weight: 700;
+}
+
+.calendar-indicator {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green-text);
+}
+
+.calendar-indicator-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .extra-intakes {
     border-top: 1px solid var(--line, #e2e8f0);
     margin-top: 16px;

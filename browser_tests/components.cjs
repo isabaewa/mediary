@@ -453,6 +453,40 @@ await page.locator('#id_name').fill('Незаполненная форма');
         assert.equal(await button.getAttribute('aria-pressed'), 'false');
     },
 
+    async calendarToggle(page) {
+        await page.goto(root + '/');
+        const url = page.url();
+        const calendar = page.getByRole('region', {name: 'Календарь'});
+        const indicator = calendar.locator('[aria-current="date"] .calendar-indicator');
+        const buttons = page.locator('.pill-button');
+        await indicator.waitFor({state: 'visible'});
+        await buttons.last().click();
+        await waitForProgress(page, 2);
+        await buttons.first().click();
+        await waitForProgress(page, 1);
+        assert.equal(await indicator.isVisible(), true);
+        await buttons.last().click();
+        await indicator.waitFor({state: 'hidden'});
+        await buttons.first().click();
+        await indicator.waitFor({state: 'visible'});
+        await buttons.first().click();
+        await indicator.waitFor({state: 'hidden'});
+        assert.equal(page.url(), url);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+        await Promise.all([
+            page.waitForEvent('load'),
+            calendar.getByRole('link', {name: 'Предыдущий месяц'}).click(),
+        ]);
+        assert.equal(await indicator.count(), 0);
+        await Promise.all([
+            page.waitForEvent('load'),
+            calendar.getByRole('link', {name: 'Следующий месяц'}).click(),
+        ]);
+        assert.equal(await indicator.count(), 1);
+        assert.equal(await indicator.isVisible(), false);
+    },
+
     async retry(page) {
         await page.goto(root + '/');
         const pattern = '**/intake/*/toggle/';
