@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: mediary
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /accounts/login/
+    buildCommand: >-
+      python -m pip install -r requirements-production.txt &&
+      python manage.py check --deploy &&
+      python manage.py collectstatic --noinput
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      exec gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --no-control-socket
+    envVars:
+      - key: PYTHON_VERSION
+        value: '3.12.14'
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

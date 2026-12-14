@@ -1,0 +1,47 @@
+name: Проверка приложения
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Тесты и проверка развёртывания
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mediary_test
+          POSTGRES_PASSWORD: mediary_test
+          POSTGRES_DB: mediary_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mediary_test -d mediary_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.14'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt -r requirements-production.txt
+      - run: python scripts/check.py
+      - name: Проверить запуск с PostgreSQL
+        env:
+          DJANGO_SETTINGS_MODULE: config.production
+          DJANGO_SECRET_KEY: 'ci-only-secret-for-deployment-checks-321+rD_5P+77-=UVK'
+          RENDER_EXTERNAL_HOSTNAME: testserver
+          DATABASE_URL: 'postgresql://mediary_test:mediary_test@127.0.0.1:5432/mediary_test?sslmode=disable'
+        run: |
+          python manage.py check --deploy --fail-level WARNING
+          python manage.py migrate --noinput
+          python manage.py collectstatic --noinput
+          gunicorn config.wsgi:application --check-config --no-control-socket

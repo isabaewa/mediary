@@ -24,3 +24,4 @@ node_modules/
 
 # Финальная сборка исходников
 dist/
+staticfiles/
