@@ -1,6 +1,7 @@
 """Валидация GET-параметров списков; произвольные имена полей в сортировку не попадают."""
 
 from django import forms
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from .models import HealthEntry
@@ -158,3 +159,24 @@ class HistoryFilterForm(ListFilterForm):
         if data.get('date_from') and data.get('date_to') and data['date_from'] > data['date_to']:
             self.add_error('date_to', _('Конец периода не может быть раньше начала.'))
         return data
+
+
+class ReportFilterForm(HistoryFilterForm):
+    class Layout(models.TextChoices):
+        DETAILED = 'detailed', _('Подробное')
+        TABLE = 'table', _('Таблица')
+
+    layout = forms.ChoiceField(label=_('Оформление'), choices=Layout.choices)
+    period = forms.ChoiceField(
+        label=_('Период'),
+        choices=[('filtered', _('Период по фильтрам')), ('all', _('За всё время'))],
+    )
+
+    def __init__(self, data):
+        data = data.copy()
+        data.setdefault('layout', self.Layout.DETAILED)
+        data.setdefault('period', 'filtered')
+        if data['period'] == 'all':
+            data.pop('date_from', None)
+            data.pop('date_to', None)
+        super().__init__(data)

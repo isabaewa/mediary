@@ -106,3 +106,28 @@ class HistoryPdfTests(OwnedTestCase):
         self.assertIn('q=', page.context['export_url'])
         self.assertIn('date_from=', page.context['export_url'])
         self.assertNotIn('page=', page.context['export_url'])
+
+    def test_table_layout_and_all_time_override_dates(self):
+        old = self.entry(
+            self.user,
+            self.today - timedelta(days=2),
+            note='Одно наблюдение ' * 400,
+            sleep_duration=425,
+            bowel_absent=True,
+        )
+        new = self.entry(self.user, self.today)
+        with patch('diary.report_views.build_history_pdf', wraps=build_history_pdf) as build:
+            response = self.client.get(
+                self.url,
+                {
+                    'kind': 'entries',
+                    'layout': 'table',
+                    'period': 'all',
+                    'date_from': self.today,
+                },
+            )
+            self.assertEqual(list(build.call_args.args[1]), [new, old])
+            self.assertEqual(build.call_args.args[2]['layout'], 'table')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+        self.assertEqual(self.client.get(self.url, {'layout': 'unknown'}).status_code, 400)

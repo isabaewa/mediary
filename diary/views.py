@@ -23,7 +23,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFilterForm
+from .filter_forms import (
+    HealthEntryFilterForm,
+    HistoryFilterForm,
+    MedicationFilterForm,
+    ReportFilterForm,
+)
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
 from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
@@ -631,6 +636,7 @@ def history_view(request):
         'kind': kind,
         'history_tabs': tabs,
         'export_url': reverse('history_pdf') + '?' + export_params.urlencode(),
+        'export_form': ReportFilterForm(form.cleaned_data) if valid else None,
         'page_obj': page,
         'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         'reset_url': reverse('history') + '?' + urlencode({'kind': kind}),

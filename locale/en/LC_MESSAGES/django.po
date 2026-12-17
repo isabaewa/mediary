@@ -1565,3 +1565,39 @@ msgstr "The streak counts the day you saved a diary entry, recorded a measuremen
 
 msgid "Последний день серии"
 msgstr "Last streak day"
+
+msgid "Настройки PDF"
+msgstr "PDF options"
+
+msgid "Оформление"
+msgstr "Layout"
+
+msgid "Подробное"
+msgstr "Detailed"
+
+msgid "Таблица"
+msgstr "Table"
+
+msgid "Период по фильтрам"
+msgstr "Filtered dates"
+
+msgid "За всё время"
+msgstr "All time"
+
+msgid "Доза"
+msgstr "Dose"
+
+msgid "Плановое время"
+msgstr "Scheduled time"
+
+msgid "Фактическое время"
+msgstr "Actual time"
+
+msgid "Статус и примечания"
+msgstr "Status and notes"
+
+msgid "Тип по Бристольской шкале: %(type)s"
+msgstr "Bristol stool type: %(type)s"
+
+msgid "Событие %(number)s"
+msgstr "Event %(number)s"

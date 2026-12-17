@@ -51,6 +51,97 @@ def draw_weight_chart(points, width):
     return chart
 
 
+def observation_lines(entry):
+    if entry.sleep_duration_display:
+        yield f'{_("Сон")} · {entry.sleep_duration_display}'
+    if entry.sleep_quality is not None:
+        yield f'{_("Качество сна")} · {entry.get_sleep_quality_display()}'
+    if entry.sleep_bedtime is not None:
+        yield f'{_("Время засыпания")} · {entry.sleep_bedtime:%H:%M}'
+    if entry.sleep_wake_time is not None:
+        yield f'{_("Время пробуждения")} · {entry.sleep_wake_time:%H:%M}'
+    if entry.bowel_absent:
+        yield _('Стула не было')
+    for number, event in enumerate(entry.bowel_events.all(), start=1):
+        details = [_('Событие %(number)s') % {'number': number}]
+        if event.time is not None:
+            details.append(f'{event.time:%H:%M}')
+        if event.bristol_type:
+            details.append(_('Тип по Бристольской шкале: %(type)s') % {'type': event.bristol_type})
+        if event.note:
+            details.append(event.note)
+        yield ' · '.join(details)
+
+
+def intake_status(record):
+    if record.taken:
+        return _('Принято')
+    return _('Пропущено') if record.is_overdue else _('Ожидает')
+
+
+def report_table(records, kind, paragraph, width):
+    if kind == 'entries':
+        columns = [_('Дата'), _('Самочувствие'), _('Настроение'), _('Боль'), _('Наблюдения')]
+        fractions = (0.15, 0.17, 0.16, 0.08, 0.44)
+        values = [
+            (
+                f'{entry.date:%d.%m.%Y}',
+                entry.get_condition_display(),
+                entry.get_mood_display(),
+                f'{entry.pain_intensity}/10',
+                '\n'.join(filter(None, (entry.symptoms, entry.note, *observation_lines(entry)))),
+            )
+            for entry in records
+        ]
+    else:
+        columns = [
+            _('Дата'),
+            _('Препарат'),
+            _('Доза'),
+            _('Плановое время'),
+            _('Фактическое время'),
+            _('Статус и примечания'),
+        ]
+        fractions = (0.14, 0.18, 0.15, 0.15, 0.16, 0.22)
+        values = [
+            (
+                f'{record.date:%d.%m.%Y}',
+                record.medication.name,
+                record.medication.dosage,
+                record.scheduled_time.strftime('%H:%M')
+                if record.scheduled_time is not None
+                else '—',
+                timezone.localtime(record.taken_at).strftime('%d.%m.%Y %H:%M')
+                if record.taken_at
+                else '—',
+                '\n'.join(
+                    filter(
+                        None,
+                        (
+                            intake_status(record),
+                            _('Дополнительный приём')
+                            if record.is_extra or record.medication.as_needed
+                            else '',
+                            record.reason,
+                        ),
+                    )
+                ),
+            )
+            for record in records
+        ]
+    return LongTable(
+        [[paragraph(value) for value in row] for row in [columns, *values]],
+        colWidths=[width * fraction for fraction in fractions],
+        repeatRows=1,
+        splitInRow=1,
+        style=[
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#edf5f2')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('LINEBELOW', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+        ],
+    )
+
+
 def build_history_pdf(user, records, filters):
     """Сформировать все результаты фильтра, без ограничения страницей сайта."""
     font_dir = Path(__file__).parent / 'fonts'
@@ -149,9 +240,11 @@ def build_history_pdf(user, records, filters):
     if filters.get('q'):
         story.append(paragraph((_('Поиск: %(value1)s') % {'value1': filters['q']})))
 
-    count = 0
-    for record in records:
-        count += 1
+    count = len(records)
+    table_layout = filters.get('layout') == 'table'
+    if count and table_layout:
+        story.append(report_table(records, kind, paragraph, document.width - 12))
+    for record in () if table_layout else records:
         if kind == 'entries':
             story.append(paragraph(f'{record.date:%d.%m.%Y}', record_heading))
             story.append(
@@ -169,12 +262,9 @@ def build_history_pdf(user, records, filters):
             story.append(paragraph((_('Симптомы: %(value1)s') % {'value1': record.symptoms})))
             if record.note:
                 story.append(paragraph((_('Заметка: %(value1)s') % {'value1': record.note})))
+            story.extend(paragraph(line) for line in observation_lines(record))
         else:
-            status = (
-                _('Принято')
-                if record.taken
-                else (_('Пропущено') if record.is_overdue else _('Ожидает'))
-            )
+            status = intake_status(record)
             story.append(
                 paragraph(
                     f'{record.date:%d.%m.%Y} - {record.medication.name}',
