@@ -1511,3 +1511,21 @@ msgstr "Measurement history"
 
 msgid "Измерений пока нет."
 msgstr "There are no measurements yet."
+
+msgid "График веса"
+msgstr "Weight chart"
+
+msgid "Изменение веса"
+msgstr "Weight change"
+
+msgid "Вес не отмечен."
+msgstr "No weight measurements have been recorded."
+
+msgid "Для графика нужны измерения веса за разные даты."
+msgstr "The chart needs weight measurements on different dates."
+
+msgid "Измерения веса и роста"
+msgstr "Weight and height measurements"
+
+msgid "Последний вес"
+msgstr "Latest weight"

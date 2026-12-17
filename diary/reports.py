@@ -5,14 +5,50 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
+from reportlab.graphics.shapes import Circle, Drawing, Line, PolyLine, String
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer
+
+from .measurements import weight_trend
+
+
+def draw_weight_chart(points, width):
+    """Расположить точки пропорционально числу дней между измерениями."""
+    height = 155
+    left, right, bottom, top = 66, width - 12, 25, height - 15
+    lowest = min(point['weight'] for point in points)
+    highest = max(point['weight'] for point in points)
+    padding = max((highest - lowest) / 10, 0.1)
+    floor, ceiling = max(0, lowest - padding), highest + padding
+    chart = Drawing(width, height)
+    for value in (floor, (floor + ceiling) / 2, ceiling):
+        y = bottom + (value - floor) * (top - bottom) / (ceiling - floor)
+        chart.add(Line(left, y, right, y, strokeColor=colors.lightgrey))
+        label = f'{number_format(value, decimal_pos=2)} {_("кг")}'
+        chart.add(String(left - 6, y - 3, label, fontName='Mediary', fontSize=8, textAnchor='end'))
+    positions = [
+        (
+            left + point['days'] * (right - left) / points[-1]['days'],
+            bottom + (point['weight'] - floor) * (top - bottom) / (ceiling - floor),
+        )
+        for point in points
+    ]
+    accent = colors.HexColor('#087f6b')
+    chart.add(PolyLine(positions, strokeColor=accent, strokeWidth=1.5))
+    for x, y in positions:
+        chart.add(Circle(x, y, 2.5, strokeColor=None, fillColor=accent))
+    chart.add(String(left, 8, points[0]['date'], fontName='Mediary', fontSize=8))
+    chart.add(
+        String(right, 8, points[-1]['date'], fontName='Mediary', fontSize=8, textAnchor='end')
+    )
+    return chart
 
 
 def build_history_pdf(user, records, filters):
@@ -182,6 +218,47 @@ def build_history_pdf(user, records, filters):
     story.append(paragraph((_('Всего записей: %(value1)s.') % {'value1': count})))
     if not count:
         story.append(paragraph(_('За выбранный период записи не найдены.')))
+
+    if kind == 'entries':
+        measurements = filters.get('measurements', ())
+        trend = weight_trend(measurements)
+        story.append(paragraph(_('Измерения веса и роста'), record_heading))
+        if len(trend['points']) > 1:
+            story.append(paragraph(f'{_("Изменение веса")} · {trend["change"]} {_("кг")}'))
+            story.append(draw_weight_chart(trend['points'], document.width - 12))
+        elif trend['points']:
+            story.append(paragraph(_('Для графика нужны измерения веса за разные даты.')))
+        else:
+            story.append(paragraph(_('Вес не отмечен.')))
+        if measurements:
+            rows = [[paragraph(_('Дата')), paragraph(_('Вес, кг')), paragraph(_('Рост, см'))]]
+            for measurement in measurements:
+                rows.append(
+                    [
+                        paragraph(f'{measurement.date:%d.%m.%Y}'),
+                        paragraph(
+                            number_format(measurement.weight_kg)
+                            if measurement.weight_kg is not None
+                            else '—'
+                        ),
+                        paragraph(
+                            number_format(measurement.height_cm)
+                            if measurement.height_cm is not None
+                            else '—'
+                        ),
+                    ]
+                )
+            story.append(
+                LongTable(
+                    rows,
+                    colWidths=[(document.width - 12) / 3] * 3,
+                    repeatRows=1,
+                    style=[
+                        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                        ('LINEBELOW', (0, 0), (-1, 0), 0.75, colors.lightgrey),
+                    ],
+                )
+            )
 
     def page_footer(canvas, doc):
         canvas.saveState()

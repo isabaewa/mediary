@@ -34,3 +34,16 @@ class MeasurementTests(OwnedTestCase):
         ):
             self.assertTrue(self.client.post(url, data).context['form'].errors)
         self.assertFalse(self.user.body_measurements.exists())
+
+    def test_chart_uses_real_gaps_and_latest_weight_for_each_day(self):
+        for day, weight in [(1, '71'), (1, '70'), (3, '68'), (10, '69')]:
+            BodyMeasurement.objects.create(
+                owner=self.user, date=f'2026-10-{day:02d}', weight_kg=weight
+            )
+        trend = self.client.get(reverse('measurements')).context['weight_trend']
+        self.assertEqual([point['days'] for point in trend['points']], [0, 2, 9])
+        self.assertEqual([point['weight'] for point in trend['points']], [70, 68, 69])
+        url = reverse('history_pdf')
+        response = self.client.get(url, {'kind': 'entries', 'date_from': '2026-10-02'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b'%PDF-'))

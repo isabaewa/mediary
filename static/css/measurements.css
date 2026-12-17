@@ -1,0 +1,4 @@
+#weight-chart { display: block; width: 100%; height: 220px; }
+[aria-labelledby="measurement-history-heading"] table { width: 100%; border-collapse: collapse; }
+[aria-labelledby="measurement-history-heading"] th,
+[aria-labelledby="measurement-history-heading"] td { padding: .5rem; text-align: left; }

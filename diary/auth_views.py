@@ -14,6 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import BodyMeasurementForm, DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
+from .measurements import weight_trend
 from .models import DiaryPreferences
 from .selectors import account_summary_for
 
@@ -80,6 +81,9 @@ def measurements_view(request):
         'account/measurements.html',
         {
             'form': form,
+            'weight_trend': weight_trend(
+                request.user.body_measurements.filter(weight_kg__isnull=False)
+            ),
             'page_obj': page,
             'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         },

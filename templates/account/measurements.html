@@ -1,5 +1,9 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+<link rel="stylesheet" href="{% static 'css/measurements.css' %}">
+{% endblock %}
 {% block content %}
 <a href="{% url 'profile' %}">{% translate "Личный кабинет" %}</a>
 <h1>{% translate "Вес и рост" %}</h1>
@@ -16,6 +20,17 @@
         {% endfor %}
         <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
     </form>
+</section>
+<section class="card mb-3" aria-labelledby="weight-chart-heading">
+    <h2 id="weight-chart-heading">{% translate "График веса" %}</h2>
+    {% if weight_trend.points %}
+    <p>{% translate "Последний вес" %} · {{ weight_trend.last_weight }} {% translate "кг" %} · {{ weight_trend.last_date|date:"d.m.Y" }}</p>
+    {% if weight_trend.points|length > 1 %}
+        <p>{% translate "Изменение веса" %} · {{ weight_trend.change }} {% translate "кг" %}</p>
+        {{ weight_trend.points|json_script:"weight-chart-points" }}
+        <canvas id="weight-chart" role="img" aria-labelledby="weight-chart-heading" aria-describedby="measurement-history-heading" data-unit="{% translate 'кг' %}"></canvas>
+    {% else %}<p>{% translate "Для графика нужны измерения веса за разные даты." %}</p>{% endif %}
+    {% else %}<p>{% translate "Вес не отмечен." %}</p>{% endif %}
 </section>
 <section class="card" aria-labelledby="measurement-history-heading">
     <h2 id="measurement-history-heading">{% translate "История измерений" %}</h2>
@@ -39,4 +54,7 @@
     {% include 'components/pagination.html' %}
     {% else %}<p>{% translate "Измерений пока нет." %}</p>{% endif %}
 </section>
+{% endblock %}
+{% block extra_js %}
+{% if weight_trend.points|length > 1 %}<script src="{% static 'js/weight-chart.js' %}" defer></script>{% endif %}
 {% endblock %}
