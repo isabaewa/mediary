@@ -33,3 +33,16 @@ class DashboardCalendarTests(OwnedTestCase):
             if cell and cell[1]
         }
         self.assertEqual(marked, {1, 4})
+
+    def test_selected_day_shows_only_its_entry_and_prefills_new_entry_date(self):
+        HealthEntry.objects.create(
+            owner=self.user, date=date(2026, 10, 1), pain_intensity=0, symptoms='Тестовая запись'
+        )
+        dashboard = reverse('dashboard')
+        response = self.client.get(dashboard, {'date': '2026-10-01'})
+        self.assertContains(response, 'Тестовая запись')
+        response = self.client.get(dashboard, {'date': '2026-10-02'})
+        self.assertNotContains(response, 'Тестовая запись')
+        url = reverse('diary_create', query={'date': '2026-10-02'})
+        self.assertContains(response, url)
+        self.assertEqual(self.client.get(url).context['form'].initial['date'], date(2026, 10, 2))

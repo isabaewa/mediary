@@ -17,10 +17,10 @@
             <tr>
                 {% for cell in week %}
                 <td>{% if cell %}
-                    <span class="calendar-day"{% if cell.0 == today %} aria-current="date" data-other-record="{{ today_has_other_record|yesno:'true,false' }}"{% endif %}>
+                    <a href="?date={{ cell.0|date:'Y-m-d' }}" class="calendar-day{% if cell.0 == selected_date %} calendar-day--selected{% endif %}"{% if cell.0 == selected_date %} aria-describedby="selected-diary-title"{% endif %}{% if cell.0 == today %} aria-current="date" data-other-record="{{ today_has_other_record|yesno:'true,false' }}"{% endif %}>
                         <time datetime="{{ cell.0|date:'Y-m-d' }}">{{ cell.0.day }}</time>
                         <span class="calendar-marker"{% if not cell.1 %} hidden{% endif %}><span class="calendar-sr-only">{% translate "Есть записи" %}</span></span>
-                    </span>
+                    </a>
                 {% endif %}</td>
                 {% endfor %}
             </tr>

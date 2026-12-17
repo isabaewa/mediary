@@ -12,32 +12,28 @@
                 <span class="greeting-text">{% translate "Привет" %}{% if user.first_name %}, {{ user.first_name }}{% endif %}!</span>
                 <span class="greeting-emoji" aria-hidden="true"></span>
             </h2>
-            <p class="text-muted intro-text">{% translate "Это твой дневник самочувствия на сегодня." %}</p>
+
             
             {% include 'components/dashboard_calendar.html' %}
 
-            {% if today_entry %}
-                <div class="alert-success space-bottom-20">
-                    <h5 class="fw-bold entry-success-title">{% translate "Запись за сегодня заполнена!" %}</h5>
-                    <div class="entry-summary">
-                        <strong>{% translate "Физическое состояние:" %}</strong> {{ today_entry.get_condition_display }}<br>
-                        <strong>{% translate "Настроение:" %}</strong> {{ today_entry.get_mood_display }}<br>
-                        <strong>{% translate "Симптомы:" %}</strong> {{ today_entry.symptoms }}
+            <section aria-labelledby="selected-diary-title">
+                <h3 id="selected-diary-title" class="entry-success-title">{% translate "Дневник за" %} {{ selected_date|date:"j E Y" }}</h3>
+                {% if selected_entry %}
+                    <div class="alert-success space-bottom-20 entry-summary">
+                        <strong>{% translate "Физическое состояние:" %}</strong> {{ selected_entry.get_condition_display }}<br>
+                        <strong>{% translate "Настроение:" %}</strong> {{ selected_entry.get_mood_display }}<br>
+                        <strong>{% translate "Интенсивность боли" %}</strong> {{ selected_entry.pain_intensity }} / 10<br>
+                        <strong>{% translate "Симптомы:" %}</strong> {{ selected_entry.symptoms }}
+                        {% if selected_entry.note %}<details><summary>{% translate "Заметка" %}</summary>{{ selected_entry.note|linebreaksbr }}</details>{% endif %}
                     </div>
-                </div>
-                <a href="{% url 'diary_detail' today_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">{% translate "Посмотреть запись" %}</a>
-            {% else %}
-                <div class="empty-diary-prompt">
-                    <p class="text-muted compact-description">{% translate "Ты ещё не отмечала самочувствие сегодня." %}</p>
-                </div>
-                <a href="{% url 'diary_create' %}" class="btn btn-primary btn-w100">{% translate "Заполни дневник" %}</a>
-            {% endif %}
-            <div class="dashboard-diary-action">
-                <a class="dashboard-action" href="{% url 'diary_create' %}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-                    {% translate "Запись за прошлые дни" %}
-                </a>
-            </div>
+                    <a href="{% url 'diary_detail' selected_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">{% translate "Посмотреть запись" %}</a>
+                {% else %}
+                    <p class="text-muted compact-description">{% translate "За этот день пока нет записи." %}</p>
+                    {% if can_add_entry %}
+                    <a href="{% url 'diary_create' %}?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-primary btn-w100">{% translate "Добавить запись" %}</a>
+                    {% endif %}
+                {% endif %}
+            </section>
         </div>
     </div>
 

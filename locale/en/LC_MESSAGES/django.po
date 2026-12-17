@@ -1364,3 +1364,9 @@ msgstr "Sun"
 
 msgid "Есть записи"
 msgstr "Has records"
+
+msgid "Дневник за"
+msgstr "Diary for"
+
+msgid "За этот день пока нет записи."
+msgstr "There is no entry for this day yet."

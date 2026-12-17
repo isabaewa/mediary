@@ -28,6 +28,7 @@ from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickInt
 from .models import HealthEntry, Medication, MedicationIntake
 from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
 from .services import record_extra_intake, stop_courses, sync_intakes
+from .validators import DIARY_MIN_DATE
 
 
 # Главная и отметки приёмов
@@ -57,14 +58,22 @@ def dashboard_calendar(user, month):
 
 @login_required
 def dashboard_view(request):
-    """Собрать дневник и плановые приёмы текущего пользователя за сегодня."""
-    now = timezone.localtime(timezone.now())
-    today = now.date()
+    """Показать дневник выбранного дня и сегодняшние плановые приёмы."""
+    today = timezone.localdate()
     try:
-        month = date.fromisoformat(request.GET.get('month', '') + '-01')
+        selected_date = date.fromisoformat(request.GET.get('date', ''))
+        month = selected_date.replace(day=1)
     except ValueError:
-        month = today.replace(day=1)
-    today_entry = HealthEntry.objects.filter(owner=request.user, date=today).first()
+        try:
+            month = date.fromisoformat(request.GET.get('month', '') + '-01')
+        except ValueError:
+            month = today.replace(day=1)
+        selected_date = today if month == today.replace(day=1) else month
+    entries = HealthEntry.objects.filter(owner=request.user)
+    selected_entry = entries.filter(date=selected_date).first()
+    has_today_entry = (
+        bool(selected_entry) if selected_date == today else entries.filter(date=today).exists()
+    )
     # select_related устраняет запрос на каждый препарат; порядок нужен для regroup в шаблоне.
     today_intakes = list(
         MedicationIntake.objects.filter(
@@ -91,7 +100,10 @@ def dashboard_view(request):
     context = {
         'today': today,
         'calendar': dashboard_calendar(request.user, month),
-        'today_has_other_record': bool(today_entry)
+        'selected_date': selected_date,
+        'selected_entry': selected_entry,
+        'can_add_entry': DIARY_MIN_DATE <= selected_date <= today,
+        'today_has_other_record': has_today_entry
         or MedicationIntake.objects.filter(medication__owner=request.user, date=today, taken=True)
         .exclude(pk__in=[intake.pk for intake in today_intakes])
         .exists(),
@@ -106,7 +118,6 @@ def dashboard_view(request):
         'quick_medications_data': list(
             Medication.objects.filter(owner=request.user).values('id', 'dosage')
         ),
-        'today_entry': today_entry,
         'today_intakes': today_intakes,
         'total_intakes': total_intakes,
         'taken_intakes': taken_intakes,
@@ -504,7 +515,13 @@ def diary_detail_view(request, pk):
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def diary_create_view(request):
-    """Создание записи в дневнике"""
+    """Создать запись, при переходе из календаря предложить выбранный день."""
+    today = timezone.localdate()
+    try:
+        selected_date = date.fromisoformat(request.GET.get('date', ''))
+    except ValueError:
+        selected_date = None
+    from_calendar = selected_date is not None and DIARY_MIN_DATE <= selected_date <= today
     if request.method == 'POST':
         form = HealthEntryForm(request.POST, user=request.user)
         if form.is_valid():
@@ -512,16 +529,22 @@ def diary_create_view(request):
             entry.owner = request.user
             entry.save()
             messages.success(request, _('Запись в дневнике сохранена!'))
+            if from_calendar:
+                return redirect(reverse('dashboard', query={'date': entry.date.isoformat()}))
             return redirect('dashboard')
     else:
-        today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
-        form = HealthEntryForm(initial={'date': today_str}, user=request.user)
+        form = HealthEntryForm(
+            initial={'date': selected_date if from_calendar else today}, user=request.user
+        )
     return render(
         request,
         'form.html',
         {
             'form': form,
             'form_kind': 'health',
+            'cancel_url': reverse('dashboard', query={'date': selected_date.isoformat()})
+            if from_calendar
+            else None,
             'title': _('Новая запись самочувствия'),
         },
     )

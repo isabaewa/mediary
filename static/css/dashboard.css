@@ -355,3 +355,7 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+a.calendar-day { text-decoration: none; color: inherit; }
+a.calendar-day:hover { text-decoration: underline; }
+a.calendar-day--selected { background: var(--primary, #1767aa); color: white; font-weight: 700; }

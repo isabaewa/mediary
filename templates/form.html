@@ -30,7 +30,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary form-submit">{% if form_kind == 'medication' %}{% if form.instance.pk %}{% translate "Сохранить изменения" %}{% else %}{% translate "Добавить препарат" %}{% endif %}{% else %}{% translate "Сохранить запись" %}{% endif %}</button>
-                    <a href="{% if form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn form-cancel">{% translate "Отмена" %}</a>
+                    <a href="{% if cancel_url %}{{ cancel_url }}{% elif form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn form-cancel">{% translate "Отмена" %}</a>
                 </div>
             </form>
         </div>
