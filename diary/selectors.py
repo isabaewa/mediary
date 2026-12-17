@@ -7,6 +7,15 @@ from .db_functions import UnicodeLower
 from .models import HealthEntry, Medication, MedicationIntake
 
 
+def recorded_dates(entries, intakes):
+    """Даты дневника и фактически отмеченных приёмов в переданных выборках."""
+    return (
+        entries.order_by()
+        .values_list('date', flat=True)
+        .union(intakes.filter(taken=True).order_by().values_list('date', flat=True))
+    )
+
+
 def account_summary_for(user):
     """Сводка кабинета: только свои записи, без загрузки истории целиком."""
     today = timezone.localdate()

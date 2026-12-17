@@ -14,6 +14,8 @@
             </h2>
             <p class="text-muted intro-text">{% translate "Это твой дневник самочувствия на сегодня." %}</p>
             
+            {% include 'components/dashboard_calendar.html' %}
+
             {% if today_entry %}
                 <div class="alert-success space-bottom-20">
                     <h5 class="fw-bold entry-success-title">{% translate "Запись за сегодня заполнена!" %}</h5>
@@ -126,6 +128,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/dashboard.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/dashboard.js' %}?v=calendar" defer></script>
 <script src="{% static 'js/quick-intake.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

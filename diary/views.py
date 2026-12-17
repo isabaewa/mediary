@@ -5,7 +5,8 @@ JSON используется только для отметки планово�
 через POST/redirect/GET и остаются доступны без асинхронных запросов.
 """
 
-from datetime import datetime, time
+from calendar import Calendar
+from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -25,16 +26,44 @@ from django.views.decorators.vary import vary_on_headers
 from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFilterForm
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
 from .models import HealthEntry, Medication, MedicationIntake
-from .selectors import health_entries_for, history_records_for, medications_for
+from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
 from .services import record_extra_intake, stop_courses, sync_intakes
 
 
 # Главная и отметки приёмов
+def dashboard_calendar(user, month):
+    calendar = Calendar()
+    weeks = calendar.monthdayscalendar(month.year, month.month)
+    last_day = month.replace(day=max(weeks[-1]))
+    dates = set(
+        recorded_dates(
+            HealthEntry.objects.filter(owner=user, date__range=(month, last_day)),
+            MedicationIntake.objects.filter(medication__owner=user, date__range=(month, last_day)),
+        )
+    )
+    return {
+        'month': month,
+        'previous': (month - timedelta(days=1)).replace(day=1) if month > date.min else None,
+        'next': last_day + timedelta(days=1) if last_day < date.max else None,
+        'weeks': [
+            [
+                (month.replace(day=day), month.replace(day=day) in dates) if day else None
+                for day in week
+            ]
+            for week in weeks
+        ],
+    }
+
+
 @login_required
 def dashboard_view(request):
     """Собрать дневник и плановые приёмы текущего пользователя за сегодня."""
     now = timezone.localtime(timezone.now())
     today = now.date()
+    try:
+        month = date.fromisoformat(request.GET.get('month', '') + '-01')
+    except ValueError:
+        month = today.replace(day=1)
     today_entry = HealthEntry.objects.filter(owner=request.user, date=today).first()
     # select_related устраняет запрос на каждый препарат; порядок нужен для regroup в шаблоне.
     today_intakes = list(
@@ -61,6 +90,11 @@ def dashboard_view(request):
 
     context = {
         'today': today,
+        'calendar': dashboard_calendar(request.user, month),
+        'today_has_other_record': bool(today_entry)
+        or MedicationIntake.objects.filter(medication__owner=request.user, date=today, taken=True)
+        .exclude(pk__in=[intake.pk for intake in today_intakes])
+        .exists(),
         'as_needed_intakes': MedicationIntake.objects.filter(
             medication__owner=request.user,
             date=today,

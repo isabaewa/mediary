@@ -1,0 +1,30 @@
+{% load i18n %}
+<section class="dashboard-calendar" aria-labelledby="dashboard-calendar-title">
+    <div class="calendar-heading">
+        {% if calendar.previous %}<a href="?month={{ calendar.previous|date:'Y-m' }}" aria-label="{% translate 'Предыдущий месяц' %}">‹</a>{% else %}<span></span>{% endif %}
+        <h3 id="dashboard-calendar-title">{{ calendar.month|date:"F Y" }}</h3>
+        {% if calendar.next %}<a href="?month={{ calendar.next|date:'Y-m' }}" aria-label="{% translate 'Следующий месяц' %}">›</a>{% else %}<span></span>{% endif %}
+    </div>
+    <table aria-labelledby="dashboard-calendar-title">
+        <thead><tr>
+            <th scope="col">{% translate "Пн" %}</th><th scope="col">{% translate "Вт" %}</th>
+            <th scope="col">{% translate "Ср" %}</th><th scope="col">{% translate "Чт" %}</th>
+            <th scope="col">{% translate "Пт" %}</th><th scope="col">{% translate "Сб" %}</th>
+            <th scope="col">{% translate "Вс" %}</th>
+        </tr></thead>
+        <tbody>
+            {% for week in calendar.weeks %}
+            <tr>
+                {% for cell in week %}
+                <td>{% if cell %}
+                    <span class="calendar-day"{% if cell.0 == today %} aria-current="date" data-other-record="{{ today_has_other_record|yesno:'true,false' }}"{% endif %}>
+                        <time datetime="{{ cell.0|date:'Y-m-d' }}">{{ cell.0.day }}</time>
+                        <span class="calendar-marker"{% if not cell.1 %} hidden{% endif %}><span class="calendar-sr-only">{% translate "Есть записи" %}</span></span>
+                    </span>
+                {% endif %}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>

@@ -1334,3 +1334,33 @@ msgstr "🙁 Poor"
 msgid "🙂 Хорошее"
 msgstr "🙂 Good"
 
+
+msgid "Предыдущий месяц"
+msgstr "Previous month"
+
+msgid "Следующий месяц"
+msgstr "Next month"
+
+msgid "Пн"
+msgstr "Mon"
+
+msgid "Вт"
+msgstr "Tue"
+
+msgid "Ср"
+msgstr "Wed"
+
+msgid "Чт"
+msgstr "Thu"
+
+msgid "Пт"
+msgstr "Fri"
+
+msgid "Сб"
+msgstr "Sat"
+
+msgid "Вс"
+msgstr "Sun"
+
+msgid "Есть записи"
+msgstr "Has records"

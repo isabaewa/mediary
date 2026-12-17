@@ -1,0 +1,35 @@
+from datetime import date
+
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+
+from diary.models import HealthEntry, Medication, MedicationIntake
+
+from .base import OwnedTestCase
+
+
+class DashboardCalendarTests(OwnedTestCase):
+    def test_only_own_entries_and_taken_intakes_mark_days(self):
+        other = get_user_model().objects.create_user(username='other')
+        medication = Medication.objects.create(
+            owner=self.user, name='Мой', dosage='1', as_needed=True
+        )
+        other_medication = Medication.objects.create(
+            owner=other, name='Чужой', dosage='1', as_needed=True
+        )
+        HealthEntry.objects.create(owner=self.user, date=date(2026, 10, 1), pain_intensity=0)
+        HealthEntry.objects.create(owner=other, date=date(2026, 10, 2), pain_intensity=0)
+        MedicationIntake.objects.create(medication=medication, date=date(2026, 10, 3))
+        MedicationIntake.objects.create(medication=medication, date=date(2026, 10, 4), taken=True)
+        MedicationIntake.objects.create(
+            medication=other_medication, date=date(2026, 10, 5), taken=True
+        )
+
+        response = self.client.get(reverse('dashboard'), {'month': '2026-10'})
+        marked = {
+            cell[0].day
+            for week in response.context['calendar']['weeks']
+            for cell in week
+            if cell and cell[1]
+        }
+        self.assertEqual(marked, {1, 4})
