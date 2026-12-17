@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+{% endblock %}
+{% block content %}
+<a href="{% url 'profile' %}">{% translate "Личный кабинет" %}</a>
+<section class="card" aria-labelledby="activity-heading">
+    <h1 id="activity-heading">{% translate "Активность" %}</h1>
+    <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
+    <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+    {% if page_obj.object_list %}
+    <table aria-labelledby="activity-heading">
+        <thead><tr>
+            <th scope="col">{% translate "Дата" %}</th>
+            <th scope="col">{% translate "Записей" %}</th>
+        </tr></thead>
+        <tbody>
+            {% for day, count in page_obj %}
+            <tr><th scope="row">{{ day|date:"d.m.Y" }}</th><td>{{ count }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% include 'components/pagination.html' %}
+    {% else %}<p>{% translate "Записей пока нет." %}</p>{% endif %}
+</section>
+{% endblock %}

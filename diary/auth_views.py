@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .forms import BodyMeasurementForm, DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
 from .measurements import weight_trend
 from .models import DiaryPreferences
-from .selectors import account_summary_for
+from .selectors import account_summary_for, activity_by_date
 
 
 @login_required
@@ -35,12 +35,15 @@ def profile_view(request):
         # ModelForm меняет instance при проверке; шапка должна показывать сохранённые данные.
         request.user.refresh_from_db()
     measurements = request.user.body_measurements.all()
+    counts = activity_by_date(request.user)
     return render(
         request,
         'account/profile.html',
         {
             'form': form,
             'summary': account_summary_for(request.user),
+            'active_days': len(counts),
+            'activity_records': counts.total(),
             'latest_weight': measurements.filter(weight_kg__isnull=False).first(),
             'latest_height': measurements.filter(height_cm__isnull=False).first(),
         },
@@ -59,6 +62,24 @@ def diary_preferences_view(request):
         messages.success(request, _('Настройки дневника сохранены.'))
         return redirect('diary_preferences')
     return render(request, 'account/diary_preferences.html', {'form': form})
+
+
+@login_required
+@never_cache
+@require_http_methods(['GET', 'HEAD'])
+def activity_view(request):
+    counts = activity_by_date(request.user)
+    page = Paginator(sorted(counts.items(), reverse=True), 31).get_page(request.GET.get('page'))
+    return render(
+        request,
+        'account/activity.html',
+        {
+            'active_days': len(counts),
+            'activity_records': counts.total(),
+            'page_obj': page,
+            'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
+        },
+    )
 
 
 @login_required

@@ -1,5 +1,7 @@
 """Чтение списков: сначала ограничение владельцем, затем поиск и фильтры."""
 
+from collections import Counter
+
 from django.db.models import Case, Count, F, IntegerField, Max, Q, Value, When
 from django.utils import timezone
 
@@ -14,6 +16,19 @@ def recorded_dates(entries, intakes):
         .values_list('date', flat=True)
         .union(intakes.filter(taken=True).order_by().values_list('date', flat=True))
     )
+
+
+def activity_by_date(user):
+    """Посчитать сохранённые записи по датам наблюдений."""
+    today = timezone.localdate()
+    counts = Counter()
+    for records in (
+        user.health_entries.filter(date__lte=today),
+        MedicationIntake.objects.filter(medication__owner=user, taken=True, date__lte=today),
+        user.body_measurements.filter(date__lte=today),
+    ):
+        counts.update(dict(records.order_by().values_list('date').annotate(total=Count('pk'))))
+    return counts
 
 
 def account_summary_for(user):

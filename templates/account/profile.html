@@ -77,6 +77,12 @@
             </a>
         </div>
         <div class="profile-recent">
+            <h3>{% translate "Активность" %}</h3>
+            <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
+            <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+            <a href="{% url 'activity' %}">{% translate "Посмотреть по дням" %} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="profile-recent">
             <h3>{% translate "Вес и рост" %}</h3>
             {% if latest_weight %}
                 <p>{% translate "Вес" %} · {{ latest_weight.weight_kg }} {% translate "кг" %} · {{ latest_weight.date|date:"d.m.Y" }}</p>
