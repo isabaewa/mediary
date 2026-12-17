@@ -325,3 +325,42 @@ class BodyMeasurement(models.Model):
                 name='body_measurement_positive',
             ),
         ]
+
+
+class ReportExport(models.Model):
+    """Метаданные сформированного отчёта для личного журнала."""
+
+    class Kind(models.TextChoices):
+        INTAKES = 'intakes', _('Приёмы препаратов')
+        ENTRIES = 'entries', _('Дневник самочувствия')
+
+    class Layout(models.TextChoices):
+        DETAILED = 'detailed', _('Подробное')
+        TABLE = 'table', _('Таблица')
+
+    class Observation(models.TextChoices):
+        SLEEP = 'sleep', _('Сон')
+        BOWEL = 'bowel', _('Стул')
+        WEIGHT = 'weight', _('Вес')
+        HEIGHT = 'height', _('Рост')
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='report_exports'
+    )
+    generated_at = models.DateTimeField()
+    kind = models.CharField(max_length=7, choices=Kind.choices)
+    layout = models.CharField(max_length=8, choices=Layout.choices)
+    date_from = models.DateField(null=True, blank=True)
+    date_to = models.DateField(null=True, blank=True)
+    query = models.CharField(max_length=200, blank=True)
+    record_count = models.PositiveIntegerField()
+    measurement_count = models.PositiveIntegerField(default=0)
+    observations = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ['-generated_at', '-pk']
+        indexes = [models.Index(fields=['owner', '-generated_at'], name='report_export_owner_time')]
+
+    @property
+    def observation_labels(self):
+        return [label for value, label in self.Observation.choices if value in self.observations]

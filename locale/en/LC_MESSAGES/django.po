@@ -1601,3 +1601,27 @@ msgstr "Bristol stool type: %(type)s"
 
 msgid "Событие %(number)s"
 msgstr "Event %(number)s"
+
+msgid "История отчётов"
+msgstr "Report history"
+
+msgid "Сформированные отчёты"
+msgstr "Generated reports"
+
+msgid "Сформирован"
+msgstr "Generated"
+
+msgid "Состав отчёта"
+msgstr "Included data"
+
+msgid "Формат"
+msgstr "Format"
+
+msgid "Отчётов пока нет."
+msgstr "There are no generated reports yet."
+
+msgid "Вся история"
+msgstr "Full history"
+
+msgid "Период"
+msgstr "Period"

@@ -1,7 +1,9 @@
 """Скачивание отчёта по тем же фильтрам и правилам доступа, что и история."""
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import render
 from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
@@ -9,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .filter_forms import ReportFilterForm
+from .models import ReportExport
 from .reports import build_history_pdf
 from .selectors import history_records_for
 
@@ -24,6 +27,7 @@ def history_pdf_view(request):
         return HttpResponseBadRequest(_('Проверьте параметры поиска и периода.'))
 
     filters = form.cleaned_data
+    filters['generated_at'] = timezone.now()
     records = history_records_for(request.user, filters)
     if filters['kind'] == 'entries':
         records = records.prefetch_related('bowel_events')
@@ -34,8 +38,47 @@ def history_pdf_view(request):
             measurements = measurements.filter(date__lte=filters['date_to'])
         filters['measurements'] = list(measurements)
     content = build_history_pdf(request.user, records, filters)
+    if request.method == 'GET':
+        measurements = filters.get('measurements', ())
+        observations = []
+        if filters['kind'] == ReportExport.Kind.ENTRIES:
+            if any(entry.has_sleep_observation for entry in records):
+                observations.append(ReportExport.Observation.SLEEP)
+            if any(entry.bowel_absent or entry.bowel_events.all() for entry in records):
+                observations.append(ReportExport.Observation.BOWEL)
+            if any(measurement.weight_kg is not None for measurement in measurements):
+                observations.append(ReportExport.Observation.WEIGHT)
+            if any(measurement.height_cm is not None for measurement in measurements):
+                observations.append(ReportExport.Observation.HEIGHT)
+        ReportExport.objects.create(
+            owner=request.user,
+            generated_at=filters['generated_at'],
+            kind=filters['kind'],
+            layout=filters['layout'],
+            date_from=filters['date_from'],
+            date_to=filters['date_to'],
+            query=filters['q'],
+            record_count=len(records),
+            measurement_count=len(measurements),
+            observations=observations,
+        )
     response = HttpResponse(content, content_type='application/pdf')
     section = _('дневник самочувствия') if filters['kind'] == 'entries' else _('записи приёмов')
     filename = f'{request.user.get_username()} - {section}.pdf'
     response['Content-Disposition'] = content_disposition_header(True, filename)
     return response
+
+
+@login_required
+@require_safe
+@never_cache
+def report_exports_view(request):
+    page = Paginator(request.user.report_exports.all(), 20).get_page(request.GET.get('page'))
+    return render(
+        request,
+        'history/exports.html',
+        {
+            'page_obj': page,
+            'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
+        },
+    )

@@ -1,10 +1,9 @@
 """Валидация GET-параметров списков; произвольные имена полей в сортировку не попадают."""
 
 from django import forms
-from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from .models import HealthEntry
+from .models import HealthEntry, ReportExport
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
 MEDICATION_SECTIONS = [('all', _('Все')), ('courses', _('Курсы')), ('occasional', _('Без курса'))]
@@ -130,7 +129,7 @@ class HistoryFilterForm(ListFilterForm):
     """Общий период и поиск для двух разделов личной истории."""
 
     kind = forms.ChoiceField(
-        choices=[('intakes', _('Приёмы препаратов')), ('entries', _('Дневник самочувствия'))],
+        choices=ReportExport.Kind.choices,
         widget=forms.HiddenInput,
     )
     date_from = forms.DateField(
@@ -162,11 +161,7 @@ class HistoryFilterForm(ListFilterForm):
 
 
 class ReportFilterForm(HistoryFilterForm):
-    class Layout(models.TextChoices):
-        DETAILED = 'detailed', _('Подробное')
-        TABLE = 'table', _('Таблица')
-
-    layout = forms.ChoiceField(label=_('Оформление'), choices=Layout.choices)
+    layout = forms.ChoiceField(label=_('Оформление'), choices=ReportExport.Layout.choices)
     period = forms.ChoiceField(
         label=_('Период'),
         choices=[('filtered', _('Период по фильтрам')), ('all', _('За всё время'))],
@@ -174,7 +169,7 @@ class ReportFilterForm(HistoryFilterForm):
 
     def __init__(self, data):
         data = data.copy()
-        data.setdefault('layout', self.Layout.DETAILED)
+        data.setdefault('layout', ReportExport.Layout.DETAILED)
         data.setdefault('period', 'filtered')
         if data['period'] == 'all':
             data.pop('date_from', None)

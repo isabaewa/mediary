@@ -131,3 +131,20 @@ class HistoryPdfTests(OwnedTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.content.startswith(b'%PDF-'))
         self.assertEqual(self.client.get(self.url, {'layout': 'unknown'}).status_code, 400)
+
+    def test_journal_records_successful_exports_and_is_private(self):
+        self.entry(self.user, self.today, note='Проверка', sleep_duration=0, bowel_absent=True)
+        journal = reverse('report_exports')
+        params = {'kind': 'entries', 'layout': 'table', 'q': 'Проверка', 'date_from': self.today}
+        self.assertEqual(self.client.head(self.url, params).status_code, 200)
+        self.assertEqual(self.client.get(self.url, {'layout': 'unknown'}).status_code, 400)
+        self.assertEqual(self.user.report_exports.count(), 0)
+        self.assertEqual(self.client.get(self.url, params).status_code, 200)
+        export = self.user.report_exports.get()
+        self.assertEqual(export.record_count, 1)
+        self.assertEqual(export.observations, ['sleep', 'bowel'])
+        self.assertEqual(export.query, 'Проверка')
+        self.assertEqual(export.date_from, self.today)
+        self.assertEqual(list(self.client.get(journal).context['page_obj']), [export])
+        self.client.force_login(get_user_model().objects.create_user(username='other_report_owner'))
+        self.assertEqual(list(self.client.get(journal).context['page_obj']), [])

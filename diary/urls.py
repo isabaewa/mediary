@@ -40,5 +40,6 @@ urlpatterns = [
     path('diary/<int:pk>/delete/', views.diary_delete_view, name='diary_delete'),
     # История
     path('history/', views.history_view, name='history'),
+    path('history/exports/', report_views.report_exports_view, name='report_exports'),
     path('history/export/pdf/', report_views.history_pdf_view, name='history_pdf'),
 ]

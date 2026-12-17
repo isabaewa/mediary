@@ -16,10 +16,13 @@
         <div class="history-filter-actions filter-actions">
             <button type="submit" class="btn btn-primary btn-sm">{% translate "Применить" %}</button>
             <a href="{{ reset_url }}" class="btn btn-light btn-sm">{% translate "Сбросить" %}</a>
-            {% if not filter_form.errors %}<a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>{% endif %}
         </div>
     </div>
 </form>
+<div class="history-export-actions">
+    {% if export_form %}<a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>{% endif %}
+    <a href="{% url 'report_exports' %}" class="btn btn-light btn-sm">{% translate "История отчётов" %}</a>
+</div>
 {% if export_form %}
 <details class="history-export">
     <summary>{% translate "Настройки PDF" %}</summary>

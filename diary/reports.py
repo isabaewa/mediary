@@ -232,7 +232,11 @@ def build_history_pdf(user, records, filters):
             paragraph(
                 (
                     _('Сформирован: %(value1)s')
-                    % {'value1': format(timezone.localtime(), '%d.%m.%Y %H:%M')}
+                    % {
+                        'value1': format(
+                            timezone.localtime(filters.get('generated_at')), '%d.%m.%Y %H:%M'
+                        )
+                    }
                 )
             ),
         ]
