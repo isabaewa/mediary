@@ -74,3 +74,4 @@
     {% endfor %}
 </fieldset>
 {% endif %}
+{% if form.bowel_formset %}{% include 'diary/bowel_fields.html' with formset=form.bowel_formset %}{% endif %}

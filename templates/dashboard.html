@@ -26,6 +26,7 @@
                         <strong>{% translate "Симптомы:" %}</strong> {{ selected_entry.symptoms }}
                         {% if selected_entry.note %}<details><summary>{% translate "Заметка" %}</summary>{{ selected_entry.note|linebreaksbr }}</details>{% endif %}
                         {% include 'diary/sleep.html' with entry=selected_entry %}
+                        {% include 'diary/bowel.html' with entry=selected_entry %}
                     </div>
                     <a href="{% url 'diary_detail' selected_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">{% translate "Посмотреть запись" %}</a>
                 {% else %}

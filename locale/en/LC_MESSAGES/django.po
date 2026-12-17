@@ -1427,3 +1427,48 @@ msgstr "Sleep duration"
 
 msgid "Не отмечено"
 msgstr "Not recorded"
+
+msgid "Наблюдение за стулом"
+msgstr "Bowel tracking"
+
+msgid "Стула не было"
+msgstr "No bowel movement"
+
+msgid "Время события"
+msgstr "Time of event"
+
+msgid "Тип по Бристольской шкале"
+msgstr "Bristol stool type"
+
+msgid "Примечания"
+msgstr "Notes"
+
+msgid "Отметить событие"
+msgstr "Record event"
+
+msgid "Удалить событие"
+msgstr "Remove event"
+
+msgid "Добавить ещё событие"
+msgstr "Add another event"
+
+msgid "Можно отметить отсутствие стула или добавить одно или несколько событий. Время, тип и примечания необязательны."
+msgstr "Record no bowel movement or add one or more events. Time, type and notes are optional."
+
+msgid "Снимите отметку об отсутствии стула или удалите события."
+msgstr "Clear the no-bowel-movement checkbox or remove the events."
+
+msgid "Проверьте события стула."
+msgstr "Check the bowel events."
+
+msgid "Стул"
+msgstr "Bowel movements"
+
+msgid "Событие"
+msgstr "Event"
+
+msgid "Тип %(type)s"
+msgstr "Type %(type)s"
+
+msgid "Наблюдения"
+msgstr "Observations"

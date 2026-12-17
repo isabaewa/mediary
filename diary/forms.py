@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import DiaryPreferences, HealthEntry, Medication
+from .models import BowelEvent, DiaryPreferences, HealthEntry, Medication
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
 
@@ -129,7 +129,31 @@ class MedicationStopForm(forms.Form):
 class DiaryPreferencesForm(forms.ModelForm):
     class Meta:
         model = DiaryPreferences
-        fields = ['show_note', 'show_sleep']
+        fields = ['show_note', 'show_sleep', 'show_bowel']
+
+
+class BowelEventForm(forms.ModelForm):
+    recorded = forms.BooleanField(required=False, label=_('Отметить событие'))
+
+    class Meta:
+        model = BowelEvent
+        fields = ['time', 'bristol_type', 'note']
+        widgets = {
+            'time': forms.TimeInput(
+                format='%H:%M', attrs={'type': 'time', 'class': 'form-control'}
+            ),
+            'bristol_type': forms.Select(attrs={'class': 'form-select'}),
+            'note': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial['recorded'] = bool(self.instance.pk)
+
+
+BowelEventFormSet = forms.inlineformset_factory(
+    HealthEntry, BowelEvent, form=BowelEventForm, extra=2
+)
 
 
 class HealthEntryForm(forms.ModelForm):
@@ -201,6 +225,15 @@ class HealthEntryForm(forms.ModelForm):
             self.initial['sleep_hours'], self.initial['sleep_minutes'] = divmod(
                 self.instance.sleep_duration, 60
             )
+        self.bowel_formset = None
+        if self.preferences.show_bowel:
+            prefix = 'bowel_events'
+            if not self.is_bound or f'{prefix}-TOTAL_FORMS' in self.data:
+                self.bowel_formset = BowelEventFormSet(
+                    self.data if self.is_bound else None, instance=self.instance, prefix=prefix
+                )
+        if self.bowel_formset is None:
+            self.fields.pop('bowel_absent')
         pain = self.instance.pain_intensity or 0
         self.initial.setdefault('has_pain', 'yes' if pain > 0 else 'no')
         if not self.instance.pk:
@@ -223,6 +256,7 @@ class HealthEntryForm(forms.ModelForm):
             'sleep_quality',
             'sleep_bedtime',
             'sleep_wake_time',
+            'bowel_absent',
         ]
         widgets = {
             'sleep_quality': forms.Select(attrs={'class': 'form-select'}),
@@ -290,6 +324,24 @@ class HealthEntryForm(forms.ModelForm):
                 self.instance.sleep_duration = (
                     duration if hours is not None or minutes is not None else None
                 )
+        if self.bowel_formset is not None:
+            if not self.bowel_formset.is_valid():
+                self.add_error(None, _('Проверьте события стула.'))
+            elif data.get('bowel_absent'):
+                deleted_ids = [form.instance.pk for form in self.bowel_formset.deleted_forms]
+                existing_events = (
+                    self.instance.pk
+                    and self.instance.bowel_events.exclude(pk__in=deleted_ids).exists()
+                )
+                new_events = any(
+                    form.has_changed() and not form.cleaned_data.get('DELETE')
+                    for form in self.bowel_formset.extra_forms
+                )
+                if existing_events or new_events:
+                    self.add_error(
+                        'bowel_absent',
+                        _('Снимите отметку об отсутствии стула или удалите события.'),
+                    )
         return data
 
 

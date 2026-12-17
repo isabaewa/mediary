@@ -527,7 +527,10 @@ def diary_create_view(request):
         if form.is_valid():
             entry = form.save(commit=False)
             entry.owner = request.user
-            entry.save()
+            with transaction.atomic():
+                entry.save()
+                if form.bowel_formset is not None:
+                    form.bowel_formset.save()
             messages.success(request, _('Запись в дневнике сохранена!'))
             if from_calendar:
                 return redirect(reverse('dashboard', query={'date': entry.date.isoformat()}))
@@ -552,13 +555,19 @@ def diary_create_view(request):
 
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
+@transaction.atomic
 def diary_update_view(request, pk):
     """Обновить свою запись с проверкой даты и значений через форму."""
-    entry = get_object_or_404(HealthEntry, pk=pk, owner=request.user)
+    entries = HealthEntry.objects.all()
+    if request.method == 'POST':
+        entries = entries.select_for_update()
+    entry = get_object_or_404(entries, pk=pk, owner=request.user)
     if request.method == 'POST':
         form = HealthEntryForm(request.POST, instance=entry, user=request.user)
         if form.is_valid():
             form.save()
+            if form.bowel_formset is not None:
+                form.bowel_formset.save()
             messages.success(request, _('Изменения сохранены.'))
             return redirect('dashboard')
     else:

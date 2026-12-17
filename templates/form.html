@@ -45,6 +45,7 @@
 <script src="{% static 'js/medication-form.js' %}?v=20261210-i18n" defer></script>
 {% else %}
 <script src="{% static 'js/health-entry.js' %}?v=20261210-i18n" defer></script>
+{% if form.bowel_formset %}<script src="{% static 'js/bowel-events.js' %}" defer></script>{% endif %}
 {% endif %}
 <script src="{% static 'js/form-feedback.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

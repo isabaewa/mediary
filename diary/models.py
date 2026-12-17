@@ -198,6 +198,7 @@ class HealthEntry(models.Model):
         verbose_name=_('Интенсивность боли (0-10)'),
     )
     note = models.TextField(blank=True, null=True, verbose_name=_('Заметка'))
+    bowel_absent = models.BooleanField(default=False, verbose_name=_('Стула не было'))
     sleep_duration = models.PositiveSmallIntegerField(
         null=True,
         blank=True,
@@ -266,3 +267,19 @@ class DiaryPreferences(models.Model):
     )
     show_note = models.BooleanField(default=True, verbose_name=_('Дополнительная заметка'))
     show_sleep = models.BooleanField(default=False, verbose_name=_('Сон'))
+    show_bowel = models.BooleanField(default=False, verbose_name=_('Наблюдение за стулом'))
+
+
+class BowelEvent(models.Model):
+    entry = models.ForeignKey(HealthEntry, on_delete=models.CASCADE, related_name='bowel_events')
+    time = models.TimeField(null=True, blank=True, verbose_name=_('Время события'))
+    bristol_type = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        choices=[(value, str(value)) for value in range(1, 8)],
+        verbose_name=_('Тип по Бристольской шкале'),
+    )
+    note = models.CharField(max_length=300, blank=True, verbose_name=_('Примечания'))
+
+    class Meta:
+        ordering = ['pk']
