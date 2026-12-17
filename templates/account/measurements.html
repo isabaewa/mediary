@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<a href="{% url 'profile' %}">{% translate "Личный кабинет" %}</a>
+<h1>{% translate "Вес и рост" %}</h1>
+<section class="card mb-3" aria-labelledby="add-measurement-heading">
+    <h2 id="add-measurement-heading">{% translate "Добавить измерение" %}</h2>
+    <form method="post" data-edit-form>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}{{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
+    </form>
+</section>
+<section class="card" aria-labelledby="measurement-history-heading">
+    <h2 id="measurement-history-heading">{% translate "История измерений" %}</h2>
+    {% if page_obj.object_list %}
+    <table aria-labelledby="measurement-history-heading">
+        <thead><tr>
+            <th scope="col">{% translate "Дата" %}</th>
+            <th scope="col">{% translate "Вес, кг" %}</th>
+            <th scope="col">{% translate "Рост, см" %}</th>
+        </tr></thead>
+        <tbody>
+            {% for measurement in page_obj %}
+            <tr>
+                <th scope="row">{{ measurement.date|date:"d.m.Y" }}</th>
+                <td>{{ measurement.weight_kg|default_if_none:"—" }}</td>
+                <td>{{ measurement.height_cm|default_if_none:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% include 'components/pagination.html' %}
+    {% else %}<p>{% translate "Измерений пока нет." %}</p>{% endif %}
+</section>
+{% endblock %}

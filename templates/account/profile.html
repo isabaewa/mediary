@@ -77,6 +77,17 @@
             </a>
         </div>
         <div class="profile-recent">
+            <h3>{% translate "Вес и рост" %}</h3>
+            {% if latest_weight %}
+                <p>{% translate "Вес" %} · {{ latest_weight.weight_kg }} {% translate "кг" %} · {{ latest_weight.date|date:"d.m.Y" }}</p>
+            {% endif %}
+            {% if latest_height %}
+                <p>{% translate "Рост" %} · {{ latest_height.height_cm }} {% translate "см" %} · {{ latest_height.date|date:"d.m.Y" }}</p>
+            {% endif %}
+            {% if not latest_weight and not latest_height %}<p>{% translate "Измерений пока нет." %}</p>{% endif %}
+            <a href="{% url 'measurements' %}">{% translate "История измерений" %} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="profile-recent">
             <p>{% if summary.last_entry_date %}{% translate "Последняя запись:" %} {{ summary.last_entry_date|date:"d.m.Y" }}{% else %}{% translate "Записей самочувствия пока нет." %}{% endif %}</p>
             <a href="{% url 'diary_list' %}">{% translate "Открыть дневник" %} <span aria-hidden="true">→</span></a>
         </div>

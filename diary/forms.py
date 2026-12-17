@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import BowelEvent, DiaryPreferences, HealthEntry, Medication
+from .models import BodyMeasurement, BowelEvent, DiaryPreferences, HealthEntry, Medication
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
 
@@ -462,3 +462,28 @@ class ProfileForm(forms.ModelForm):
             ),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
         }
+
+
+class BodyMeasurementForm(forms.ModelForm):
+    class Meta:
+        model = BodyMeasurement
+        fields = ['date', 'weight_kg', 'height_cm']
+        widgets = {
+            'date': forms.DateInput(
+                format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}
+            ),
+            'weight_kg': forms.NumberInput(attrs={'class': 'form-control'}),
+            'height_cm': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_date(self):
+        value = self.cleaned_data['date']
+        if value > timezone.localdate():
+            raise forms.ValidationError(_('Дата измерения не может быть в будущем.'))
+        return value
+
+    def clean(self):
+        data = super().clean()
+        if not self.errors and data.get('weight_kg') is None and data.get('height_cm') is None:
+            raise forms.ValidationError(_('Укажите вес или рост.'))
+        return data

@@ -5,12 +5,15 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
+from .forms import BodyMeasurementForm, DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
 from .models import DiaryPreferences
 from .selectors import account_summary_for
 
@@ -30,12 +33,15 @@ def profile_view(request):
             return redirect('profile')
         # ModelForm меняет instance при проверке; шапка должна показывать сохранённые данные.
         request.user.refresh_from_db()
+    measurements = request.user.body_measurements.all()
     return render(
         request,
         'account/profile.html',
         {
             'form': form,
             'summary': account_summary_for(request.user),
+            'latest_weight': measurements.filter(weight_kg__isnull=False).first(),
+            'latest_height': measurements.filter(height_cm__isnull=False).first(),
         },
     )
 
@@ -52,6 +58,32 @@ def diary_preferences_view(request):
         messages.success(request, _('Настройки дневника сохранены.'))
         return redirect('diary_preferences')
     return render(request, 'account/diary_preferences.html', {'form': form})
+
+
+@login_required
+@never_cache
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def measurements_view(request):
+    form = BodyMeasurementForm(
+        request.POST if request.method == 'POST' else None,
+        initial={'date': timezone.localdate()},
+    )
+    if request.method == 'POST' and form.is_valid():
+        measurement = form.save(commit=False)
+        measurement.owner = request.user
+        measurement.save()
+        messages.success(request, _('Измерение сохранено.'))
+        return redirect('measurements')
+    page = Paginator(request.user.body_measurements.all(), 20).get_page(request.GET.get('page'))
+    return render(
+        request,
+        'account/measurements.html',
+        {
+            'form': form,
+            'page_obj': page,
+            'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
+        },
+    )
 
 
 class ProfilePasswordChangeView(SuccessMessageMixin, PasswordChangeView):

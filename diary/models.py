@@ -1,6 +1,7 @@
 """Модели и ограничения целостности: препараты, отдельные приёмы и дневник."""
 
 from datetime import datetime, time
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -283,3 +284,41 @@ class BowelEvent(models.Model):
 
     class Meta:
         ordering = ['pk']
+
+
+class BodyMeasurement(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='body_measurements'
+    )
+    date = models.DateField(verbose_name=_('Дата'))
+    weight_kg = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.01'))],
+        verbose_name=_('Вес, кг'),
+    )
+    height_cm = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.01'))],
+        verbose_name=_('Рост, см'),
+    )
+
+    class Meta:
+        ordering = ['-date', '-pk']
+        indexes = [models.Index(fields=['owner', '-date'], name='body_measurement_owner_date')]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(weight_kg__isnull=False) | models.Q(height_cm__isnull=False),
+                name='body_measurement_has_value',
+            ),
+            models.CheckConstraint(
+                condition=(models.Q(weight_kg__isnull=True) | models.Q(weight_kg__gt=0))
+                & (models.Q(height_cm__isnull=True) | models.Q(height_cm__gt=0)),
+                name='body_measurement_positive',
+            ),
+        ]

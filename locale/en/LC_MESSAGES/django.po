@@ -1472,3 +1472,42 @@ msgstr "Type %(type)s"
 
 msgid "Наблюдения"
 msgstr "Observations"
+
+msgid "Вес и рост"
+msgstr "Weight and height"
+
+msgid "Вес, кг"
+msgstr "Weight (kg)"
+
+msgid "Рост, см"
+msgstr "Height (cm)"
+
+msgid "Вес"
+msgstr "Weight"
+
+msgid "Рост"
+msgstr "Height"
+
+msgid "кг"
+msgstr "kg"
+
+msgid "см"
+msgstr "cm"
+
+msgid "Укажите вес или рост."
+msgstr "Enter weight or height."
+
+msgid "Дата измерения не может быть в будущем."
+msgstr "The measurement date cannot be in the future."
+
+msgid "Измерение сохранено."
+msgstr "Measurement saved."
+
+msgid "Добавить измерение"
+msgstr "Add measurement"
+
+msgid "История измерений"
+msgstr "Measurement history"
+
+msgid "Измерений пока нет."
+msgstr "There are no measurements yet."
