@@ -522,7 +522,11 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('#mainForm [type="submit"]').click();
         await page.waitForURL(root + '/manage/users/');
         await page.locator('#management-search').fill('managed_browser_user');
-        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        await Promise.all([
+            page.waitForURL(url => url.searchParams.get('q') === 'managed_browser_user'),
+            page.getByRole('button', {name:'Найти',exact:true}).click(),
+        ]);
+        await page.locator('.management-table tbody tr').first().waitFor();
         assert.equal(await page.locator('.management-table tbody tr').count(), 1);
         await shot('management-users');
         await page.getByRole('link', {name:'Изменить managed_browser_user',exact:true}).click();
@@ -530,7 +534,10 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('#mainForm [type="submit"]').click();
         await page.waitForURL(root + '/manage/users/');
         await page.locator('#management-search').fill('managed_browser_user');
-        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        await Promise.all([
+            page.waitForURL(url => url.searchParams.get('q') === 'managed_browser_user'),
+            page.getByRole('button', {name:'Найти',exact:true}).click(),
+        ]);
         assert.ok((await page.locator('tbody').innerText()).includes('Изменённый пользователь'));
         await page.getByRole('link', {name:'Удалить managed_browser_user',exact:true}).click();
         assert.ok((await page.locator('.management-form').innerText()).includes('связанные данные'));

@@ -82,7 +82,7 @@ def intake_status(record):
 def report_table(records, kind, paragraph, width):
     if kind == 'entries':
         columns = [_('Дата'), _('Самочувствие'), _('Настроение'), _('Боль'), _('Наблюдения')]
-        fractions = (0.15, 0.17, 0.16, 0.08, 0.44)
+        fractions = (0.15, 0.19, 0.16, 0.08, 0.42)
         values = [
             (
                 f'{entry.date:%d.%m.%Y}',

@@ -58,3 +58,17 @@ class DiaryPreferencesTests(FormDataTestCase):
         self.client.post(preferences, {})
         self.assertRedirects(self.client.post(edit, self.entry_data), '/')
         self.assertEqual(entry.bowel_events.count(), 2)
+
+    def test_open_form_preserves_sleep_and_note_enabled_in_another_tab(self):
+        entry = self.entry()
+        entry.sleep_duration = 420
+        entry.save(update_fields=['sleep_duration'])
+        self.client.post(reverse('diary_preferences'), {'show_note': 'on', 'show_sleep': 'on'})
+        data = {key: value for key, value in self.entry_data.items() if key != 'note'}
+        self.assertRedirects(
+            self.client.post(reverse('diary_update', args=[entry.pk]), data),
+            reverse('dashboard'),
+        )
+        entry.refresh_from_db()
+        self.assertEqual(entry.sleep_duration, 420)
+        self.assertEqual(entry.note, self.entry_data['note'])

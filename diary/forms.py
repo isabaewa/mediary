@@ -215,10 +215,15 @@ class HealthEntryForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
-        self.preferences = getattr(self.user, 'diary_preferences', DiaryPreferences())
-        if not self.preferences.show_note:
+        preferences = getattr(self.user, 'diary_preferences', DiaryPreferences())
+        if not preferences.show_note or (
+            self.is_bound and self.add_prefix('note') not in self.data
+        ):
             self.fields.pop('note')
-        if not self.preferences.show_sleep:
+        sleep_submitted = not self.is_bound or any(
+            self.add_prefix(name) in self.data for name in self.sleep_field_names
+        )
+        if not preferences.show_sleep or not sleep_submitted:
             for name in self.sleep_field_names:
                 self.fields.pop(name)
         elif self.instance.sleep_duration is not None:
@@ -226,7 +231,7 @@ class HealthEntryForm(forms.ModelForm):
                 self.instance.sleep_duration, 60
             )
         self.bowel_formset = None
-        if self.preferences.show_bowel:
+        if preferences.show_bowel:
             prefix = 'bowel_events'
             if not self.is_bound or f'{prefix}-TOTAL_FORMS' in self.data:
                 self.bowel_formset = BowelEventFormSet(
@@ -313,7 +318,7 @@ class HealthEntryForm(forms.ModelForm):
                 self.add_error(
                     'pain_intensity', _('При наличии боли выберите интенсивность от 1 до 10.')
                 )
-        if self.preferences.show_sleep:
+        if 'sleep_hours' in self.fields:
             hours, minutes = data.get('sleep_hours'), data.get('sleep_minutes')
             duration = (hours or 0) * 60 + (minutes or 0)
             if duration > 1440:
