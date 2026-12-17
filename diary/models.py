@@ -217,3 +217,12 @@ class HealthEntry(models.Model):
             'value1': self.date,
             'value2': self.get_condition_display(),
         }
+
+
+class DiaryPreferences(models.Model):
+    """Настройки видимости полей для одного пользователя."""
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='diary_preferences'
+    )
+    show_note = models.BooleanField(default=True, verbose_name=_('Дополнительная заметка'))

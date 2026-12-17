@@ -15,6 +15,7 @@ urlpatterns = [
     path('accounts/signup/', auth_views.signup_view, name='signup'),
     path('accounts/logout/', auth_views.signout_view, name='logout'),
     path('accounts/profile/', auth_views.profile_view, name='profile'),
+    path('accounts/diary/', auth_views.diary_preferences_view, name='diary_preferences'),
     path('medications/section/', views.medication_section_view, name='medication_section'),
     path('intake/add/', views.quick_intake_view, name='quick_intake'),
     # Главная

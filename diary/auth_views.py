@@ -10,7 +10,8 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import ProfileForm, SignInForm, SignUpForm
+from .forms import DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
+from .models import DiaryPreferences
 from .selectors import account_summary_for
 
 
@@ -37,6 +38,20 @@ def profile_view(request):
             'summary': account_summary_for(request.user),
         },
     )
+
+
+@login_required
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def diary_preferences_view(request):
+    preferences = getattr(request.user, 'diary_preferences', None)
+    form = DiaryPreferencesForm(
+        request.POST if request.method == 'POST' else None, instance=preferences
+    )
+    if request.method == 'POST' and form.is_valid():
+        DiaryPreferences.objects.update_or_create(owner=request.user, defaults=form.cleaned_data)
+        messages.success(request, _('Настройки дневника сохранены.'))
+        return redirect('diary_preferences')
+    return render(request, 'account/diary_preferences.html', {'form': form})
 
 
 class ProfilePasswordChangeView(SuccessMessageMixin, PasswordChangeView):

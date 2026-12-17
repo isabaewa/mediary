@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import HealthEntry, Medication
+from .models import DiaryPreferences, HealthEntry, Medication
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
 
@@ -126,6 +126,12 @@ class MedicationStopForm(forms.Form):
         self.fields['medications'].queryset = Medication.objects.filter(owner=user, as_needed=False)
 
 
+class DiaryPreferencesForm(forms.ModelForm):
+    class Meta:
+        model = DiaryPreferences
+        fields = ['show_note']
+
+
 class HealthEntryForm(forms.ModelForm):
     """Форма для дневника самочувствия с валидацией оценки боли"""
 
@@ -159,6 +165,9 @@ class HealthEntryForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
+        self.preferences = getattr(self.user, 'diary_preferences', DiaryPreferences())
+        if not self.preferences.show_note:
+            self.fields.pop('note')
         pain = self.instance.pain_intensity or 0
         self.initial.setdefault('has_pain', 'yes' if pain > 0 else 'no')
         if not self.instance.pk:

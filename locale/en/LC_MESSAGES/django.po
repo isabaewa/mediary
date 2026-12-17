@@ -1370,3 +1370,12 @@ msgstr "Diary for"
 
 msgid "За этот день пока нет записи."
 msgstr "There is no entry for this day yet."
+
+msgid "Настройки дневника"
+msgstr "Diary settings"
+
+msgid "Выберите поля для формы дневника. Ранее сохранённые наблюдения останутся в записях."
+msgstr "Choose which fields appear in the diary form. Previously saved observations stay in your entries."
+
+msgid "Настройки дневника сохранены."
+msgstr "Diary settings saved."

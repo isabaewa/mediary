@@ -26,6 +26,7 @@
                     {% include 'medications/fields.html' %}
                 {% else %}
                     {% include 'diary/fields.html' %}
+                    <p><a href="{% url 'diary_preferences' %}">{% translate "Настройки дневника" %}</a></p>
                 {% endif %}
 
                 <div class="form-actions">
