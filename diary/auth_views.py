@@ -1,9 +1,10 @@
 """Личный кабинет, вход, регистрация и управление сессией Django Authentication."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordChangeView
+from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
@@ -120,6 +121,15 @@ class ProfilePasswordChangeView(SuccessMessageMixin, PasswordChangeView):
     template_name = 'registration/password_change.html'
     success_url = reverse_lazy('profile')
     success_message = _('Пароль изменён.')
+
+
+class AccountPasswordResetView(PasswordResetView):
+    email_template_name = 'registration/password_reset_email.txt'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.PASSWORD_RESET_EMAIL_ENABLED:
+            return render(request, self.template_name, {'email_unavailable': True}, status=503)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class SignInView(LoginView):

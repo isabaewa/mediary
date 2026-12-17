@@ -150,6 +150,9 @@ MAILERS = {
     },
 }
 
+PASSWORD_RESET_TIMEOUT = 60 * 60
+PASSWORD_RESET_EMAIL_ENABLED = True
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = 'login'

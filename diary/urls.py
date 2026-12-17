@@ -1,5 +1,10 @@
 """Именованные маршруты: аутентификация, препараты, приёмы и дневник."""
 
+from django.contrib.auth.views import (
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+)
 from django.urls import path
 
 from . import auth_views, report_views, views
@@ -10,6 +15,26 @@ urlpatterns = [
         'accounts/password/change/',
         auth_views.ProfilePasswordChangeView.as_view(),
         name='password_change',
+    ),
+    path(
+        'accounts/password/reset/',
+        auth_views.AccountPasswordResetView.as_view(),
+        name='password_reset',
+    ),
+    path(
+        'accounts/password/reset/sent/',
+        PasswordResetDoneView.as_view(),
+        name='password_reset_done',
+    ),
+    path(
+        'accounts/password/reset/confirm/<uidb64>/<token>/',
+        PasswordResetConfirmView.as_view(),
+        name='password_reset_confirm',
+    ),
+    path(
+        'accounts/password/reset/complete/',
+        PasswordResetCompleteView.as_view(),
+        name='password_reset_complete',
     ),
     path('accounts/login/', auth_views.SignInView.as_view(), name='login'),
     path('accounts/signup/', auth_views.signup_view, name='signup'),

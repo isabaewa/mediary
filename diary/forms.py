@@ -448,7 +448,7 @@ class ProfileForm(forms.ModelForm):
             'username': _('Используется для входа в аккаунт.'),
             'first_name': '',
             'last_name': '',
-            'email': _('Восстановление пароля по почте пока недоступно.'),
+            'email': _('Используется для восстановления пароля.'),
         }
         widgets = {
             'username': forms.TextInput(

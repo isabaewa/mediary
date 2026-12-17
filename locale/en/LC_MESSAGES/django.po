@@ -1625,3 +1625,57 @@ msgstr "Full history"
 
 msgid "Период"
 msgstr "Period"
+
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+msgid "Восстановление пароля"
+msgstr "Reset password"
+
+msgid "Укажите электронную почту из профиля."
+msgstr "Enter the email address from your profile."
+
+msgid "Отправить ссылку"
+msgstr "Send reset link"
+
+msgid "Проверьте почту"
+msgstr "Check your inbox"
+
+msgid "Если этот адрес связан с аккаунтом, мы отправим письмо со ссылкой для сброса пароля."
+msgstr "If this address is linked to an account, we will send a password reset link."
+
+msgid "Проверьте также папку «Спам»."
+msgstr "Check your spam folder as well."
+
+msgid "Вернуться ко входу"
+msgstr "Back to sign in"
+
+msgid "Установите новый пароль"
+msgstr "Set a new password"
+
+msgid "Срок действия ссылки истёк или она уже использована."
+msgstr "The link has expired or has already been used."
+
+msgid "Запросить новую ссылку"
+msgstr "Request a new link"
+
+msgid "Пароль изменён"
+msgstr "Password changed"
+
+msgid "Войдите с новым паролем."
+msgstr "Sign in with your new password."
+
+msgid "Сброс пароля Mediary"
+msgstr "Mediary password reset"
+
+msgid "Чтобы установить новый пароль для аккаунта %(username)s в Mediary, откройте ссылку:"
+msgstr "Open the link to set a new password for the Mediary account %(username)s:"
+
+msgid "Ссылка действует один час. Если вы не запрашивали сброс, пропустите это письмо."
+msgstr "The link is valid for one hour. If you did not request a reset, ignore this email."
+
+msgid "Используется для восстановления пароля."
+msgstr "Used to reset your password."
+
+msgid "Отправка писем для сброса пароля пока недоступна."
+msgstr "Password reset email is currently unavailable."
