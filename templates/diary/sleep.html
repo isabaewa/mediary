@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if entry.has_sleep_observation %}
+<details class="mb-3">
+    <summary>{% translate "Сон" %}{% if entry.sleep_duration_display %} · {{ entry.sleep_duration_display }}{% endif %}</summary>
+    {% if entry.sleep_quality %}<div>{% translate "Качество сна" %} · {{ entry.get_sleep_quality_display }}</div>{% endif %}
+    {% if entry.sleep_bedtime != None %}<div>{% translate "Время засыпания" %} · {{ entry.sleep_bedtime|time:"H:i" }}</div>{% endif %}
+    {% if entry.sleep_wake_time != None %}<div>{% translate "Время пробуждения" %} · {{ entry.sleep_wake_time|time:"H:i" }}</div>{% endif %}
+</details>
+{% endif %}

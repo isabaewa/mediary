@@ -198,6 +198,45 @@ class HealthEntry(models.Model):
         verbose_name=_('Интенсивность боли (0-10)'),
     )
     note = models.TextField(blank=True, null=True, verbose_name=_('Заметка'))
+    sleep_duration = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MaxValueValidator(1440)],
+        verbose_name=_('Длительность сна'),
+    )
+    sleep_quality = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        choices=[
+            (1, _('Очень плохое (1)')),
+            (2, _('Плохое (2)')),
+            (3, _('Среднее (3)')),
+            (4, _('Хорошее (4)')),
+            (5, _('Отличное (5)')),
+        ],
+        verbose_name=_('Качество сна'),
+    )
+    sleep_bedtime = models.TimeField(null=True, blank=True, verbose_name=_('Время засыпания'))
+    sleep_wake_time = models.TimeField(null=True, blank=True, verbose_name=_('Время пробуждения'))
+
+    @property
+    def sleep_duration_display(self):
+        if self.sleep_duration is None:
+            return ''
+        hours, minutes = divmod(self.sleep_duration, 60)
+        return _('%(hours)s ч %(minutes)s мин') % {'hours': hours, 'minutes': minutes}
+
+    @property
+    def has_sleep_observation(self):
+        return any(
+            value is not None
+            for value in (
+                self.sleep_duration,
+                self.sleep_quality,
+                self.sleep_bedtime,
+                self.sleep_wake_time,
+            )
+        )
 
     # Ограничения БД действуют и при записи вне ModelForm.
     class Meta:
@@ -226,3 +265,4 @@ class DiaryPreferences(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='diary_preferences'
     )
     show_note = models.BooleanField(default=True, verbose_name=_('Дополнительная заметка'))
+    show_sleep = models.BooleanField(default=False, verbose_name=_('Сон'))

@@ -129,11 +129,37 @@ class MedicationStopForm(forms.Form):
 class DiaryPreferencesForm(forms.ModelForm):
     class Meta:
         model = DiaryPreferences
-        fields = ['show_note']
+        fields = ['show_note', 'show_sleep']
 
 
 class HealthEntryForm(forms.ModelForm):
     """Форма для дневника самочувствия с валидацией оценки боли"""
+
+    sleep_hours = forms.IntegerField(
+        label=_('Часы сна'),
+        required=False,
+        min_value=0,
+        max_value=24,
+        widget=forms.NumberInput(attrs={'class': 'form-control'}),
+    )
+    sleep_minutes = forms.IntegerField(
+        label=_('Минуты сна'),
+        required=False,
+        min_value=0,
+        max_value=59,
+        widget=forms.NumberInput(attrs={'class': 'form-control'}),
+    )
+    sleep_field_names = (
+        'sleep_hours',
+        'sleep_minutes',
+        'sleep_quality',
+        'sleep_bedtime',
+        'sleep_wake_time',
+    )
+
+    @property
+    def sleep_fields(self):
+        return [self[name] for name in self.sleep_field_names if name in self.fields]
 
     mood = forms.ChoiceField(
         label=_('Настроение'),
@@ -168,6 +194,13 @@ class HealthEntryForm(forms.ModelForm):
         self.preferences = getattr(self.user, 'diary_preferences', DiaryPreferences())
         if not self.preferences.show_note:
             self.fields.pop('note')
+        if not self.preferences.show_sleep:
+            for name in self.sleep_field_names:
+                self.fields.pop(name)
+        elif self.instance.sleep_duration is not None:
+            self.initial['sleep_hours'], self.initial['sleep_minutes'] = divmod(
+                self.instance.sleep_duration, 60
+            )
         pain = self.instance.pain_intensity or 0
         self.initial.setdefault('has_pain', 'yes' if pain > 0 else 'no')
         if not self.instance.pk:
@@ -180,8 +213,25 @@ class HealthEntryForm(forms.ModelForm):
 
     class Meta:
         model = HealthEntry
-        fields = ['date', 'mood', 'condition', 'symptoms', 'pain_intensity', 'note']
+        fields = [
+            'date',
+            'mood',
+            'condition',
+            'symptoms',
+            'pain_intensity',
+            'note',
+            'sleep_quality',
+            'sleep_bedtime',
+            'sleep_wake_time',
+        ]
         widgets = {
+            'sleep_quality': forms.Select(attrs={'class': 'form-select'}),
+            'sleep_bedtime': forms.TimeInput(
+                format='%H:%M', attrs={'type': 'time', 'class': 'form-control'}
+            ),
+            'sleep_wake_time': forms.TimeInput(
+                format='%H:%M', attrs={'type': 'time', 'class': 'form-control'}
+            ),
             'date': forms.DateInput(
                 format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}
             ),
@@ -228,6 +278,17 @@ class HealthEntryForm(forms.ModelForm):
             if pain is None or pain < 1:
                 self.add_error(
                     'pain_intensity', _('При наличии боли выберите интенсивность от 1 до 10.')
+                )
+        if self.preferences.show_sleep:
+            hours, minutes = data.get('sleep_hours'), data.get('sleep_minutes')
+            duration = (hours or 0) * 60 + (minutes or 0)
+            if duration > 1440:
+                self.add_error(
+                    'sleep_minutes', _('Продолжительность сна не может превышать 24 часа.')
+                )
+            else:
+                self.instance.sleep_duration = (
+                    duration if hours is not None or minutes is not None else None
                 )
         return data
 

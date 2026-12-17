@@ -1379,3 +1379,51 @@ msgstr "Choose which fields appear in the diary form. Previously saved observati
 
 msgid "Настройки дневника сохранены."
 msgstr "Diary settings saved."
+
+msgid "Сон"
+msgstr "Sleep"
+
+msgid "Часы сна"
+msgstr "Hours slept"
+
+msgid "Минуты сна"
+msgstr "Minutes slept"
+
+msgid "Качество сна"
+msgstr "Sleep quality"
+
+msgid "Очень плохое (1)"
+msgstr "Very poor (1)"
+
+msgid "Плохое (2)"
+msgstr "Poor (2)"
+
+msgid "Среднее (3)"
+msgstr "Fair (3)"
+
+msgid "Хорошее (4)"
+msgstr "Good (4)"
+
+msgid "Отличное (5)"
+msgstr "Excellent (5)"
+
+msgid "Время засыпания"
+msgstr "Bedtime"
+
+msgid "Время пробуждения"
+msgstr "Wake-up time"
+
+msgid "Продолжительность сна не может превышать 24 часа."
+msgstr "Sleep duration cannot exceed 24 hours."
+
+msgid "Укажите сон за ночь перед выбранной датой."
+msgstr "Record sleep from the night before the selected date."
+
+msgid "%(hours)s ч %(minutes)s мин"
+msgstr "%(hours)s h %(minutes)s min"
+
+msgid "Длительность сна"
+msgstr "Sleep duration"
+
+msgid "Не отмечено"
+msgstr "Not recorded"

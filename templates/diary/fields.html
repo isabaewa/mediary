@@ -61,3 +61,16 @@
     {% include "components/field_errors.html" with field=form.note %}
 </div>
 {% endif %}
+{% if form.sleep_fields %}
+<fieldset class="mb-3">
+    <legend>{% translate "Сон" %}</legend>
+    <p class="text-muted">{% translate "Укажите сон за ночь перед выбранной датой." %}</p>
+    {% for field in form.sleep_fields %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% include "components/field_errors.html" with field=field %}
+    </div>
+    {% endfor %}
+</fieldset>
+{% endif %}
