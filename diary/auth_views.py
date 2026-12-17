@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .forms import BodyMeasurementForm, DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
 from .measurements import weight_trend
 from .models import DiaryPreferences
-from .selectors import account_summary_for, activity_by_date
+from .selectors import account_summary_for, activity_by_date, activity_streak_for
 
 
 @login_required
@@ -44,6 +44,7 @@ def profile_view(request):
             'summary': account_summary_for(request.user),
             'active_days': len(counts),
             'activity_records': counts.total(),
+            'streak': activity_streak_for(request.user),
             'latest_weight': measurements.filter(weight_kg__isnull=False).first(),
             'latest_height': measurements.filter(height_cm__isnull=False).first(),
         },
@@ -76,6 +77,7 @@ def activity_view(request):
         {
             'active_days': len(counts),
             'activity_records': counts.total(),
+            'streak': activity_streak_for(request.user),
             'page_obj': page,
             'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         },
@@ -93,6 +95,7 @@ def measurements_view(request):
     if request.method == 'POST' and form.is_valid():
         measurement = form.save(commit=False)
         measurement.owner = request.user
+        measurement.recorded_at = timezone.now()
         measurement.save()
         messages.success(request, _('Измерение сохранено.'))
         return redirect('measurements')

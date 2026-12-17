@@ -24,4 +24,11 @@
     {% include 'components/pagination.html' %}
     {% else %}<p>{% translate "Записей пока нет." %}</p>{% endif %}
 </section>
+<section class="card" aria-labelledby="streak-heading">
+    <h2 id="streak-heading">{% translate "Серия дней" %}</h2>
+    <p>{% translate "Текущая серия, дней" %} · {{ streak.current }}</p>
+    <p>{% translate "Самая длинная серия, дней" %} · {{ streak.longest }}</p>
+    {% if streak.last_day %}<p>{% translate "Последний день серии" %} · {{ streak.last_day|date:"d.m.Y" }}</p>{% endif %}
+    <p class="text-muted">{% translate "Серия учитывает день, когда вы сохранили запись дневника, внесли измерение или отметили плановый приём." %}</p>
+</section>
 {% endblock %}

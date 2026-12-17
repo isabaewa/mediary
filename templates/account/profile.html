@@ -80,6 +80,7 @@
             <h3>{% translate "Активность" %}</h3>
             <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
             <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+            <p>{% translate "Текущая серия, дней" %} · {{ streak.current }}</p>
             <a href="{% url 'activity' %}">{% translate "Посмотреть по дням" %} <span aria-hidden="true">→</span></a>
         </div>
         <div class="profile-recent">

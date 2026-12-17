@@ -1550,3 +1550,18 @@ msgstr "Records"
 
 msgid "Измерения"
 msgstr "Measurements"
+
+msgid "Серия дней"
+msgstr "Day streak"
+
+msgid "Текущая серия, дней"
+msgstr "Current streak (days)"
+
+msgid "Самая длинная серия, дней"
+msgstr "Longest streak (days)"
+
+msgid "Серия учитывает день, когда вы сохранили запись дневника, внесли измерение или отметили плановый приём."
+msgstr "The streak counts the day you saved a diary entry, recorded a measurement, or marked a scheduled dose."
+
+msgid "Последний день серии"
+msgstr "Last streak day"

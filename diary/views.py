@@ -204,7 +204,10 @@ def toggle_intake_status_view(request, pk):
         if taken != intake.taken:
             intake.taken = taken
             intake.taken_at = timezone.now() if taken else None
-            fields = ['taken', 'taken_at']
+            intake.marked_at = (
+                intake.taken_at if not intake.is_extra and not intake.medication.as_needed else None
+            )
+            fields = ['taken', 'taken_at', 'marked_at']
             if not taken:
                 # Курс мог измениться: восстановить актуальное время без конфликта истории.
                 times = intake.medication.scheduled_times
@@ -527,6 +530,7 @@ def diary_create_view(request):
         if form.is_valid():
             entry = form.save(commit=False)
             entry.owner = request.user
+            entry.recorded_at = timezone.now()
             with transaction.atomic():
                 entry.save()
                 if form.bowel_formset is not None:

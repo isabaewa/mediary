@@ -128,6 +128,7 @@ class MedicationIntake(models.Model):
     scheduled_time = models.TimeField(
         null=True, blank=True, verbose_name=_('Запланированное время приёма')
     )
+    marked_at = models.DateTimeField(null=True, editable=False)
     taken = models.BooleanField(default=False, verbose_name=_('Статус приёма (Выполнен)'))
 
     # Ограничения БД действуют и при записи вне ModelForm.
@@ -181,6 +182,7 @@ class HealthEntry(models.Model):
         verbose_name=_('Владелец'),
     )
     date = models.DateField(verbose_name=_('Дата записи'))
+    recorded_at = models.DateTimeField(null=True, editable=False)
     mood = models.CharField(
         choices=[
             (v, _(v)) for v in ['Отличное', 'Хорошее', 'Нормальное', 'Плохое', 'Очень плохое']
@@ -291,6 +293,7 @@ class BodyMeasurement(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='body_measurements'
     )
     date = models.DateField(verbose_name=_('Дата'))
+    recorded_at = models.DateTimeField(null=True, editable=False)
     weight_kg = models.DecimalField(
         max_digits=6,
         decimal_places=2,

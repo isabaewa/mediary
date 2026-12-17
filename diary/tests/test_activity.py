@@ -28,3 +28,70 @@ class ActivityTests(OwnedTestCase):
         self.assertEqual(response.context['active_days'], 2)
         self.assertEqual(response.context['activity_records'], 3)
         self.assertEqual(list(response.context['page_obj']), [(today, 2), (yesterday, 1)])
+
+    def test_streak_uses_action_timestamp_and_ignores_extra_intakes_and_logins(self):
+        now = timezone.now()
+        today = timezone.localdate(now)
+        yesterday = today - timedelta(days=1)
+        old_day = today - timedelta(days=2)
+        url = reverse('activity')
+        self.assertEqual(self.client.get(url).context['streak']['current'], 0)
+        extra = Medication.objects.create(owner=self.user, name='Тест', dosage='1', as_needed=True)
+        MedicationIntake.objects.create(
+            medication=extra,
+            date=yesterday,
+            taken=True,
+            is_extra=True,
+            taken_at=now - timedelta(days=1),
+            marked_at=now - timedelta(days=1),
+        )
+        for offset in (2, 3):
+            BodyMeasurement.objects.create(
+                owner=self.user,
+                date=today - timedelta(days=offset),
+                weight_kg='75',
+                recorded_at=now - timedelta(days=offset),
+            )
+        HealthEntry.objects.create(owner=self.user, date=yesterday, pain_intensity=0)
+        self.assertEqual(self.client.get(url).context['streak']['current'], 0)
+        result = self.client.post(
+            reverse('diary_create'),
+            {
+                'date': old_day,
+                'mood': 'Хорошее',
+                'condition': 'Нормальное',
+                'symptoms': 'Контроль',
+                'has_pain': 'no',
+            },
+        )
+        self.assertRedirects(result, reverse('dashboard'))
+        self.assertRedirects(
+            self.client.post(
+                reverse('measurements'),
+                {
+                    'date': today,
+                    'height_cm': '171',
+                },
+            ),
+            reverse('measurements'),
+        )
+        self.assertEqual(
+            self.client.get(url).context['streak'],
+            {
+                'current': 1,
+                'longest': 2,
+                'last_day': today,
+            },
+        )
+
+    def test_marking_and_undoing_a_scheduled_intake_changes_streak(self):
+        today = timezone.localdate()
+        medication = Medication.objects.create(
+            owner=self.user, name='Тест', dosage='1', start_date=today, end_date=today
+        )
+        intake = MedicationIntake.objects.create(medication=medication, date=today)
+        toggle = reverse('toggle_intake', args=[intake.pk])
+        self.client.post(toggle, {'taken': 'true'})
+        self.assertEqual(self.client.get(reverse('activity')).context['streak']['current'], 1)
+        self.client.post(toggle, {'taken': 'false'})
+        self.assertEqual(self.client.get(reverse('activity')).context['streak']['current'], 0)
