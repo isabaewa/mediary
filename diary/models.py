@@ -381,3 +381,13 @@ class ReportExport(models.Model):
     @property
     def observation_labels(self):
         return [label for value, label in self.Observation.choices if value in self.observations]
+
+
+class ReportSnapshot(models.Model):
+    """Файл отчёта в том виде, в каком он был сформирован."""
+
+    report = models.OneToOneField(
+        ReportExport, on_delete=models.CASCADE, primary_key=True, related_name='snapshot'
+    )
+    filename = models.CharField(max_length=255)
+    content = models.BinaryField()

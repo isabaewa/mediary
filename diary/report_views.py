@@ -2,6 +2,7 @@
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.utils import timezone
@@ -11,7 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .filter_forms import ReportFilterForm
-from .models import ReportExport
+from .models import ReportExport, ReportSnapshot
 from .reports import build_history_pdf
 from .selectors import history_records_for
 
@@ -38,6 +39,8 @@ def history_pdf_view(request):
             measurements = measurements.filter(date__lte=filters['date_to'])
         filters['measurements'] = list(measurements)
     content = build_history_pdf(request.user, records, filters)
+    section = _('дневник самочувствия') if filters['kind'] == 'entries' else _('записи приёмов')
+    filename = f'{request.user.get_username()} - {section}.pdf'
     if request.method == 'GET':
         measurements = filters.get('measurements', ())
         observations = []
@@ -50,21 +53,21 @@ def history_pdf_view(request):
                 observations.append(ReportExport.Observation.WEIGHT)
             if any(measurement.height_cm is not None for measurement in measurements):
                 observations.append(ReportExport.Observation.HEIGHT)
-        ReportExport.objects.create(
-            owner=request.user,
-            generated_at=filters['generated_at'],
-            kind=filters['kind'],
-            layout=filters['layout'],
-            date_from=filters['date_from'],
-            date_to=filters['date_to'],
-            query=filters['q'],
-            record_count=len(records),
-            measurement_count=len(measurements),
-            observations=observations,
-        )
+        with transaction.atomic():
+            report = ReportExport.objects.create(
+                owner=request.user,
+                generated_at=filters['generated_at'],
+                kind=filters['kind'],
+                layout=filters['layout'],
+                date_from=filters['date_from'],
+                date_to=filters['date_to'],
+                query=filters['q'],
+                record_count=len(records),
+                measurement_count=len(measurements),
+                observations=observations,
+            )
+            ReportSnapshot.objects.create(report=report, filename=filename, content=content)
     response = HttpResponse(content, content_type='application/pdf')
-    section = _('дневник самочувствия') if filters['kind'] == 'entries' else _('записи приёмов')
-    filename = f'{request.user.get_username()} - {section}.pdf'
     response['Content-Disposition'] = content_disposition_header(True, filename)
     return response
 
