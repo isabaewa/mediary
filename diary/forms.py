@@ -7,7 +7,14 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .email_verification import is_email_confirmed
-from .models import BodyMeasurement, BowelEvent, DiaryPreferences, HealthEntry, Medication
+from .models import (
+    BodyMeasurement,
+    BowelEvent,
+    CatalogMedication,
+    DiaryPreferences,
+    HealthEntry,
+    Medication,
+)
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
 
@@ -25,6 +32,8 @@ class MedicationForm(forms.ModelForm):
         model = Medication
         fields = [
             'name',
+            'release_form',
+            'strength',
             'purpose',
             'dosage',
             'frequency',
@@ -36,6 +45,8 @@ class MedicationForm(forms.ModelForm):
         labels = {'dosage': _('Доза за один приём')}
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'release_form': forms.TextInput(attrs={'class': 'form-control'}),
+            'strength': forms.TextInput(attrs={'class': 'form-control'}),
             'purpose': forms.TextInput(attrs={'class': 'form-control'}),
             'dosage': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': _('Например: 1 таблетка или 5 мл')}
@@ -117,6 +128,18 @@ class MedicationForm(forms.ModelForm):
                 raise forms.ValidationError(_('Время приёмов не должно повторяться.'))
             self.instance.scheduled_times = [t.strftime('%H:%M') if t else None for t in times]
         return data
+
+
+class CatalogSuggestionForm(forms.ModelForm):
+    class Meta:
+        model = CatalogMedication
+        fields = ['name', 'release_form', 'strength', 'source_url']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'release_form': forms.TextInput(attrs={'class': 'form-control'}),
+            'strength': forms.TextInput(attrs={'class': 'form-control'}),
+            'source_url': forms.URLInput(attrs={'class': 'form-control'}),
+        }
 
 
 class MedicationStopForm(forms.Form):

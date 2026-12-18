@@ -6,12 +6,22 @@ from django.core import mail
 from django.test import override_settings
 from django.utils import timezone
 
-from diary.models import HealthEntry, Medication, MedicationIntake
+from diary.models import CatalogMedication, HealthEntry, Medication, MedicationIntake
 
 from .base import BrowserCase
 
 
 class ComponentTests(BrowserCase):
+    def test_catalog_suggestion_prefills_reference_fields(self):
+        CatalogMedication.objects.create(
+            name='Проверочная позиция',
+            release_form='Таблетки',
+            strength='25 мг',
+            source_url='https://example.test/reference',
+            status=CatalogMedication.Status.PUBLISHED,
+        )
+        self.run_browser('catalogSuggestion')
+
     def test_medication_filters_survive_navigation_and_reset(self):
         self.run_browser('savedFilters')
 

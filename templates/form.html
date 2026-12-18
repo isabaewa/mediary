@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261209-cleanup">
+<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=medication-catalog">
 {% endblock %}
 {% block content %}
 <div class="row form-row-centered">
@@ -43,6 +43,7 @@
 {% block extra_js %}
 {% if form_kind == 'medication' %}
 <script src="{% static 'js/medication-form.js' %}?v=20261210-i18n" defer></script>
+{% if show_catalog %}<script src="{% static 'js/medication-catalog.js' %}" defer></script>{% endif %}
 {% else %}
 <script src="{% static 'js/health-entry.js' %}?v=20261210-i18n" defer></script>
 {% if form.bowel_formset %}<script src="{% static 'js/bowel-events.js' %}" defer></script>{% endif %}

@@ -166,6 +166,16 @@ const scenarios = {
         await status.waitFor();
         assert.equal(await page.getByRole('button', {name: 'Отправить письмо'}).count(), 0);
     },
+    async catalogSuggestion(page) {
+        await page.goto(root + '/medications/add/');
+        await page.locator('#id_name').fill('Проверочная');
+        await page.getByRole('button', {name: 'Проверочная позиция · Таблетки · 25 мг'}).click();
+        assert.equal(await page.locator('#id_name').inputValue(), 'Проверочная позиция');
+        assert.equal(await page.locator('#id_release_form').inputValue(), 'Таблетки');
+        assert.equal(await page.locator('#id_strength').inputValue(), '25 мг');
+        assert.equal(await page.locator('#id_dosage').inputValue(), '');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    },
     async medicationList(page) {
         await page.goto(root + '/medications/');
         const form = page.locator('form[role="search"]');
@@ -522,7 +532,7 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('.account-menu summary').click();
         await page.locator('.account-panel').getByRole('link', {name: 'Управление сайтом'}).click();
         await page.waitForURL(root + '/manage/');
-        assert.equal(await page.locator('.management-card').count(), 4);
+        assert.equal(await page.locator('.management-card').count(), 5);
         assert.equal(await page.locator('a[href^="/admin/"]').count(), 0);
         async function shot(name) {
             if (!config.MEDIARY_TEST_SCREENSHOTS) return;

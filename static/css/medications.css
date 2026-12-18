@@ -310,3 +310,9 @@
         font-size: .8rem;
     }
 }
+
+.medication-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}

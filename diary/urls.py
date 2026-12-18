@@ -6,7 +6,7 @@ from django.contrib.auth.views import (
 )
 from django.urls import path
 
-from . import auth_views, report_views, views
+from . import auth_views, catalog_views, report_views, views
 
 urlpatterns = [
     # Аутентификация использует стандартные механизмы паролей и сессий Django.
@@ -59,6 +59,10 @@ urlpatterns = [
     path('', views.dashboard_view, name='dashboard'),
     # Лекарства CRUD
     path('medications/', views.medication_list_view, name='medication_list'),
+    path('medications/catalog/', catalog_views.catalog_list_view, name='catalog_list'),
+    path(
+        'medications/catalog/suggest/', catalog_views.catalog_suggest_view, name='catalog_suggest'
+    ),
     path('medications/add/', views.medication_create_view, name='medication_create'),
     path('medications/stop/', views.medication_stop_view, name='medication_stop'),
     path('medications/<int:pk>/', views.medication_detail_view, name='medication_detail'),

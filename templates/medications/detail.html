@@ -9,6 +9,7 @@
         <div>
             <span class="badge bg-primary space-bottom-8">{{ medication.course_status }}</span>
             <h2 class="fw-bold list-title">{{ medication.name }}</h2>
+            {% if medication.release_form or medication.strength %}<p>{{ medication.release_form }}{% if medication.release_form and medication.strength %} · {% endif %}{{ medication.strength }}</p>{% endif %}
             <p><strong>{% translate "Назначение:" %}</strong> {{ medication.purpose|default:_("Не указано") }}</p>
             <p class="text-muted">{% if medication.as_needed %}{% translate "По необходимости" %}{% else %}{% translate "Приёмов в день:" %} {{ medication.daily_doses }}{% endif %}</p>
             <p class="text-muted medication-summary">{{ medication.dosage }}{% if medication.frequency %} · {{ medication.frequency }}{% endif %}</p>

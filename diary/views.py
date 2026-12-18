@@ -30,7 +30,7 @@ from .filter_forms import (
     ReportFilterForm,
 )
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
-from .models import HealthEntry, Medication, MedicationIntake
+from .models import CatalogMedication, HealthEntry, Medication, MedicationIntake
 from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
 from .services import record_extra_intake, stop_courses, sync_intakes
 from .validators import DIARY_MIN_DATE
@@ -401,11 +401,33 @@ def medication_create_view(request, repeat_pk=None):
     else:
         initial = {'start_date': timezone.localdate().isoformat()}
         if source:
-            for field in ('name', 'purpose', 'dosage', 'frequency', 'daily_doses'):
+            for field in (
+                'name',
+                'release_form',
+                'strength',
+                'purpose',
+                'dosage',
+                'frequency',
+                'daily_doses',
+            ):
                 initial[field] = getattr(source, field)
             initial.update(
                 {f'dose_time_{n}': value for n, value in enumerate(source.scheduled_times, 1)}
             )
+        elif (
+            (item_id := request.GET.get('catalog', '')).isascii()
+            and item_id.isdecimal()
+            and len(item_id) <= 18
+        ):
+            item = CatalogMedication.objects.filter(
+                pk=int(item_id), status=CatalogMedication.Status.PUBLISHED
+            ).first()
+            if item:
+                initial.update(
+                    name=item.name, release_form=item.release_form, strength=item.strength
+                )
+        elif name := request.GET.get('name', '').strip():
+            initial['name'] = name[:100]
         form = MedicationForm(initial=initial)
     return render(
         request,
@@ -414,6 +436,7 @@ def medication_create_view(request, repeat_pk=None):
             'form': form,
             'form_kind': 'medication',
             'title': _('Новый курс') if source else _('Добавление препарата'),
+            'show_catalog': not source,
         },
     )
 

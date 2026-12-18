@@ -404,3 +404,12 @@
 .pain-block[data-val="10"] {
     --pain-hue: 0.000000;
 }
+
+.catalog-suggestions {
+    list-style: none;
+    margin: .5rem 0;
+    padding: 0;
+}
+
+.catalog-suggestions li + li { margin-top: .25rem; }
+.catalog-suggestions button { text-align: start; }

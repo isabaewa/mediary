@@ -7,8 +7,19 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .forms import HealthEntryForm, MedicationForm
+from .forms import CatalogSuggestionForm, HealthEntryForm, MedicationForm
 from .models import MedicationIntake
+
+
+class ManagedCatalogForm(CatalogSuggestionForm):
+    class Meta(CatalogSuggestionForm.Meta):
+        fields = [*CatalogSuggestionForm.Meta.fields, 'status']
+        labels = {'status': _('Статус')}
+        help_texts = {
+            'source_url': _(
+                'Перед публикацией сверьте название, форму и содержание вещества с источником.'
+            ),
+        }
 
 
 class ManagedUserForm(forms.ModelForm):

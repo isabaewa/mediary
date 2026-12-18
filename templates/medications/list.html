@@ -1,13 +1,16 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=course-groups">
+<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=catalog">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
 <div class="section-header">
     <h2 class="fw-bold page-title-compact">{% translate "Мои препараты" %}</h2>
+    <div class="medication-list-actions">
+    <a href="{% url 'catalog_list' %}" class="btn btn-light btn-sm">{% translate "Каталог препаратов" %}</a>
     <a href="{% url 'medication_create' %}" class="btn btn-primary btn-sm">{% translate "Добавить препарат" %}</a>
+    </div>
 </div>
 {# Поиск и настройки отправляются вместе, чтобы сохранять выбранные условия. #}
 <form method="get" class="list-filters medication-list-toolbar" role="search" aria-label="{% translate "Поиск препаратов" %}">

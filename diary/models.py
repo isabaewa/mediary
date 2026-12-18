@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -21,6 +21,10 @@ class Medication(models.Model):
         verbose_name=_('Владелец'),
     )
     name = models.CharField(max_length=100, verbose_name=_('Название препарата'))
+    release_form = models.CharField(max_length=100, blank=True, verbose_name=_('Форма выпуска'))
+    strength = models.CharField(
+        max_length=100, blank=True, verbose_name=_('Содержание действующего вещества')
+    )
     purpose = models.CharField(max_length=200, blank=True, verbose_name=_('Назначение'))
     as_needed = models.BooleanField(default=False, verbose_name=_('По необходимости'))
     daily_doses = models.PositiveSmallIntegerField(
@@ -402,3 +406,38 @@ class ReportSnapshot(models.Model):
     )
     filename = models.CharField(max_length=255)
     content = models.BinaryField()
+
+
+class CatalogMedication(models.Model):
+    """Справочные данные о препарате и статус их проверки."""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', _('На проверке')
+        PUBLISHED = 'published', _('Опубликовано')
+        REJECTED = 'rejected', _('Отклонено')
+
+    name = models.CharField(max_length=100, verbose_name=_('Название препарата'))
+    release_form = models.CharField(max_length=100, verbose_name=_('Форма выпуска'))
+    strength = models.CharField(
+        max_length=100, blank=True, verbose_name=_('Содержание действующего вещества')
+    )
+    source_url = models.URLField(
+        max_length=500,
+        validators=[URLValidator(schemes=['http', 'https'])],
+        verbose_name=_('Ссылка на источник'),
+    )
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='catalog_suggestions',
+    )
+
+    class Meta:
+        ordering = ['name', 'pk']
+        indexes = [models.Index(fields=['status', 'name'], name='catalog_status_name')]
+
+    def __str__(self):
+        return self.name

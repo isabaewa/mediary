@@ -1844,3 +1844,66 @@ msgstr "No scheduled doses are due in this period yet."
 
 msgid "Ещё предстоит сегодня"
 msgstr "Still due today"
+
+msgid "Форма выпуска"
+msgstr "Release form"
+
+msgid "Содержание действующего вещества"
+msgstr "Active ingredient strength"
+
+msgid "На проверке"
+msgstr "Pending review"
+
+msgid "Опубликовано"
+msgstr "Published"
+
+msgid "Отклонено"
+msgstr "Rejected"
+
+msgid "Ссылка на источник"
+msgstr "Source link"
+
+msgid "Перед публикацией сверьте название, форму и содержание вещества с источником."
+msgstr "Check the product name, form, and strength against the source before publishing."
+
+msgid "Каталог препаратов"
+msgstr "Medication catalog"
+
+msgid "Позиция каталога"
+msgstr "Catalog item"
+
+msgid "Предложение отправлено на проверку."
+msgstr "Suggestion sent for review."
+
+msgid "Название, форма выпуска или содержание вещества"
+msgstr "Name, release form, or strength"
+
+msgid "Добавить личный препарат"
+msgstr "Add a personal medication"
+
+msgid "Предложить позицию каталога"
+msgstr "Suggest a catalog item"
+
+msgid "Выбрать препарат"
+msgstr "Select medication"
+
+msgid "Источник"
+msgstr "Source"
+
+msgid "Подходящие позиции каталога не найдены."
+msgstr "No matching catalog items."
+
+msgid "Отправить на проверку"
+msgstr "Submit for review"
+
+msgid "Мои предложения"
+msgstr "My suggestions"
+
+msgid "Предложений пока нет."
+msgstr "There are no suggestions yet."
+
+msgid "Подсказки из каталога"
+msgstr "Catalog suggestions"
+
+msgid "Открыть каталог препаратов"
+msgstr "Open medication catalog"
