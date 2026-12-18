@@ -68,6 +68,28 @@ def activity_streak_for(user):
     return {'current': current, 'longest': longest, 'last_day': previous}
 
 
+def scheduled_intake_stats(user, start, end):
+    """Считать выполненные и уже наступившие плановые приёмы за период."""
+    now = timezone.localtime()
+    due = Q(date__lt=now.date()) | Q(scheduled_time__lte=now.time())
+    summary = MedicationIntake.objects.filter(
+        medication__owner=user,
+        medication__as_needed=False,
+        is_extra=False,
+        date__range=(start, min(end, now.date())),
+    ).aggregate(
+        completed=Count('pk', filter=Q(taken=True)),
+        missed=Count('pk', filter=Q(taken=False) & due),
+        pending=Count('pk', filter=Q(taken=False) & ~due),
+    )
+    total = summary['completed'] + summary['missed']
+    return {
+        **summary,
+        'total': total,
+        'percent': round(100 * summary['completed'] / total) if total else None,
+    }
+
+
 def account_summary_for(user):
     """Сводка кабинета: только свои записи, без загрузки истории целиком."""
     today = timezone.localdate()

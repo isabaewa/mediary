@@ -51,6 +51,15 @@
     {% include 'components/pagination.html' %}
     {% else %}<p>{% translate "Записей пока нет." %}</p>{% endif %}
 </section>
+<section class="card" aria-labelledby="schedule-heading">
+    <h2 id="schedule-heading">{% translate "Выполнение расписания" %} · {{ activity_month|date:"F Y" }}</h2>
+    {% if scheduled_stats.total %}
+        <p>{% blocktranslate with taken=scheduled_stats.completed total=scheduled_stats.total %}Отмечено {{ taken }} из {{ total }} плановых приёмов{% endblocktranslate %} · {{ scheduled_stats.percent }}%</p>
+        <progress aria-labelledby="schedule-heading" max="{{ scheduled_stats.total }}" value="{{ scheduled_stats.completed }}"></progress>
+        <p>{% translate "Пропущено" %} · {{ scheduled_stats.missed }}</p>
+    {% else %}<p>{% translate "За этот период пока нет наступивших плановых приёмов." %}</p>{% endif %}
+    {% if scheduled_stats.pending %}<p>{% translate "Ещё предстоит сегодня" %} · {{ scheduled_stats.pending }}</p>{% endif %}
+</section>
 <section class="card" aria-labelledby="streak-heading">
     <h2 id="streak-heading">{% translate "Серия дней" %}</h2>
     <p>{% translate "Текущая серия, дней" %} · {{ streak.current }}</p>

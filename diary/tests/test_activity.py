@@ -1,4 +1,5 @@
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -111,3 +112,34 @@ class ActivityTests(OwnedTestCase):
         }
         self.assertEqual(marked, {measurement.date: 1})
         self.assertEqual(response.context['next_month'], current_month)
+
+    def test_schedule_stats_exclude_extra_future_and_undue_intakes(self):
+        today = date(2026, 10, 15)
+        yesterday, tomorrow = today - timedelta(days=1), today + timedelta(days=1)
+        other = get_user_model().objects.create_user(username='other_schedule')
+        course = Medication.objects.create(
+            owner=self.user, name='Курс', dosage='1', start_date=yesterday, end_date=tomorrow
+        )
+        foreign = Medication.objects.create(
+            owner=other, name='Чужой курс', dosage='1', start_date=yesterday, end_date=tomorrow
+        )
+        course.intakes.create(date=yesterday, slot=1, taken=True)
+        course.intakes.create(date=yesterday, slot=2)
+        course.intakes.create(date=today, slot=1, scheduled_time=time(9))
+        course.intakes.create(date=today, slot=2, scheduled_time=time(20))
+        course.intakes.create(date=today, slot=3, taken=True, is_extra=True)
+        course.intakes.create(date=tomorrow)
+        foreign.intakes.create(date=yesterday)
+        noon = timezone.make_aware(datetime.combine(today, time(12)))
+        with patch('django.utils.timezone.now', return_value=noon):
+            response = self.client.get(reverse('activity'))
+        self.assertEqual(
+            response.context['scheduled_stats'],
+            {
+                'completed': 1,
+                'missed': 2,
+                'pending': 1,
+                'total': 3,
+                'percent': 33,
+            },
+        )

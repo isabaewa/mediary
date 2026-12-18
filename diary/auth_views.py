@@ -39,7 +39,12 @@ from .forms import (
 )
 from .measurements import weight_trend
 from .models import DiaryPreferences, EmailVerification
-from .selectors import account_summary_for, activity_by_date, activity_streak_for
+from .selectors import (
+    account_summary_for,
+    activity_by_date,
+    activity_streak_for,
+    scheduled_intake_stats,
+)
 
 EMAIL_CONFIRMATION_SESSION_KEY = 'email_confirmation_token'
 
@@ -212,6 +217,7 @@ def activity_view(request):
         'account/activity.html',
         {
             'activity_month': month,
+            'scheduled_stats': scheduled_intake_stats(request.user, month, last_day),
             'activity_weeks': [
                 [(day, counts[day]) if day else None for day in week] for week in weeks
             ],

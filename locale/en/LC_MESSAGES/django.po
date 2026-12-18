@@ -1832,3 +1832,15 @@ msgstr "Activity calendar"
 
 msgid "Записи по дням"
 msgstr "Records by day"
+
+msgid "Выполнение расписания"
+msgstr "Schedule adherence"
+
+msgid "Отмечено %(taken)s из %(total)s плановых приёмов"
+msgstr "Marked %(taken)s of %(total)s scheduled doses"
+
+msgid "За этот период пока нет наступивших плановых приёмов."
+msgstr "No scheduled doses are due in this period yet."
+
+msgid "Ещё предстоит сегодня"
+msgstr "Still due today"
