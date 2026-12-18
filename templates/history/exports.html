@@ -24,6 +24,11 @@
             {% if report.observations %}<dt>{% translate "Наблюдения" %}</dt><dd>{{ report.observation_labels|join:", " }}</dd>{% endif %}
             {% if report.query %}<dt>{% translate "Поиск" %}</dt><dd>{{ report.query }}</dd>{% endif %}
         </dl>
+        {% if not report.has_snapshot %}<p class="text-muted">{% translate "Файл этой выгрузки не сохранён." %}</p>{% endif %}
+        <div class="history-export-actions">
+            {% if report.has_snapshot %}<a href="{% url 'report_download' report.pk %}" class="btn btn-light btn-sm">{% translate "Скачать снова" %}</a>{% endif %}
+            <a href="{% url 'report_delete' report.pk %}" class="btn btn-outline-danger btn-sm">{% translate "Удалить отчёт" %}</a>
+        </div>
     </article>
     {% empty %}<p class="list-empty">{% translate "Отчётов пока нет." %}</p>{% endfor %}
 </section>

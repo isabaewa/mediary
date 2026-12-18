@@ -76,5 +76,11 @@ urlpatterns = [
     # История
     path('history/', views.history_view, name='history'),
     path('history/exports/', report_views.report_exports_view, name='report_exports'),
+    path(
+        'history/exports/<int:pk>/download/',
+        report_views.report_download_view,
+        name='report_download',
+    ),
+    path('history/exports/<int:pk>/delete/', report_views.report_delete_view, name='report_delete'),
     path('history/export/pdf/', report_views.history_pdf_view, name='history_pdf'),
 ]

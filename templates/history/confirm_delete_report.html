@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<div class="row justify-content-center delete-shell">
+    <div class="col-md-5 text-center">
+        <section class="card" aria-labelledby="delete-report-title">
+            <h1 id="delete-report-title">{% translate "Удалить отчёт?" %}</h1>
+            <p>{{ report.get_kind_display }} · {{ report.generated_at|date:"d.m.Y H:i" }}</p>
+            <p>{% translate "Запись о выгрузке и сохранённый файл будут удалены из журнала." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">{% translate "Да, удалить" %}</button>
+                <a href="{% url 'report_exports' %}" class="btn btn-light">{% translate "Отмена" %}</a>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -4,10 +4,11 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
-from diary.models import HealthEntry, Medication, MedicationIntake
+from diary.models import HealthEntry, Medication, MedicationIntake, ReportSnapshot
 from diary.reports import build_history_pdf
 
 from .base import OwnedTestCase
@@ -151,3 +152,51 @@ class HistoryPdfTests(OwnedTestCase):
         self.assertEqual(list(self.client.get(journal).context['page_obj']), [export])
         self.client.force_login(get_user_model().objects.create_user(username='other_report_owner'))
         self.assertEqual(list(self.client.get(journal).context['page_obj']), [])
+
+    def test_repeat_download_serves_original_bytes_after_the_diary_changes(self):
+        entry = self.entry(self.user, self.today)
+        original = self.client.get(self.url, {'kind': 'entries'})
+        report = self.user.report_exports.get()
+        url = reverse('report_download', args=[report.pk])
+        entry.note = 'Исправлено после выгрузки'
+        entry.save(update_fields=['note'])
+
+        journal = self.client.get(reverse('report_exports'))
+        self.assertContains(journal, url)
+        with patch('diary.report_views.build_history_pdf') as build:
+            download = self.client.get(url)
+        build.assert_not_called()
+        self.assertEqual(download.content, original.content)
+        self.assertEqual(download['Content-Disposition'], original['Content-Disposition'])
+        self.assertIn('no-store', download['Cache-Control'])
+        self.assertEqual(self.user.report_exports.count(), 1)
+        self.client.force_login(get_user_model().objects.create_user(username='other_pdf_reader'))
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_legacy_export_shows_metadata_without_download(self):
+        report = self.user.report_exports.create(
+            generated_at=timezone.now(),
+            kind='entries',
+            layout='detailed',
+            record_count=0,
+        )
+        url = reverse('report_download', args=[report.pk])
+        journal = self.client.get(reverse('report_exports'))
+        self.assertContains(journal, 'Файл этой выгрузки не сохранён.')
+        self.assertNotContains(journal, url)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_only_owner_can_delete_export_by_confirmed_post(self):
+        entry = self.entry(self.user, self.today)
+        self.client.get(self.url, {'kind': 'entries'})
+        report = self.user.report_exports.get()
+        url = reverse('report_delete', args=[report.pk])
+        other = Client()
+        other.force_login(get_user_model().objects.create_user(username='other_report_deleter'))
+        self.assertEqual(other.post(url).status_code, 404)
+        self.assertContains(self.client.get(url), 'Удалить отчёт?')
+        self.assertTrue(ReportSnapshot.objects.filter(pk=report.pk).exists())
+        self.assertRedirects(self.client.post(url), reverse('report_exports'))
+        self.assertFalse(self.user.report_exports.exists())
+        self.assertFalse(ReportSnapshot.objects.filter(pk=report.pk).exists())
+        self.assertTrue(HealthEntry.objects.filter(pk=entry.pk).exists())

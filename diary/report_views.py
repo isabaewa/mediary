@@ -1,20 +1,28 @@
 """Скачивание отчёта по тем же фильтрам и правилам доступа, что и история."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import HttpResponse, HttpResponseBadRequest
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_http_methods, require_safe
 
 from .filter_forms import ReportFilterForm
 from .models import ReportExport, ReportSnapshot
 from .reports import build_history_pdf
 from .selectors import history_records_for
+
+
+def report_response(content, filename):
+    response = HttpResponse(content, content_type='application/pdf')
+    response['Content-Disposition'] = content_disposition_header(True, filename)
+    return response
 
 
 @login_required
@@ -67,16 +75,17 @@ def history_pdf_view(request):
                 observations=observations,
             )
             ReportSnapshot.objects.create(report=report, filename=filename, content=content)
-    response = HttpResponse(content, content_type='application/pdf')
-    response['Content-Disposition'] = content_disposition_header(True, filename)
-    return response
+    return report_response(content, filename)
 
 
 @login_required
 @require_safe
 @never_cache
 def report_exports_view(request):
-    page = Paginator(request.user.report_exports.all(), 20).get_page(request.GET.get('page'))
+    reports = request.user.report_exports.annotate(
+        has_snapshot=Exists(ReportSnapshot.objects.filter(report_id=OuterRef('pk')))
+    )
+    page = Paginator(reports, 20).get_page(request.GET.get('page'))
     return render(
         request,
         'history/exports.html',
@@ -85,3 +94,23 @@ def report_exports_view(request):
             'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         },
     )
+
+
+@login_required
+@require_safe
+@never_cache
+def report_download_view(request, pk):
+    snapshot = get_object_or_404(ReportSnapshot, report_id=pk, report__owner=request.user)
+    return report_response(snapshot.content, snapshot.filename)
+
+
+@login_required
+@require_http_methods(['GET', 'HEAD', 'POST'])
+@never_cache
+def report_delete_view(request, pk):
+    report = get_object_or_404(request.user.report_exports, pk=pk)
+    if request.method == 'POST':
+        report.delete()
+        messages.success(request, _('Отчёт удалён.'))
+        return redirect('report_exports')
+    return render(request, 'history/confirm_delete_report.html', {'report': report})

@@ -1724,3 +1724,21 @@ msgstr "Email confirmation is currently unavailable."
 
 msgid "Отправить письмо"
 msgstr "Send email"
+
+msgid "Скачать снова"
+msgstr "Download again"
+
+msgid "Файл этой выгрузки не сохранён."
+msgstr "This export file was not saved."
+
+msgid "Удалить отчёт"
+msgstr "Delete report"
+
+msgid "Удалить отчёт?"
+msgstr "Delete this report?"
+
+msgid "Запись о выгрузке и сохранённый файл будут удалены из журнала."
+msgstr "The export entry and its saved file will be removed from the report history."
+
+msgid "Отчёт удалён."
+msgstr "Report deleted."
