@@ -119,7 +119,7 @@ class FinishedCourseTests(OwnedTestCase):
         )
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.context['total_intakes'], 0)
-        self.assertFalse(response.context['today_intakes'])
+        self.assertFalse(response.context['planned_intakes'])
         self.assertContains(self.client.get(reverse('history')), 'Завершённый')
         self.assertTrue(MedicationIntake.objects.filter(pk=intake.pk).exists())
 
