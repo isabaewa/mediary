@@ -221,6 +221,14 @@ const scenarios = {
             'Активные курсы', 'Будущие курсы', 'Без курса', 'Завершённые курсы',
         ]);
         assert.equal(await page.locator('.medication-group').first().locator('.medication-card').count(), 2);
+        const finished = page.locator('.medication-group').last();
+        await finished.locator('summary').click();
+        await finished.locator('.medication-card').first().waitFor({state: 'hidden'});
+        await page.waitForFunction(() => Object.values(localStorage).includes('closed'));
+        await page.reload();
+        assert.equal(await finished.locator('.medication-card').first().isVisible(), false);
+        await finished.locator('summary').click();
+        await finished.locator('.medication-card').first().waitFor({state: 'visible'});
         const boxes = page.locator('[name="medications"]');
         assert.equal(await boxes.count(), 2);
         assert.equal(await boxes.first().isVisible(), false);

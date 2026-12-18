@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=20261204-course-controls">
+<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=course-groups">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
@@ -55,7 +55,7 @@
 {% endif %}
 {# Общая сетка сохраняет выбранный порядок и между регулярными и разовыми препаратами. #}
 {% if medications %}
-<form id="stop-courses" method="post" action="{% url 'medication_stop' %}?{{ request.GET.urlencode }}">
+<form id="stop-courses" method="post" action="{% url 'medication_stop' %}?{{ request.GET.urlencode }}" data-user-id="{{ user.pk }}">
     {% csrf_token %}
     {% if can_stop_courses %}
     <div class="course-bulk-actions" id="course-bulk-actions" hidden>
@@ -80,13 +80,13 @@
         {% regroup medications by list_group as medication_groups %}
         {% for group in medication_groups %}
         <section class="medication-group" aria-labelledby="medication-group-{{ forloop.counter }}">
-            <div class="medication-group-heading">
-                <h3 id="medication-group-{{ forloop.counter }}" class="medication-group-title">{{ group.grouper }}</h3>
+            <details open data-course-group="{{ group.list.0.list_group_id }}">
+                <summary><h3 id="medication-group-{{ forloop.counter }}" class="medication-group-title">{{ group.grouper }}</h3></summary>
                 {% if group.list.0.is_active_course %}
-                    {% include 'medications/course_controls.html' %}
+                    <div class="course-controls-row">{% include 'medications/course_controls.html' %}</div>
                 {% endif %}
-            </div>
-            <div class="medication-grid">{% include 'medications/cards.html' with items=group.list %}</div>
+                <div class="medication-grid">{% include 'medications/cards.html' with items=group.list %}</div>
+            </details>
         </section>
         {% endfor %}
     {% else %}
@@ -103,5 +103,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/medication-list.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/medication-list.js' %}?v=course-groups" defer></script>
 {% endblock %}

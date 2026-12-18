@@ -291,6 +291,7 @@ def medication_list_view(request):
         }
         for medication in page:
             medication.list_group = groups[medication._course_rank]
+            medication.list_group_id = medication._course_rank
     return render(
         request,
         'medications/list.html',

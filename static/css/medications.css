@@ -248,10 +248,16 @@
 }
 
 .medication-group-title {
+    display: inline;
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
     color: var(--heading, #1e293b);
+}
+
+.medication-group summary {
+    cursor: pointer;
+    margin-bottom: 12px;
 }
 
 .medication-status.is-active {
@@ -263,14 +269,6 @@
 
 .medication-card.is-unavailable {
     opacity: .4;
-}
-
-.medication-group-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
 }
 
 .course-controls-row {
@@ -307,10 +305,6 @@
 }
 
 @media (max-width: 600px) {
-    .medication-group-heading {
-        gap: 10px;
-    }
-
     .course-select-all,
     .course-manage {
         font-size: .8rem;
