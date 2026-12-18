@@ -5,8 +5,7 @@ JSON используется только для отметки планово�
 через POST/redirect/GET и остаются доступны без асинхронных запросов.
 """
 
-from calendar import Calendar
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -23,6 +22,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.decorators.vary import vary_on_headers
 
+from .calendars import month_weeks, shift_day, week_containing
 from .filter_forms import (
     HealthEntryFilterForm,
     HistoryFilterForm,
@@ -37,27 +37,28 @@ from .validators import DIARY_MIN_DATE
 
 
 # Главная и отметки приёмов
-def dashboard_calendar(user, month):
-    calendar = Calendar()
-    weeks = calendar.monthdayscalendar(month.year, month.month)
-    last_day = month.replace(day=max(weeks[-1]))
+def dashboard_calendar(user, selected_date, expanded):
+    month = selected_date.replace(day=1)
+    weeks = month_weeks(month) if expanded else [week_containing(selected_date)]
+    first_day = next(day for day in weeks[0] if day)
+    last_day = max(day for day in weeks[-1] if day)
     dates = set(
         recorded_dates(
-            HealthEntry.objects.filter(owner=user, date__range=(month, last_day)),
-            MedicationIntake.objects.filter(medication__owner=user, date__range=(month, last_day)),
+            HealthEntry.objects.filter(owner=user, date__range=(first_day, last_day)),
+            MedicationIntake.objects.filter(
+                medication__owner=user, date__range=(first_day, last_day)
+            ),
         )
     )
+    previous = shift_day(month, -1) if expanded else shift_day(selected_date, -7)
     return {
         'month': month,
-        'previous': (month - timedelta(days=1)).replace(day=1) if month > date.min else None,
-        'next': last_day + timedelta(days=1) if last_day < date.max else None,
-        'weeks': [
-            [
-                (month.replace(day=day), month.replace(day=day) in dates) if day else None
-                for day in week
-            ]
-            for week in weeks
-        ],
+        'expanded': expanded,
+        'first_day': first_day,
+        'last_day': last_day,
+        'previous': previous.replace(day=1) if expanded and previous else previous,
+        'next': shift_day(last_day, 1) if expanded else shift_day(selected_date, 7),
+        'weeks': [[(day, day in dates) if day else None for day in week] for week in weeks],
     }
 
 
@@ -67,7 +68,6 @@ def dashboard_view(request):
     today = timezone.localdate()
     try:
         selected_date = date.fromisoformat(request.GET.get('date', ''))
-        month = selected_date.replace(day=1)
     except ValueError:
         try:
             month = date.fromisoformat(request.GET.get('month', '') + '-01')
@@ -104,7 +104,11 @@ def dashboard_view(request):
 
     context = {
         'today': today,
-        'calendar': dashboard_calendar(request.user, month),
+        'calendar': dashboard_calendar(
+            request.user,
+            selected_date,
+            request.GET.get('view') == 'month' or 'month' in request.GET,
+        ),
         'selected_date': selected_date,
         'selected_entry': selected_entry,
         'can_add_entry': DIARY_MIN_DATE <= selected_date <= today,

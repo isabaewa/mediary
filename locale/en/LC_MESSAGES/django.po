@@ -1793,3 +1793,15 @@ msgstr "New course"
 
 msgid "Повторить курс"
 msgstr "Repeat course"
+
+msgid "Предыдущая неделя"
+msgstr "Previous week"
+
+msgid "Следующая неделя"
+msgstr "Next week"
+
+msgid "Показать неделю"
+msgstr "Show week"
+
+msgid "Показать месяц"
+msgstr "Show month"

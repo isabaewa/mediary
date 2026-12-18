@@ -46,3 +46,13 @@ class DashboardCalendarTests(OwnedTestCase):
         url = reverse('diary_create', query={'date': '2026-10-02'})
         self.assertContains(response, url)
         self.assertEqual(self.client.get(url).context['form'].initial['date'], date(2026, 10, 2))
+
+    def test_week_crosses_month_boundary_and_can_be_expanded(self):
+        response = self.client.get(reverse('dashboard'), {'date': '2026-10-01'})
+        calendar = response.context['calendar']
+        self.assertEqual(len(calendar['weeks']), 1)
+        self.assertEqual(calendar['first_day'], date(2026, 9, 28))
+        self.assertEqual(calendar['last_day'], date(2026, 10, 4))
+        response = self.client.get(reverse('dashboard'), {'date': '2026-10-01', 'view': 'month'})
+        self.assertGreater(len(response.context['calendar']['weeks']), 1)
+        self.assertEqual(response.context['selected_date'], date(2026, 10, 1))
