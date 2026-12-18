@@ -18,7 +18,7 @@
                 {% if report.date_to %} — {{ report.date_to|date:"d.m.Y" }}
                 {% else %} — {{ report.generated_at|date:"d.m.Y" }}{% endif %}
             </dd>
-            <dt>{% translate "Формат" %}</dt><dd>PDF · {{ report.get_layout_display }}</dd>
+            <dt>{% translate "Формат" %}</dt><dd>{{ report.get_file_format_display }}{% if report.file_format == 'pdf' %} · {{ report.get_layout_display }}{% endif %}</dd>
             <dt>{% translate "Записей" %}</dt><dd>{{ report.record_count }}</dd>
             {% if report.measurement_count %}<dt>{% translate "Измерения" %}</dt><dd>{{ report.measurement_count }}</dd>{% endif %}
             {% if report.observations %}<dt>{% translate "Наблюдения" %}</dt><dd>{{ report.observation_labels|join:", " }}</dd>{% endif %}

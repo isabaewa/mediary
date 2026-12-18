@@ -1742,3 +1742,48 @@ msgstr "The export entry and its saved file will be removed from the report hist
 
 msgid "Отчёт удалён."
 msgstr "Report deleted."
+
+msgid "Скачать Excel"
+msgstr "Download Excel"
+
+msgid "Настройки отчёта"
+msgstr "Report options"
+
+msgid "Оформление PDF"
+msgstr "PDF layout"
+
+msgid "Для Excel слишком много строк. Выберите более короткий период."
+msgstr "The workbook has too many rows. Choose a shorter period."
+
+msgid "Событий стула"
+msgstr "Bowel movements"
+
+msgid "Динамика веса"
+msgstr "Weight trend"
+
+msgid "Параметры отчёта"
+msgstr "Report details"
+
+msgid "Раздел"
+msgstr "Section"
+
+msgid "Продолжение текста"
+msgstr "Continued text"
+
+msgid "Лист"
+msgstr "Sheet"
+
+msgid "Строка"
+msgstr "Row"
+
+msgid "Столбец"
+msgstr "Column"
+
+msgid "Фрагмент"
+msgstr "Part"
+
+msgid "Текст"
+msgstr "Text"
+
+msgid "Причина"
+msgstr "Reason"

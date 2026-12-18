@@ -631,11 +631,13 @@ def history_view(request):
         tabs[name] = reverse('history') + '?' + tab_params.urlencode()
     export_params = params.copy()
     export_params.pop('page', None)
+    export_query = export_params.urlencode()
     context = {
         'filter_form': form,
         'kind': kind,
         'history_tabs': tabs,
-        'export_url': reverse('history_pdf') + '?' + export_params.urlencode(),
+        'export_url': reverse('history_pdf') + '?' + export_query,
+        'xlsx_export_url': reverse('history_xlsx') + '?' + export_query,
         'export_form': ReportFilterForm(form.cleaned_data) if valid else None,
         'page_obj': page,
         'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),

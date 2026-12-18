@@ -17,10 +17,16 @@ from .filter_forms import ReportFilterForm
 from .models import ReportExport, ReportSnapshot
 from .reports import build_history_pdf
 from .selectors import history_records_for
+from .xlsx_reports import TooManyReportRows, build_history_xlsx
+
+REPORT_CONTENT_TYPES = {
+    ReportExport.FileFormat.PDF: 'application/pdf',
+    ReportExport.FileFormat.XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
 
 
-def report_response(content, filename):
-    response = HttpResponse(content, content_type='application/pdf')
+def report_response(content, filename, file_format):
+    response = HttpResponse(content, content_type=REPORT_CONTENT_TYPES[file_format])
     response['Content-Disposition'] = content_disposition_header(True, filename)
     return response
 
@@ -28,9 +34,11 @@ def report_response(content, filename):
 @login_required
 @require_safe
 @never_cache
-def history_pdf_view(request):
+def history_export_view(request, file_format=ReportExport.FileFormat.PDF):
     params = request.GET.copy()
     params.setdefault('kind', 'intakes')
+    if file_format == ReportExport.FileFormat.XLSX:
+        params['layout'] = ReportExport.Layout.TABLE
     form = ReportFilterForm(params)
     if not form.is_valid():
         return HttpResponseBadRequest(_('Проверьте параметры поиска и периода.'))
@@ -46,9 +54,17 @@ def history_pdf_view(request):
         if filters['date_to']:
             measurements = measurements.filter(date__lte=filters['date_to'])
         filters['measurements'] = list(measurements)
-    content = build_history_pdf(request.user, records, filters)
+    if file_format == ReportExport.FileFormat.XLSX:
+        try:
+            content = build_history_xlsx(request.user, records, filters)
+        except TooManyReportRows:
+            return HttpResponseBadRequest(
+                _('Для Excel слишком много строк. Выберите более короткий период.')
+            )
+    else:
+        content = build_history_pdf(request.user, records, filters)
     section = _('дневник самочувствия') if filters['kind'] == 'entries' else _('записи приёмов')
-    filename = f'{request.user.get_username()} - {section}.pdf'
+    filename = f'{request.user.get_username()} - {section}.{file_format}'
     if request.method == 'GET':
         measurements = filters.get('measurements', ())
         observations = []
@@ -67,6 +83,7 @@ def history_pdf_view(request):
                 generated_at=filters['generated_at'],
                 kind=filters['kind'],
                 layout=filters['layout'],
+                file_format=file_format,
                 date_from=filters['date_from'],
                 date_to=filters['date_to'],
                 query=filters['q'],
@@ -75,7 +92,7 @@ def history_pdf_view(request):
                 observations=observations,
             )
             ReportSnapshot.objects.create(report=report, filename=filename, content=content)
-    return report_response(content, filename)
+    return report_response(content, filename, file_format)
 
 
 @login_required
@@ -100,8 +117,10 @@ def report_exports_view(request):
 @require_safe
 @never_cache
 def report_download_view(request, pk):
-    snapshot = get_object_or_404(ReportSnapshot, report_id=pk, report__owner=request.user)
-    return report_response(snapshot.content, snapshot.filename)
+    snapshot = get_object_or_404(
+        ReportSnapshot.objects.select_related('report'), report_id=pk, report__owner=request.user
+    )
+    return report_response(snapshot.content, snapshot.filename, snapshot.report.file_format)
 
 
 @login_required

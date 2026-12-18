@@ -20,19 +20,22 @@
     </div>
 </form>
 <div class="history-export-actions">
-    {% if export_form %}<a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>{% endif %}
+    {% if export_form %}
+    <a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>
+    <a href="{{ xlsx_export_url }}" class="btn btn-light btn-sm">{% translate "Скачать Excel" %}</a>
+    {% endif %}
     <a href="{% url 'report_exports' %}" class="btn btn-light btn-sm">{% translate "История отчётов" %}</a>
 </div>
 {% if export_form %}
 <details class="history-export">
-    <summary>{% translate "Настройки PDF" %}</summary>
+    <summary>{% translate "Настройки отчёта" %}</summary>
     <form method="get" action="{% url 'history_pdf' %}">
         <input type="hidden" name="kind" value="{{ kind }}">
         <input type="hidden" name="q" value="{{ filter_form.q.value|default_if_none:'' }}">
         <input type="hidden" name="date_from" value="{{ filter_form.date_from.value|default_if_none:'' }}">
         <input type="hidden" name="date_to" value="{{ filter_form.date_to.value|default_if_none:'' }}">
         <div class="filter-field">
-            <label for="{{ export_form.layout.id_for_label }}">{{ export_form.layout.label }}</label>
+            <label for="{{ export_form.layout.id_for_label }}">{% translate "Оформление PDF" %}</label>
             {{ export_form.layout }}
         </div>
         <div class="filter-field">
@@ -40,6 +43,7 @@
             {{ export_form.period }}
         </div>
         <button type="submit" class="btn btn-light btn-sm">{% translate "Скачать PDF" %}</button>
+        <button type="submit" class="btn btn-light btn-sm" formaction="{% url 'history_xlsx' %}">{% translate "Скачать Excel" %}</button>
     </form>
 </details>
 {% endif %}

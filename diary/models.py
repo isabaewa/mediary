@@ -355,6 +355,10 @@ class ReportExport(models.Model):
         DETAILED = 'detailed', _('Подробное')
         TABLE = 'table', _('Таблица')
 
+    class FileFormat(models.TextChoices):
+        PDF = 'pdf', 'PDF'
+        XLSX = 'xlsx', 'Excel'
+
     class Observation(models.TextChoices):
         SLEEP = 'sleep', _('Сон')
         BOWEL = 'bowel', _('Стул')
@@ -367,6 +371,7 @@ class ReportExport(models.Model):
     generated_at = models.DateTimeField()
     kind = models.CharField(max_length=7, choices=Kind.choices)
     layout = models.CharField(max_length=8, choices=Layout.choices)
+    file_format = models.CharField(max_length=4, choices=FileFormat.choices, default=FileFormat.PDF)
     date_from = models.DateField(null=True, blank=True)
     date_to = models.DateField(null=True, blank=True)
     query = models.CharField(max_length=200, blank=True)

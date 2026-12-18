@@ -3,13 +3,17 @@
 from django.utils.formats import number_format
 
 
-def weight_trend(measurements):
+def daily_weights(measurements):
     # Измерения отсортированы от новых к старым. Для графика берём последнее за день.
     daily = {}
     for measurement in measurements:
         if measurement.weight_kg is not None:
             daily.setdefault(measurement.date, measurement.weight_kg)
-    daily = sorted(daily.items())
+    return sorted(daily.items())
+
+
+def weight_trend(measurements):
+    daily = daily_weights(measurements)
     if not daily:
         return {'points': []}
 

@@ -627,6 +627,22 @@ await page.locator('#id_name').fill('Незаполненная форма');
             page.getByRole('link',{name:'Download PDF',exact:true}).click(),
         ]);
         assert.ok(download.suggestedFilename().endsWith(' - dose records.pdf'));
+        await page.getByText('Report options', {exact: true}).click();
+        await page.getByLabel('Period', {exact: true}).selectOption('all');
+        const [excel] = await Promise.all([
+            page.waitForEvent('download'),
+            page.getByRole('button', {name: 'Download Excel', exact: true}).click(),
+        ]);
+        assert.ok(excel.suggestedFilename().endsWith(' - dose records.xlsx'));
+        await page.getByRole('link', {name: 'Report history', exact: true}).click();
+        const excelReport = page.locator('.history-record').filter({
+            has: page.getByText('Excel', {exact: true}),
+        });
+        const [repeat] = await Promise.all([
+            page.waitForEvent('download'),
+            excelReport.getByRole('link', {name: 'Download again', exact: true}).click(),
+        ]);
+        assert.deepEqual(fs.readFileSync(await repeat.path()), fs.readFileSync(await excel.path()));
         await page.goto(root + '/manage/');
         assert.equal(await page.getByRole('heading', {name:'Site management',exact:true}).count(), 1);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

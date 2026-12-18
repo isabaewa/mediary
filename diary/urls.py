@@ -82,5 +82,11 @@ urlpatterns = [
         name='report_download',
     ),
     path('history/exports/<int:pk>/delete/', report_views.report_delete_view, name='report_delete'),
-    path('history/export/pdf/', report_views.history_pdf_view, name='history_pdf'),
+    path('history/export/pdf/', report_views.history_export_view, name='history_pdf'),
+    path(
+        'history/export/xlsx/',
+        report_views.history_export_view,
+        {'file_format': 'xlsx'},
+        name='history_xlsx',
+    ),
 ]
