@@ -370,8 +370,14 @@ def medication_detail_view(request, pk):
 
 
 @login_required
-def medication_create_view(request):
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def medication_create_view(request, repeat_pk=None):
     """Добавление лекарства"""
+    source = None
+    if repeat_pk is not None:
+        source = get_object_or_404(Medication, pk=repeat_pk, owner=request.user)
+        if not source.can_repeat_course:
+            raise Http404
     if request.method == 'POST':
         form = MedicationForm(request.POST)
         if form.is_valid():
@@ -385,15 +391,21 @@ def medication_create_view(request):
             )
             return redirect('medication_list')
     else:
-        today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
-        form = MedicationForm(initial={'start_date': today_str})
+        initial = {'start_date': timezone.localdate().isoformat()}
+        if source:
+            for field in ('name', 'purpose', 'dosage', 'frequency', 'daily_doses'):
+                initial[field] = getattr(source, field)
+            initial.update(
+                {f'dose_time_{n}': value for n, value in enumerate(source.scheduled_times, 1)}
+            )
+        form = MedicationForm(initial=initial)
     return render(
         request,
         'form.html',
         {
             'form': form,
             'form_kind': 'medication',
-            'title': _('Добавление препарата'),
+            'title': _('Новый курс') if source else _('Добавление препарата'),
         },
     )
 

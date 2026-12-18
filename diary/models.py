@@ -94,6 +94,12 @@ class Medication(models.Model):
         )
 
     @property
+    def can_repeat_course(self):
+        return not self.as_needed and (
+            self.stopped_on is not None or self.end_date < timezone.localdate()
+        )
+
+    @property
     def course_status(self):
         if self.as_needed:
             return _('По необходимости')

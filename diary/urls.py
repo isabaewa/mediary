@@ -63,6 +63,11 @@ urlpatterns = [
     path('medications/stop/', views.medication_stop_view, name='medication_stop'),
     path('medications/<int:pk>/', views.medication_detail_view, name='medication_detail'),
     path('medications/<int:pk>/edit/', views.medication_update_view, name='medication_update'),
+    path(
+        'medications/<int:repeat_pk>/repeat/',
+        views.medication_create_view,
+        name='medication_repeat',
+    ),
     path('medications/<int:pk>/delete/', views.medication_delete_view, name='medication_delete'),
     path('medications/<int:pk>/take/', views.record_as_needed_view, name='record_as_needed'),
     # Изменение статуса выполняется только POST; один URL поддерживает HTML и JSON.

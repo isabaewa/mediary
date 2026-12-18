@@ -1787,3 +1787,9 @@ msgstr "Text"
 
 msgid "Причина"
 msgstr "Reason"
+
+msgid "Новый курс"
+msgstr "New course"
+
+msgid "Повторить курс"
+msgstr "Repeat course"
