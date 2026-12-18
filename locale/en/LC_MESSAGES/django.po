@@ -1641,8 +1641,8 @@ msgstr "Send reset link"
 msgid "Проверьте почту"
 msgstr "Check your inbox"
 
-msgid "Если этот адрес связан с аккаунтом, мы отправим письмо со ссылкой для сброса пароля."
-msgstr "If this address is linked to an account, we will send a password reset link."
+msgid "Если этот адрес подтверждён в Mediary, мы отправим письмо со ссылкой для сброса пароля."
+msgstr "If this address is confirmed in Mediary, we will send a password reset link."
 
 msgid "Проверьте также папку «Спам»."
 msgstr "Check your spam folder as well."
@@ -1679,3 +1679,48 @@ msgstr "Used to reset your password."
 
 msgid "Отправка писем для сброса пароля пока недоступна."
 msgstr "Password reset email is currently unavailable."
+
+msgid "После подтверждения адрес можно использовать для восстановления пароля."
+msgstr "After confirmation, you can use this address to reset your password."
+
+msgid "Письмо для подтверждения адреса отправлено."
+msgstr "Confirmation email sent."
+
+msgid "Не удалось отправить письмо. Попробуйте ещё раз."
+msgstr "Could not send the email. Please try again."
+
+msgid "Адрес электронной почты подтверждён."
+msgstr "Email address confirmed."
+
+msgid "Войдите в свой аккаунт Mediary и откройте ссылку, чтобы подтвердить адрес электронной почты."
+msgstr "Sign in to your Mediary account and open the link to confirm your email address."
+
+msgid "Ссылка действует один час. Если вы не запрашивали подтверждение, пропустите это письмо."
+msgstr "The link is valid for one hour. If you did not request confirmation, ignore this email."
+
+msgid "Подтверждение адреса в Mediary"
+msgstr "Mediary email confirmation"
+
+msgid "Подтверждение адреса"
+msgstr "Email confirmation"
+
+msgid "Подтвердите адрес, чтобы использовать его для восстановления доступа к аккаунту."
+msgstr "Confirm this email address to use it for account recovery."
+
+msgid "Подтвердить адрес"
+msgstr "Confirm email address"
+
+msgid "Эта ссылка недействительна для текущего аккаунта. Новое письмо можно запросить в личном кабинете."
+msgstr "This link is invalid for the current account. You can request a new email from your account settings."
+
+msgid "Ожидает подтверждения"
+msgstr "Awaiting confirmation"
+
+msgid "Адрес для восстановления"
+msgstr "Recovery email"
+
+msgid "Отправка писем для подтверждения пока недоступна."
+msgstr "Email confirmation is currently unavailable."
+
+msgid "Отправить письмо"
+msgstr "Send email"

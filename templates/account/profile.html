@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261210-admin">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=email-confirmation">
 {% endblock %}
 {% block content %}
 <header class="profile-heading">
@@ -45,6 +45,28 @@
                 <a class="profile-cancel" href="{% url 'profile' %}">{% translate "Отмена" %}</a>
             </div>
         </form>
+        {% if email_to_confirm or email_confirmed %}
+        <section class="profile-security profile-email" aria-labelledby="profile-email-title">
+            <div>
+                <h3 id="profile-email-title">{% translate "Подтверждение адреса" %}</h3>
+                {% if email_to_confirm %}
+                    <p class="profile-help">{% translate "Ожидает подтверждения" %} · {{ email_to_confirm }}</p>
+                {% endif %}
+                {% if email_confirmed %}
+                    <p class="profile-help">{% translate "Адрес для восстановления" %} · {{ user.email }}</p>
+                {% endif %}
+                {% if email_to_confirm and not account_email_enabled %}
+                    <p class="profile-help">{% translate "Отправка писем для подтверждения пока недоступна." %}</p>
+                {% endif %}
+            </div>
+            {% if email_to_confirm and account_email_enabled %}
+            <form action="{% url 'email_verification_send' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-light">{% translate "Отправить письмо" %}</button>
+            </form>
+            {% endif %}
+        </section>
+        {% endif %}
         <div class="profile-security">
             <a class="btn btn-light" href="{% url 'diary_preferences' %}">{% translate "Настройки дневника" %}</a>
         </div>

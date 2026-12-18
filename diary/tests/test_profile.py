@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import Client
+from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -12,6 +12,9 @@ from diary.models import HealthEntry, Medication, MedicationIntake
 from .base import OwnedTestCase
 
 
+@override_settings(
+    MAILERS={'default': {'BACKEND': 'django.core.mail.backends.locmem.EmailBackend'}}
+)
 class ProfileTests(OwnedTestCase):
     def data(self, **changes):
         return {
@@ -60,7 +63,8 @@ class ProfileTests(OwnedTestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.username, 'updated_test_user')
         self.assertEqual(self.user.first_name, 'Анна')
-        self.assertEqual(self.user.email, 'profile@example.test')
+        self.assertEqual(self.user.email, '')
+        self.assertEqual(self.user.email_verification.pending_email, 'profile@example.test')
         self.assertEqual(self.user.password, password_hash)
         self.assertEqual(self.client.session['_auth_user_id'], str(self.user.pk))
 

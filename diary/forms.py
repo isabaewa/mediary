@@ -2,10 +2,11 @@
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from .email_verification import is_email_confirmed
 from .models import BodyMeasurement, BowelEvent, DiaryPreferences, HealthEntry, Medication
 from .validators import DIARY_MIN_DATE, validate_diary_date
 
@@ -437,23 +438,34 @@ class SignInForm(AuthenticationForm):
     remember_me = forms.BooleanField(required=False, label=_('Запомнить меня на 14 дней'))
 
 
+class AccountPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        return (user for user in super().get_users(email) if is_email_confirmed(user))
+
+
 class ProfileForm(forms.ModelForm):
     """Редактируем только разрешённые поля текущего аккаунта, без прав и пароля."""
 
+    email = forms.EmailField(
+        label=_('Электронная почта'),
+        max_length=254,
+        required=False,
+        help_text=_('После подтверждения адрес можно использовать для восстановления пароля.'),
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
+    )
+
     class Meta:
         model = get_user_model()
-        fields = ['first_name', 'last_name', 'username', 'email']
+        fields = ['first_name', 'last_name', 'username']
         labels = {
             'username': _('Логин'),
             'first_name': _('Имя'),
             'last_name': _('Фамилия'),
-            'email': _('Электронная почта'),
         }
         help_texts = {
             'username': _('Используется для входа в аккаунт.'),
             'first_name': '',
             'last_name': '',
-            'email': _('Используется для восстановления пароля.'),
         }
         widgets = {
             'username': forms.TextInput(
@@ -465,7 +477,6 @@ class ProfileForm(forms.ModelForm):
             'last_name': forms.TextInput(
                 attrs={'class': 'form-control', 'autocomplete': 'family-name'}
             ),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
         }
 
 

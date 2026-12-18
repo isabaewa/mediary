@@ -129,7 +129,9 @@ const scenarios = {
         await Promise.all([page.waitForEvent('load'), form.locator('[type="submit"]').click()]);
         assert.equal(await page.locator('#profile-name').innerText(), 'Анна Тестовая');
         assert.equal(await form.locator('[name="username"]').inputValue(), 'updated_browser_user');
-        assert.match(await page.locator('.toast-msg').innerText(), /Данные профиля сохранены/);
+        await page.locator('.toast-msg').filter({hasText: 'Данные профиля сохранены'}).waitFor();
+        await page.getByText('Ожидает подтверждения', {exact: false}).waitFor();
+        assert.equal(await page.getByRole('button', {name: 'Отправить письмо'}).isVisible(), true);
         await Promise.all([
             page.waitForURL(root + '/accounts/password/change/'),
             page.getByRole('link', {name: 'Сменить пароль', exact: true}).click(),
@@ -152,6 +154,17 @@ const scenarios = {
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         }
         await page.setViewportSize(originalViewport);
+    },
+    async emailConfirmation(page) {
+        await page.goto(config.MEDIARY_TEST_CONFIRMATION_URL);
+        assert.equal(new URL(page.url()).pathname, '/accounts/email/confirm/');
+        await Promise.all([
+            page.waitForURL(root + '/accounts/profile/'),
+            page.getByRole('button', {name: 'Подтвердить адрес', exact: true}).click(),
+        ]);
+        const status = page.getByText('Адрес для восстановления · profile@example.test', {exact: true});
+        await status.waitFor();
+        assert.equal(await page.getByRole('button', {name: 'Отправить письмо'}).count(), 0);
     },
     async medicationList(page) {
         await page.goto(root + '/medications/');

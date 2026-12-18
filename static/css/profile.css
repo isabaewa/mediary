@@ -122,6 +122,11 @@
     font-size: .85rem;
 }
 
+.profile-email > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .profile-summary h2 {
     margin-bottom: 16px;
     font-size: 1rem;

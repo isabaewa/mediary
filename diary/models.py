@@ -273,6 +273,23 @@ class DiaryPreferences(models.Model):
     show_bowel = models.BooleanField(default=False, verbose_name=_('Наблюдение за стулом'))
 
 
+class EmailVerification(models.Model):
+    """Адрес восстановления и данные последней ссылки подтверждения."""
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='email_verification'
+    )
+    confirmed_email = models.EmailField(blank=True)
+    pending_email = models.EmailField(blank=True)
+    token_digest = models.CharField(max_length=64, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    def clear_request(self):
+        self.pending_email = ''
+        self.token_digest = ''
+        self.expires_at = None
+
+
 class BowelEvent(models.Model):
     entry = models.ForeignKey(HealthEntry, on_delete=models.CASCADE, related_name='bowel_events')
     time = models.TimeField(null=True, blank=True, verbose_name=_('Время события'))

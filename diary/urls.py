@@ -2,7 +2,6 @@
 
 from django.contrib.auth.views import (
     PasswordResetCompleteView,
-    PasswordResetConfirmView,
     PasswordResetDoneView,
 )
 from django.urls import path
@@ -28,7 +27,7 @@ urlpatterns = [
     ),
     path(
         'accounts/password/reset/confirm/<uidb64>/<token>/',
-        PasswordResetConfirmView.as_view(),
+        auth_views.AccountPasswordResetConfirmView.as_view(),
         name='password_reset_confirm',
     ),
     path(
@@ -40,6 +39,17 @@ urlpatterns = [
     path('accounts/signup/', auth_views.signup_view, name='signup'),
     path('accounts/logout/', auth_views.signout_view, name='logout'),
     path('accounts/profile/', auth_views.profile_view, name='profile'),
+    path(
+        'accounts/email/send/',
+        auth_views.email_verification_send_view,
+        name='email_verification_send',
+    ),
+    path(
+        'accounts/email/confirm/<slug:token>/',
+        auth_views.email_confirmation_link_view,
+        name='email_confirm',
+    ),
+    path('accounts/email/confirm/', auth_views.email_confirm_view, name='email_confirm_submit'),
     path('accounts/activity/', auth_views.activity_view, name='activity'),
     path('accounts/measurements/', auth_views.measurements_view, name='measurements'),
     path('accounts/diary/', auth_views.diary_preferences_view, name='diary_preferences'),

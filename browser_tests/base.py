@@ -71,7 +71,7 @@ class BrowserCase(StaticLiveServerTestCase):
             pain_intensity=3,
         )
 
-    def run_browser(self, scenario):
+    def run_browser(self, scenario, *, parameters=None):
         """Передать тестовую сессию процессу, не сохраняя cookie в файлы или логи."""
         env = os.environ.copy()
         now = timezone.localtime()
@@ -90,6 +90,8 @@ class BrowserCase(StaticLiveServerTestCase):
                 'MEDIARY_TEST_TIME_MAX': (now + timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M'),
             }
         )
+        if parameters:
+            env.update(parameters)
         result = subprocess.run(
             [self.node, str(ROOT / 'browser_tests' / 'components.cjs'), scenario],
             cwd=ROOT,

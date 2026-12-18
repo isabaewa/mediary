@@ -2,47 +2,114 @@
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetView
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+)
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from .forms import BodyMeasurementForm, DiaryPreferencesForm, ProfileForm, SignInForm, SignUpForm
+from .email_verification import (
+    deliver_verification,
+    is_email_confirmed,
+    issue_verification,
+    valid_verification,
+)
+from .forms import (
+    AccountPasswordResetForm,
+    BodyMeasurementForm,
+    DiaryPreferencesForm,
+    ProfileForm,
+    SignInForm,
+    SignUpForm,
+)
 from .measurements import weight_trend
-from .models import DiaryPreferences
+from .models import DiaryPreferences, EmailVerification
 from .selectors import account_summary_for, activity_by_date, activity_streak_for
+
+EMAIL_CONFIRMATION_SESSION_KEY = 'email_confirmation_token'
+
+
+def save_profile_email(user, verification, address):
+    """Сохранить новый адрес как ожидающий подтверждения."""
+    if address == (verification.pending_email or user.email):
+        return None
+    verification.clear_request()
+    if not address:
+        user.email = ''
+        verification.confirmed_email = ''
+    elif address != user.email:
+        verification.pending_email = address
+        if settings.ACCOUNT_EMAIL_ENABLED:
+            return issue_verification(user, verification)
+    verification.save()
+    return None
+
+
+def send_confirmation(request, delivery):
+    path, destination = delivery
+    if deliver_verification(request.user.pk, request.build_absolute_uri(path), destination):
+        messages.success(request, _('Письмо для подтверждения адреса отправлено.'))
+    else:
+        messages.error(request, _('Не удалось отправить письмо. Попробуйте ещё раз.'))
 
 
 @login_required
+@never_cache
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def profile_view(request):
     """Кабинет без id в URL: форма всегда привязана к request.user."""
-    form = ProfileForm(
-        request.POST if request.method == 'POST' else None,
-        instance=request.user,
-    )
     if request.method == 'POST':
-        if form.is_valid():
-            form.save()
+        delivery = None
+        with transaction.atomic():
+            user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            verification = getattr(user, 'email_verification', None) or EmailVerification(
+                owner=user
+            )
+            form = ProfileForm(
+                request.POST,
+                instance=user,
+                initial={'email': verification.pending_email or user.email},
+            )
+            if form.is_valid():
+                user = form.save(commit=False)
+                delivery = save_profile_email(user, verification, form.cleaned_data['email'])
+                user.save(update_fields=[*ProfileForm.Meta.fields, 'email'])
+        if not form.errors:
             messages.success(request, _('Данные профиля сохранены.'))
+            if delivery:
+                send_confirmation(request, delivery)
             return redirect('profile')
-        # ModelForm меняет instance при проверке; шапка должна показывать сохранённые данные.
-        request.user.refresh_from_db()
+    else:
+        verification = getattr(request.user, 'email_verification', None) or EmailVerification()
+        form = ProfileForm(
+            instance=request.user,
+            initial={'email': verification.pending_email or request.user.email},
+        )
     measurements = request.user.body_measurements.all()
     counts = activity_by_date(request.user)
+    email_confirmed = is_email_confirmed(request.user)
     return render(
         request,
         'account/profile.html',
         {
             'form': form,
             'summary': account_summary_for(request.user),
+            'email_to_confirm': verification.pending_email
+            or ('' if email_confirmed else request.user.email),
+            'email_confirmed': email_confirmed,
+            'account_email_enabled': settings.ACCOUNT_EMAIL_ENABLED,
             'active_days': len(counts),
             'activity_records': counts.total(),
             'streak': activity_streak_for(request.user),
@@ -50,6 +117,62 @@ def profile_view(request):
             'latest_height': measurements.filter(height_cm__isnull=False).first(),
         },
     )
+
+
+@login_required
+@require_POST
+def email_verification_send_view(request):
+    if not settings.ACCOUNT_EMAIL_ENABLED:
+        return redirect('profile')
+    with transaction.atomic():
+        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        verification = getattr(user, 'email_verification', None) or EmailVerification(owner=user)
+        if not verification.pending_email:
+            if not user.email or is_email_confirmed(user):
+                return redirect('profile')
+            verification.pending_email = user.email
+        delivery = issue_verification(user, verification)
+    send_confirmation(request, delivery)
+    return redirect('profile')
+
+
+@never_cache
+@login_required
+@require_safe
+def email_confirmation_link_view(request, token):
+    if not valid_verification(request.user, token):
+        return render(request, 'account/email_confirm.html', {'validlink': False})
+    if request.method == 'GET':
+        request.session[EMAIL_CONFIRMATION_SESSION_KEY] = token
+    response = redirect('email_confirm_submit')
+    response['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
+@never_cache
+@login_required
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def email_confirm_view(request):
+    token = request.session.get(EMAIL_CONFIRMATION_SESSION_KEY)
+    if not token:
+        return render(request, 'account/email_confirm.html', {'validlink': False})
+    if request.method == 'POST':
+        with transaction.atomic():
+            user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            verification = valid_verification(user, token)
+            if verification:
+                user.email = verification.pending_email
+                user.save(update_fields=['email'])
+                verification.confirmed_email = user.email
+                verification.clear_request()
+                verification.save()
+        if verification:
+            request.session.pop(EMAIL_CONFIRMATION_SESSION_KEY, None)
+            messages.success(request, _('Адрес электронной почты подтверждён.'))
+            return redirect('profile')
+    else:
+        verification = valid_verification(request.user, token)
+    return render(request, 'account/email_confirm.html', {'validlink': bool(verification)})
 
 
 @login_required
@@ -125,11 +248,26 @@ class ProfilePasswordChangeView(SuccessMessageMixin, PasswordChangeView):
 
 class AccountPasswordResetView(PasswordResetView):
     email_template_name = 'registration/password_reset_email.txt'
+    form_class = AccountPasswordResetForm
 
     def dispatch(self, request, *args, **kwargs):
-        if not settings.PASSWORD_RESET_EMAIL_ENABLED:
+        if not settings.ACCOUNT_EMAIL_ENABLED:
             return render(request, self.template_name, {'email_unavailable': True}, status=503)
         return super().dispatch(request, *args, **kwargs)
+
+
+class AccountPasswordResetConfirmView(PasswordResetConfirmView):
+    @transaction.atomic
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_user(self, uidb64):
+        user = super().get_user(uidb64)
+        if user and self.request.method == 'POST':
+            user = get_user_model().objects.select_for_update().filter(pk=user.pk).first()
+        if user and user.is_active and user.has_usable_password() and is_email_confirmed(user):
+            return user
+        return None
 
 
 class SignInView(LoginView):
