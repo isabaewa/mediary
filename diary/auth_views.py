@@ -1,5 +1,7 @@
 """Личный кабинет, вход, регистрация и управление сессией Django Authentication."""
 
+from datetime import date
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout
@@ -20,6 +22,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from .calendars import month_weeks, shift_day
 from .email_verification import (
     deliver_verification,
     is_email_confirmed,
@@ -193,12 +196,28 @@ def diary_preferences_view(request):
 @never_cache
 @require_http_methods(['GET', 'HEAD'])
 def activity_view(request):
+    today = timezone.localdate()
+    current_month = today.replace(day=1)
+    try:
+        month = min(date.fromisoformat(request.GET.get('month', '') + '-01'), current_month)
+    except ValueError:
+        month = current_month
+    weeks = month_weeks(month)
+    last_day = max(day for day in weeks[-1] if day)
+    previous_month = shift_day(month, -1)
     counts = activity_by_date(request.user)
     page = Paginator(sorted(counts.items(), reverse=True), 31).get_page(request.GET.get('page'))
     return render(
         request,
         'account/activity.html',
         {
+            'activity_month': month,
+            'activity_weeks': [
+                [(day, counts[day]) if day else None for day in week] for week in weeks
+            ],
+            'previous_month': previous_month,
+            'next_month': shift_day(last_day, 1) if month < current_month else None,
+            'today': today,
             'active_days': len(counts),
             'activity_records': counts.total(),
             'streak': activity_streak_for(request.user),

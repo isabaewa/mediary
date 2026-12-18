@@ -1826,3 +1826,9 @@ msgstr "No doses are scheduled for this day."
 
 msgid "Другие отмеченные приёмы"
 msgstr "Other recorded doses"
+
+msgid "Календарь активности"
+msgstr "Activity calendar"
+
+msgid "Записи по дням"
+msgstr "Records by day"

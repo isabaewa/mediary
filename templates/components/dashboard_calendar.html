@@ -1,5 +1,5 @@
 {% load i18n %}
-<section class="dashboard-calendar" aria-labelledby="dashboard-calendar-title">
+<section class="calendar-grid" aria-labelledby="dashboard-calendar-title">
     <div class="calendar-heading">
         {% if calendar.previous %}
             {% if calendar.expanded %}<a href="?month={{ calendar.previous|date:'Y-m' }}" aria-label="{% translate 'Предыдущий месяц' %}">‹</a>
@@ -15,12 +15,7 @@
         {% else %}<span></span>{% endif %}
     </div>
     <table aria-labelledby="dashboard-calendar-title">
-        <thead><tr>
-            <th scope="col">{% translate "Пн" %}</th><th scope="col">{% translate "Вт" %}</th>
-            <th scope="col">{% translate "Ср" %}</th><th scope="col">{% translate "Чт" %}</th>
-            <th scope="col">{% translate "Пт" %}</th><th scope="col">{% translate "Сб" %}</th>
-            <th scope="col">{% translate "Вс" %}</th>
-        </tr></thead>
+        {% include 'components/calendar_weekdays.html' %}
         <tbody>
             {% for week in calendar.weeks %}
             <tr>

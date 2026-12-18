@@ -95,3 +95,19 @@ class ActivityTests(OwnedTestCase):
         self.assertEqual(self.client.get(reverse('activity')).context['streak']['current'], 1)
         self.client.post(toggle, {'taken': 'false'})
         self.assertEqual(self.client.get(reverse('activity')).context['streak']['current'], 0)
+
+    def test_activity_calendar_uses_the_requested_month_and_counts_only_own_records(self):
+        current_month = timezone.localdate().replace(day=1)
+        day = current_month - timedelta(days=1)
+        measurement = BodyMeasurement.objects.create(owner=self.user, date=day, weight_kg='70')
+        other = get_user_model().objects.create_user(username='other_calendar')
+        BodyMeasurement.objects.create(owner=other, date=day, weight_kg='90')
+        response = self.client.get(reverse('activity'), {'month': day.strftime('%Y-%m')})
+        marked = {
+            cell[0]: cell[1]
+            for week in response.context['activity_weeks']
+            for cell in week
+            if cell and cell[1]
+        }
+        self.assertEqual(marked, {measurement.date: 1})
+        self.assertEqual(response.context['next_month'], current_month)

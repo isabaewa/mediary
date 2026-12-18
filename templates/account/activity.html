@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calendars.css' %}">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
@@ -9,8 +10,34 @@
     <h1 id="activity-heading">{% translate "Активность" %}</h1>
     <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
     <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+    <section class="calendar-grid" aria-labelledby="activity-calendar-title">
+        <h2 id="activity-calendar-title">{% translate "Календарь активности" %}</h2>
+        <div class="calendar-heading">
+            {% if previous_month %}<a href="?month={{ previous_month|date:'Y-m' }}" aria-label="{% translate 'Предыдущий месяц' %}">‹</a>{% else %}<span></span>{% endif %}
+            <h3 id="activity-month-title">{{ activity_month|date:"F Y" }}</h3>
+            {% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}" aria-label="{% translate 'Следующий месяц' %}">›</a>{% else %}<span></span>{% endif %}
+        </div>
+        <table aria-labelledby="activity-calendar-title activity-month-title">
+            {% include 'components/calendar_weekdays.html' %}
+            <tbody>
+                {% for week in activity_weeks %}
+                <tr>
+                    {% for cell in week %}
+                    <td>{% if cell %}
+                        <div class="calendar-day{% if cell.1 %} activity-calendar-day{% endif %}"{% if cell.0 == today %} aria-current="date"{% endif %}>
+                            <time datetime="{{ cell.0|date:'Y-m-d' }}">{{ cell.0.day }}</time>
+                            {% if cell.1 %}<small><span class="calendar-sr-only">{% translate "Записей" %} </span>{{ cell.1 }}</small>{% endif %}
+                        </div>
+                    {% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <h2 id="activity-days-heading">{% translate "Записи по дням" %}</h2>
     {% if page_obj.object_list %}
-    <table aria-labelledby="activity-heading">
+    <table aria-labelledby="activity-days-heading">
         <thead><tr>
             <th scope="col">{% translate "Дата" %}</th>
             <th scope="col">{% translate "Записей" %}</th>
