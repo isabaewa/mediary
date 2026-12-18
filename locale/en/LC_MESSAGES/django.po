@@ -1805,3 +1805,24 @@ msgstr "Show week"
 
 msgid "Показать месяц"
 msgstr "Show month"
+
+msgid "Будущий приём можно отметить в день приёма."
+msgstr "A future dose can be marked on its scheduled day."
+
+msgid "Приёмы лекарств"
+msgstr "Medication doses"
+
+msgid "Все приёмы за этот день отмечены"
+msgstr "All doses for this day have been marked"
+
+msgid "Приёмы лекарств за выбранный день"
+msgstr "Medication doses for the selected day"
+
+msgid "Запланировано"
+msgstr "Scheduled"
+
+msgid "На этот день приёмы лекарств не запланированы."
+msgstr "No doses are scheduled for this day."
+
+msgid "Другие отмеченные приёмы"
+msgstr "Other recorded doses"

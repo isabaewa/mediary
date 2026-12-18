@@ -278,7 +278,7 @@ class PastIntakeTests(OwnedTestCase):
         dashboard = self.client.get(reverse('dashboard'))
         self.assertEqual(dashboard.context['total_intakes'], 1)
         self.assertEqual(dashboard.context['taken_intakes'], 0)
-        self.assertFalse(dashboard.context['as_needed_intakes'].exists())
+        self.assertFalse(dashboard.context['other_taken_intakes'].exists())
 
     def test_dated_statuses_with_and_without_clock(self):
         from datetime import timedelta

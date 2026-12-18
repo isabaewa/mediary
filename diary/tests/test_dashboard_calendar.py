@@ -1,7 +1,8 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
 
 from diary.models import HealthEntry, Medication, MedicationIntake
 
@@ -56,3 +57,38 @@ class DashboardCalendarTests(OwnedTestCase):
         response = self.client.get(reverse('dashboard'), {'date': '2026-10-01', 'view': 'month'})
         self.assertGreater(len(response.context['calendar']['weeks']), 1)
         self.assertEqual(response.context['selected_date'], date(2026, 10, 1))
+
+    def test_calendar_uses_the_selected_schedule_and_refuses_future_marks(self):
+        today = timezone.localdate()
+        yesterday, tomorrow = today - timedelta(days=1), today + timedelta(days=1)
+        course = Medication.objects.create(
+            owner=self.user,
+            name='Курс календаря',
+            dosage='1',
+            start_date=yesterday,
+            end_date=tomorrow,
+        )
+        past = course.intakes.create(date=yesterday)
+        future = course.intakes.create(date=tomorrow)
+        past_url = reverse('toggle_intake', args=[past.pk])
+        future_url = reverse('toggle_intake', args=[future.pk])
+        response = self.client.get(reverse('dashboard'), {'date': tomorrow.isoformat()})
+        self.assertContains(response, course.name)
+        self.assertContains(response, 'Запланировано')
+        self.assertNotContains(response, future_url)
+        self.assertEqual(self.client.post(future_url, {'taken': 'true'}).status_code, 409)
+        future.refresh_from_db()
+        self.assertFalse(future.taken)
+
+        response = self.client.get(reverse('dashboard'), {'date': yesterday.isoformat()})
+        self.assertContains(response, past_url)
+        self.assertNotContains(response, future_url)
+        self.assertRedirects(
+            self.client.post(
+                past_url, {'calendar_date': yesterday.isoformat(), 'calendar_view': 'month'}
+            ),
+            reverse('dashboard', query={'date': yesterday.isoformat(), 'view': 'month'}),
+        )
+        past.refresh_from_db()
+        self.assertEqual(past.date, yesterday)
+        self.assertEqual(timezone.localdate(past.marked_at), today)

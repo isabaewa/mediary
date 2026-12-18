@@ -64,7 +64,7 @@ def dashboard_calendar(user, selected_date, expanded):
 
 @login_required
 def dashboard_view(request):
-    """Показать дневник выбранного дня и сегодняшние плановые приёмы."""
+    """Показать дневник и расписание выбранного дня."""
     today = timezone.localdate()
     try:
         selected_date = date.fromisoformat(request.GET.get('date', ''))
@@ -74,64 +74,61 @@ def dashboard_view(request):
         except ValueError:
             month = today.replace(day=1)
         selected_date = today if month == today.replace(day=1) else month
-    entries = HealthEntry.objects.filter(owner=request.user)
-    selected_entry = entries.filter(date=selected_date).first()
-    has_today_entry = (
-        bool(selected_entry) if selected_date == today else entries.filter(date=today).exists()
+    can_mark = selected_date <= today
+    expanded = request.GET.get('view') == 'month' or 'month' in request.GET
+    selected_entry = (
+        HealthEntry.objects.filter(owner=request.user, date=selected_date).first()
+        if can_mark
+        else None
     )
-    # select_related устраняет запрос на каждый препарат; порядок нужен для regroup в шаблоне.
-    today_intakes = list(
-        MedicationIntake.objects.filter(
-            medication__owner=request.user,
-            date=today,
-            medication__as_needed=False,
-            medication__stopped_on__isnull=True,
+    intakes = MedicationIntake.objects.filter(
+        medication__owner=request.user, date=selected_date
+    ).select_related('medication')
+    planned = list(
+        intakes.filter(
             is_extra=False,
-            medication__start_date__lte=today,
-            medication__end_date__gte=today,
+            medication__as_needed=False,
+            medication__start_date__lte=selected_date,
+            medication__end_date__gte=selected_date,
         )
-        .select_related('medication')
+        .filter(
+            Q(medication__stopped_on__isnull=True) | Q(medication__stopped_on__gt=selected_date)
+        )
         .order_by('medication_id', 'slot')
     )
-    for intake in today_intakes:
+    for intake in planned:
         intake.scheduled_at = (
             timezone.make_aware(datetime.combine(intake.date, intake.scheduled_time))
             if intake.scheduled_time
             else None
         )
-    total_intakes = len(today_intakes)
-    taken_intakes = sum(intake.taken for intake in today_intakes)
-
+    other_taken = (
+        intakes.filter(taken=True).exclude(pk__in=[intake.pk for intake in planned])
+        if can_mark
+        else intakes.none()
+    )
+    taken_count = sum(intake.taken for intake in planned) if can_mark else 0
     context = {
         'today': today,
-        'calendar': dashboard_calendar(
-            request.user,
-            selected_date,
-            request.GET.get('view') == 'month' or 'month' in request.GET,
-        ),
+        'calendar': dashboard_calendar(request.user, selected_date, expanded),
         'selected_date': selected_date,
         'selected_entry': selected_entry,
         'can_add_entry': DIARY_MIN_DATE <= selected_date <= today,
-        'today_has_other_record': has_today_entry
-        or MedicationIntake.objects.filter(medication__owner=request.user, date=today, taken=True)
-        .exclude(pk__in=[intake.pk for intake in today_intakes])
-        .exists(),
-        'as_needed_intakes': MedicationIntake.objects.filter(
-            medication__owner=request.user,
-            date=today,
-            taken=True,
-        )
-        .filter(Q(is_extra=True) | Q(medication__as_needed=True))
-        .select_related('medication'),
-        'quick_form': QuickIntakeForm(user=request.user),
-        'quick_medications_data': list(
-            Medication.objects.filter(owner=request.user).values('id', 'dosage')
-        ),
-        'today_intakes': today_intakes,
-        'total_intakes': total_intakes,
-        'taken_intakes': taken_intakes,
-        'intake_progress': round(taken_intakes * 100 / total_intakes) if total_intakes else 0,
+        'can_mark': can_mark,
+        'has_other_record': bool(selected_entry) or bool(other_taken),
+        'other_taken_intakes': other_taken,
+        'planned_intakes': planned,
+        'total_intakes': len(planned),
+        'taken_intakes': taken_count,
+        'intake_progress': round(taken_count * 100 / len(planned)) if planned else 0,
     }
+    if selected_date == today:
+        context.update(
+            quick_form=QuickIntakeForm(user=request.user),
+            quick_medications_data=list(
+                Medication.objects.filter(owner=request.user).values('id', 'dosage')
+            ),
+        )
     return render(request, 'dashboard.html', context)
 
 
@@ -202,6 +199,10 @@ def toggle_intake_status_view(request, pk):
         intake = get_object_or_404(
             MedicationIntake.objects.select_for_update(), pk=pk, medication__owner=request.user
         )
+        if intake.date > timezone.localdate():
+            return JsonResponse(
+                {'error': _('Будущий приём можно отметить в день приёма.')}, status=409
+            )
         if (
             not intake.is_extra
             and intake.medication.stopped_on
@@ -234,13 +235,10 @@ def toggle_intake_status_view(request, pk):
             intake.save(update_fields=fields)
     # Один маршрут поддерживает fetch и обычный POST без JavaScript.
     if 'application/json' in request.headers.get('Accept', ''):
+        actual = timezone.localtime(intake.taken_at) if intake.taken_at else None
+        time_format = '%d.%m.%Y %H:%M' if actual and actual.date() != intake.date else '%H:%M'
         return JsonResponse(
-            {
-                'taken': intake.taken,
-                'taken_at': timezone.localtime(intake.taken_at).strftime('%H:%M')
-                if intake.taken_at
-                else None,
-            }
+            {'taken': intake.taken, 'taken_at': actual.strftime(time_format) if actual else None}
         )
     if intake.taken:
         messages.success(
@@ -250,6 +248,11 @@ def toggle_intake_status_view(request, pk):
         messages.info(
             request, (_('Отметка о приёме %(value1)s снята.') % {'value1': intake.medication.name})
         )
+    if request.POST.get('calendar_date') == intake.date.isoformat():
+        query = {'date': intake.date.isoformat()}
+        if request.POST.get('calendar_view') == 'month':
+            query['view'] = 'month'
+        return redirect(reverse('dashboard', query=query))
     return redirect('dashboard')
 
 
