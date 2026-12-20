@@ -1,10 +1,93 @@
 """Чтение списков: сначала ограничение владельцем, затем поиск и фильтры."""
 
+from collections import Counter
+from datetime import timedelta
+
 from django.db.models import Case, Count, F, IntegerField, Max, Q, Value, When
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from .db_functions import UnicodeLower
 from .models import HealthEntry, Medication, MedicationIntake
+
+
+def recorded_dates(entries, intakes):
+    """Даты дневника и фактически отмеченных приёмов в переданных выборках."""
+    return (
+        entries.order_by()
+        .values_list('date', flat=True)
+        .union(intakes.filter(taken=True).order_by().values_list('date', flat=True))
+    )
+
+
+def activity_by_date(user):
+    """Посчитать сохранённые записи по датам наблюдений."""
+    today = timezone.localdate()
+    counts = Counter()
+    for records in (
+        user.health_entries.filter(date__lte=today),
+        MedicationIntake.objects.filter(medication__owner=user, taken=True, date__lte=today),
+        user.body_measurements.filter(date__lte=today),
+    ):
+        counts.update(dict(records.order_by().values_list('date').annotate(total=Count('pk'))))
+    return counts
+
+
+def activity_streak_for(user):
+    """Использовать время действия пользователя, независимо от даты наблюдения."""
+    now = timezone.now()
+    today = timezone.localdate(now)
+    diary_days = (
+        user.health_entries.filter(recorded_at__lte=now)
+        .order_by()
+        .annotate(action_day=TruncDate('recorded_at'))
+        .values_list('action_day', flat=True)
+    )
+    measurement_days = (
+        user.body_measurements.filter(recorded_at__lte=now)
+        .order_by()
+        .annotate(action_day=TruncDate('recorded_at'))
+        .values_list('action_day', flat=True)
+    )
+    intake_days = (
+        MedicationIntake.objects.filter(
+            medication__owner=user, taken=True, is_extra=False, marked_at__lte=now
+        )
+        .order_by()
+        .annotate(action_day=TruncDate('marked_at'))
+        .values_list('action_day', flat=True)
+    )
+    previous = None
+    longest = current = 0
+    for day in diary_days.union(measurement_days, intake_days).order_by('action_day'):
+        current = current + 1 if previous and day - previous == timedelta(days=1) else 1
+        longest = max(longest, current)
+        previous = day
+    if previous is None or today - previous > timedelta(days=1):
+        current = 0
+    return {'current': current, 'longest': longest, 'last_day': previous}
+
+
+def scheduled_intake_stats(user, start, end):
+    """Считать выполненные и уже наступившие плановые приёмы за период."""
+    now = timezone.localtime()
+    due = Q(date__lt=now.date()) | Q(scheduled_time__lte=now.time())
+    summary = MedicationIntake.objects.filter(
+        medication__owner=user,
+        medication__as_needed=False,
+        is_extra=False,
+        date__range=(start, min(end, now.date())),
+    ).aggregate(
+        completed=Count('pk', filter=Q(taken=True)),
+        missed=Count('pk', filter=Q(taken=False) & due),
+        pending=Count('pk', filter=Q(taken=False) & ~due),
+    )
+    total = summary['completed'] + summary['missed']
+    return {
+        **summary,
+        'total': total,
+        'percent': round(100 * summary['completed'] / total) if total else None,
+    }
 
 
 def account_summary_for(user):

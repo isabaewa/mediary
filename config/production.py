@@ -44,4 +44,12 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 
-MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.smtp.EmailBackend'}}
+_resend_api_key = os.environ.get('RESEND_API_KEY', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_FROM_EMAIL', '')
+ACCOUNT_EMAIL_ENABLED = bool(_resend_api_key and DEFAULT_FROM_EMAIL)
+MAILERS = {
+    'default': {
+        'BACKEND': 'diary.mail_backends.ResendEmailBackend',
+        'OPTIONS': {'api_key': _resend_api_key},
+    },
+}

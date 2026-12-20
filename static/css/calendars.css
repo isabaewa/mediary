@@ -1,0 +1,83 @@
+.calendar-grid { margin: 1rem 0 1.25rem; }
+.calendar-heading {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 2.5rem;
+    align-items: center;
+    text-align: center;
+}
+.calendar-heading h3 { margin: 0; font-size: 1rem; }
+.calendar-heading a {
+    border-radius: 8px;
+    color: var(--green-text, #047857);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.calendar-heading a:hover {
+    background: var(--green-surface, #eaf8f2);
+}
+
+.calendar-heading a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.calendar-grid table { width: 100%; table-layout: fixed; text-align: center; }
+.calendar-grid th { font-size: .8rem; font-weight: 500; }
+.calendar-day {
+    display: grid;
+    position: relative;
+    place-items: center;
+    padding: .35rem .1rem .5rem;
+    min-height: 2.1rem;
+    border-radius: .45rem;
+    color: inherit;
+}
+.calendar-day[aria-current="date"] { box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.calendar-marker {
+    position: absolute;
+    bottom: .25rem;
+    width: .3rem;
+    height: .3rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.calendar-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+a.calendar-day { text-decoration: none; color: inherit; }
+a.calendar-day:hover { text-decoration: underline; }
+a.calendar-day--selected { background: var(--primary, #1767aa); color: white; font-weight: 700; }
+
+.calendar-view-link {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: .4rem;
+    min-height: 36px;
+    color: var(--green-text, #047857);
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.calendar-view-link:hover {
+    text-decoration: underline;
+}
+
+.calendar-view-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.activity-calendar-day {
+    background: var(--green-surface, #eaf8f2);
+    color: var(--green-text, #047857);
+    font-weight: 600;
+}

@@ -129,7 +129,9 @@ const scenarios = {
         await Promise.all([page.waitForEvent('load'), form.locator('[type="submit"]').click()]);
         assert.equal(await page.locator('#profile-name').innerText(), 'Анна Тестовая');
         assert.equal(await form.locator('[name="username"]').inputValue(), 'updated_browser_user');
-        assert.match(await page.locator('.toast-msg').innerText(), /Данные профиля сохранены/);
+        await page.locator('.toast-msg').filter({hasText: 'Данные профиля сохранены'}).waitFor();
+        await page.getByText('Ожидает подтверждения', {exact: false}).waitFor();
+        assert.equal(await page.getByRole('button', {name: 'Отправить письмо'}).isVisible(), true);
         await Promise.all([
             page.waitForURL(root + '/accounts/password/change/'),
             page.getByRole('link', {name: 'Сменить пароль', exact: true}).click(),
@@ -152,6 +154,27 @@ const scenarios = {
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         }
         await page.setViewportSize(originalViewport);
+    },
+    async emailConfirmation(page) {
+        await page.goto(config.MEDIARY_TEST_CONFIRMATION_URL);
+        assert.equal(new URL(page.url()).pathname, '/accounts/email/confirm/');
+        await Promise.all([
+            page.waitForURL(root + '/accounts/profile/'),
+            page.getByRole('button', {name: 'Подтвердить адрес', exact: true}).click(),
+        ]);
+        const status = page.getByText('Адрес для восстановления · profile@example.test', {exact: true});
+        await status.waitFor();
+        assert.equal(await page.getByRole('button', {name: 'Отправить письмо'}).count(), 0);
+    },
+    async catalogSuggestion(page) {
+        await page.goto(root + '/medications/add/');
+        await page.locator('#id_name').fill('Проверочная');
+        await page.getByRole('button', {name: 'Проверочная позиция · Таблетки · 25 мг'}).click();
+        assert.equal(await page.locator('#id_name').inputValue(), 'Проверочная позиция');
+        assert.equal(await page.locator('#id_release_form').inputValue(), 'Таблетки');
+        assert.equal(await page.locator('#id_strength').inputValue(), '25 мг');
+        assert.equal(await page.locator('#id_dosage').inputValue(), '');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     },
     async medicationList(page) {
         await page.goto(root + '/medications/');
@@ -208,6 +231,14 @@ const scenarios = {
             'Активные курсы', 'Будущие курсы', 'Без курса', 'Завершённые курсы',
         ]);
         assert.equal(await page.locator('.medication-group').first().locator('.medication-card').count(), 2);
+        const finished = page.locator('.medication-group').last();
+        await finished.locator('summary').click();
+        await finished.locator('.medication-card').first().waitFor({state: 'hidden'});
+        await page.waitForFunction(() => Object.values(localStorage).includes('closed'));
+        await page.reload();
+        assert.equal(await finished.locator('.medication-card').first().isVisible(), false);
+        await finished.locator('summary').click();
+        await finished.locator('.medication-card').first().waitFor({state: 'visible'});
         const boxes = page.locator('[name="medications"]');
         assert.equal(await boxes.count(), 2);
         assert.equal(await boxes.first().isVisible(), false);
@@ -501,7 +532,7 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('.account-menu summary').click();
         await page.locator('.account-panel').getByRole('link', {name: 'Управление сайтом'}).click();
         await page.waitForURL(root + '/manage/');
-        assert.equal(await page.locator('.management-card').count(), 4);
+        assert.equal(await page.locator('.management-card').count(), 5);
         assert.equal(await page.locator('a[href^="/admin/"]').count(), 0);
         async function shot(name) {
             if (!config.MEDIARY_TEST_SCREENSHOTS) return;
@@ -522,7 +553,11 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('#mainForm [type="submit"]').click();
         await page.waitForURL(root + '/manage/users/');
         await page.locator('#management-search').fill('managed_browser_user');
-        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        await Promise.all([
+            page.waitForURL(url => url.searchParams.get('q') === 'managed_browser_user'),
+            page.getByRole('button', {name:'Найти',exact:true}).click(),
+        ]);
+        await page.locator('.management-table tbody tr').first().waitFor();
         assert.equal(await page.locator('.management-table tbody tr').count(), 1);
         await shot('management-users');
         await page.getByRole('link', {name:'Изменить managed_browser_user',exact:true}).click();
@@ -530,7 +565,10 @@ await page.locator('#id_name').fill('Незаполненная форма');
         await page.locator('#mainForm [type="submit"]').click();
         await page.waitForURL(root + '/manage/users/');
         await page.locator('#management-search').fill('managed_browser_user');
-        await page.getByRole('button', {name:'Найти',exact:true}).click();
+        await Promise.all([
+            page.waitForURL(url => url.searchParams.get('q') === 'managed_browser_user'),
+            page.getByRole('button', {name:'Найти',exact:true}).click(),
+        ]);
         assert.ok((await page.locator('tbody').innerText()).includes('Изменённый пользователь'));
         await page.getByRole('link', {name:'Удалить managed_browser_user',exact:true}).click();
         assert.ok((await page.locator('.management-form').innerText()).includes('связанные данные'));
@@ -607,6 +645,22 @@ await page.locator('#id_name').fill('Незаполненная форма');
             page.getByRole('link',{name:'Download PDF',exact:true}).click(),
         ]);
         assert.ok(download.suggestedFilename().endsWith(' - dose records.pdf'));
+        await page.getByText('Report options', {exact: true}).click();
+        await page.getByLabel('Period', {exact: true}).selectOption('all');
+        const [excel] = await Promise.all([
+            page.waitForEvent('download'),
+            page.getByRole('button', {name: 'Download Excel', exact: true}).click(),
+        ]);
+        assert.ok(excel.suggestedFilename().endsWith(' - dose records.xlsx'));
+        await page.getByRole('link', {name: 'Report history', exact: true}).click();
+        const excelReport = page.locator('.history-record').filter({
+            has: page.getByText('Excel', {exact: true}),
+        });
+        const [repeat] = await Promise.all([
+            page.waitForEvent('download'),
+            excelReport.getByRole('link', {name: 'Download again', exact: true}).click(),
+        ]);
+        assert.deepEqual(fs.readFileSync(await repeat.path()), fs.readFileSync(await excel.path()));
         await page.goto(root + '/manage/');
         assert.equal(await page.getByRole('heading', {name:'Site management',exact:true}).count(), 1);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

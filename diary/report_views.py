@@ -1,32 +1,135 @@
 """Скачивание отчёта по тем же фильтрам и правилам доступа, что и история."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_http_methods, require_safe
 
-from .filter_forms import HistoryFilterForm
+from .filter_forms import ReportFilterForm
+from .models import ReportExport, ReportSnapshot
 from .reports import build_history_pdf
 from .selectors import history_records_for
+from .xlsx_reports import TooManyReportRows, build_history_xlsx
+
+REPORT_CONTENT_TYPES = {
+    ReportExport.FileFormat.PDF: 'application/pdf',
+    ReportExport.FileFormat.XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
+
+def report_response(content, filename, file_format):
+    response = HttpResponse(content, content_type=REPORT_CONTENT_TYPES[file_format])
+    response['Content-Disposition'] = content_disposition_header(True, filename)
+    return response
 
 
 @login_required
 @require_safe
 @never_cache
-def history_pdf_view(request):
+def history_export_view(request, file_format=ReportExport.FileFormat.PDF):
     params = request.GET.copy()
     params.setdefault('kind', 'intakes')
-    form = HistoryFilterForm(params)
+    if file_format == ReportExport.FileFormat.XLSX:
+        params['layout'] = ReportExport.Layout.TABLE
+    form = ReportFilterForm(params)
     if not form.is_valid():
         return HttpResponseBadRequest(_('Проверьте параметры поиска и периода.'))
 
     filters = form.cleaned_data
+    filters['generated_at'] = timezone.now()
     records = history_records_for(request.user, filters)
-    content = build_history_pdf(request.user, records, filters)
-    response = HttpResponse(content, content_type='application/pdf')
+    if filters['kind'] == 'entries':
+        records = records.prefetch_related('bowel_events')
+        measurements = request.user.body_measurements.filter(date__lte=timezone.localdate())
+        if filters['date_from']:
+            measurements = measurements.filter(date__gte=filters['date_from'])
+        if filters['date_to']:
+            measurements = measurements.filter(date__lte=filters['date_to'])
+        filters['measurements'] = list(measurements)
+    if file_format == ReportExport.FileFormat.XLSX:
+        try:
+            content = build_history_xlsx(request.user, records, filters)
+        except TooManyReportRows:
+            return HttpResponseBadRequest(
+                _('Для Excel слишком много строк. Выберите более короткий период.')
+            )
+    else:
+        content = build_history_pdf(request.user, records, filters)
     section = _('дневник самочувствия') if filters['kind'] == 'entries' else _('записи приёмов')
-    filename = f'{request.user.get_username()} - {section}.pdf'
-    response['Content-Disposition'] = content_disposition_header(True, filename)
-    return response
+    filename = f'{request.user.get_username()} - {section}.{file_format}'
+    if request.method == 'GET':
+        measurements = filters.get('measurements', ())
+        observations = []
+        if filters['kind'] == ReportExport.Kind.ENTRIES:
+            if any(entry.has_sleep_observation for entry in records):
+                observations.append(ReportExport.Observation.SLEEP)
+            if any(entry.bowel_absent or entry.bowel_events.all() for entry in records):
+                observations.append(ReportExport.Observation.BOWEL)
+            if any(measurement.weight_kg is not None for measurement in measurements):
+                observations.append(ReportExport.Observation.WEIGHT)
+            if any(measurement.height_cm is not None for measurement in measurements):
+                observations.append(ReportExport.Observation.HEIGHT)
+        with transaction.atomic():
+            report = ReportExport.objects.create(
+                owner=request.user,
+                generated_at=filters['generated_at'],
+                kind=filters['kind'],
+                layout=filters['layout'],
+                file_format=file_format,
+                date_from=filters['date_from'],
+                date_to=filters['date_to'],
+                query=filters['q'],
+                record_count=len(records),
+                measurement_count=len(measurements),
+                observations=observations,
+            )
+            ReportSnapshot.objects.create(report=report, filename=filename, content=content)
+    return report_response(content, filename, file_format)
+
+
+@login_required
+@require_safe
+@never_cache
+def report_exports_view(request):
+    reports = request.user.report_exports.annotate(
+        has_snapshot=Exists(ReportSnapshot.objects.filter(report_id=OuterRef('pk')))
+    )
+    page = Paginator(reports, 20).get_page(request.GET.get('page'))
+    return render(
+        request,
+        'history/exports.html',
+        {
+            'page_obj': page,
+            'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
+        },
+    )
+
+
+@login_required
+@require_safe
+@never_cache
+def report_download_view(request, pk):
+    snapshot = get_object_or_404(
+        ReportSnapshot.objects.select_related('report'), report_id=pk, report__owner=request.user
+    )
+    return report_response(snapshot.content, snapshot.filename, snapshot.report.file_format)
+
+
+@login_required
+@require_http_methods(['GET', 'HEAD', 'POST'])
+@never_cache
+def report_delete_view(request, pk):
+    report = get_object_or_404(request.user.report_exports, pk=pk)
+    if request.method == 'POST':
+        report.delete()
+        messages.success(request, _('Отчёт удалён.'))
+        return redirect('report_exports')
+    return render(request, 'history/confirm_delete_report.html', {'report': report})

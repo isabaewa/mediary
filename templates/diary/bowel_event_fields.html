@@ -1,0 +1,17 @@
+{% load i18n %}
+<fieldset class="mb-3">
+    <legend>{% translate "Событие" %}</legend>
+    {{ event.non_field_errors }}
+    {% for field in event.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+    {% if not event.instance.pk %}<div class="mb-3"><label>{{ event.recorded }} {{ event.recorded.label }}</label></div>{% endif %}
+    {% for field in event.visible_fields %}
+        {% if field.name != 'recorded' and field.name != 'DELETE' %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% include "components/field_errors.html" with field=field %}
+        </div>
+        {% endif %}
+    {% endfor %}
+    {% if event.DELETE %}<label>{{ event.DELETE }} {% translate "Удалить событие" %}</label>{% endif %}
+</fieldset>

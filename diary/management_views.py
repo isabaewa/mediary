@@ -16,12 +16,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .management_forms import (
+    ManagedCatalogForm,
     ManagedHealthEntryForm,
     ManagedIntakeForm,
     ManagedMedicationForm,
     ManagedUserForm,
 )
-from .models import HealthEntry, Medication, MedicationIntake
+from .models import CatalogMedication, HealthEntry, Medication, MedicationIntake
 from .selectors import search_text
 from .services import sync_intakes
 
@@ -42,6 +43,19 @@ SECTIONS = {
         'form': ManagedMedicationForm,
         'search': ['name', 'owner__username', 'purpose'],
         'columns': [_('Препарат'), _('Владелец'), _('Дозировка'), _('Статус')],
+    },
+    'catalog': {
+        'title': _('Каталог препаратов'),
+        'singular': _('Позиция каталога'),
+        'model': CatalogMedication,
+        'form': ManagedCatalogForm,
+        'search': ['name', 'release_form', 'strength'],
+        'columns': [
+            _('Препарат'),
+            _('Форма выпуска'),
+            _('Содержание действующего вещества'),
+            _('Статус'),
+        ],
     },
     'intakes': {
         'title': _('Приёмы'),
@@ -114,6 +128,8 @@ def record_cells(section, obj):
         ]
     if section == 'medications':
         return [obj.name, obj.owner.username, obj.dosage, obj.course_status]
+    if section == 'catalog':
+        return [obj.name, obj.release_form, obj.strength or '—', obj.get_status_display()]
     if section == 'entries':
         return [
             obj.date.strftime('%d.%m.%Y'),

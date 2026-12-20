@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<section class="card" aria-labelledby="preferences-heading">
+    <h1 id="preferences-heading">{% translate "Настройки дневника" %}</h1>
+    <p>{% translate "Выберите поля для формы дневника. Ранее сохранённые наблюдения останутся в записях." %}</p>
+    <form method="post" data-edit-form>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="mb-3">
+            <label>{{ field }} {{ field.label }}</label>
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{% translate "Сохранить изменения" %}</button>
+        <a href="{% url 'profile' %}" class="btn btn-light">{% translate "Личный кабинет" %}</a>
+    </form>
+</section>
+{% endblock %}

@@ -16,10 +16,37 @@
         <div class="history-filter-actions filter-actions">
             <button type="submit" class="btn btn-primary btn-sm">{% translate "Применить" %}</button>
             <a href="{{ reset_url }}" class="btn btn-light btn-sm">{% translate "Сбросить" %}</a>
-            {% if not filter_form.errors %}<a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>{% endif %}
         </div>
     </div>
 </form>
+<div class="history-export-actions">
+    {% if export_form %}
+    <a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>
+    <a href="{{ xlsx_export_url }}" class="btn btn-light btn-sm">{% translate "Скачать Excel" %}</a>
+    {% endif %}
+    <a href="{% url 'report_exports' %}" class="btn btn-light btn-sm">{% translate "История отчётов" %}</a>
+</div>
+{% if export_form %}
+<details class="history-export">
+    <summary>{% translate "Настройки отчёта" %}</summary>
+    <form method="get" action="{% url 'history_pdf' %}">
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="hidden" name="q" value="{{ filter_form.q.value|default_if_none:'' }}">
+        <input type="hidden" name="date_from" value="{{ filter_form.date_from.value|default_if_none:'' }}">
+        <input type="hidden" name="date_to" value="{{ filter_form.date_to.value|default_if_none:'' }}">
+        <div class="filter-field">
+            <label for="{{ export_form.layout.id_for_label }}">{% translate "Оформление PDF" %}</label>
+            {{ export_form.layout }}
+        </div>
+        <div class="filter-field">
+            <label for="{{ export_form.period.id_for_label }}">{{ export_form.period.label }}</label>
+            {{ export_form.period }}
+        </div>
+        <button type="submit" class="btn btn-light btn-sm">{% translate "Скачать PDF" %}</button>
+        <button type="submit" class="btn btn-light btn-sm" formaction="{% url 'history_xlsx' %}">{% translate "Скачать Excel" %}</button>
+    </form>
+</details>
+{% endif %}
 {% if not filter_form.errors %}<p class="list-result-count" role="status">{% translate "Найдено:" %} {{ page_obj.paginator.count }}</p>{% endif %}
 <section class="card history-results" aria-label="{% translate "Результаты истории" %}">
     {% if kind == 'entries' %}

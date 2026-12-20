@@ -5,14 +5,141 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
+from reportlab.graphics.shapes import Circle, Drawing, Line, PolyLine, String
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer
+
+from .measurements import weight_trend
+
+
+def draw_weight_chart(points, width):
+    """Расположить точки пропорционально числу дней между измерениями."""
+    height = 155
+    left, right, bottom, top = 66, width - 12, 25, height - 15
+    lowest = min(point['weight'] for point in points)
+    highest = max(point['weight'] for point in points)
+    padding = max((highest - lowest) / 10, 0.1)
+    floor, ceiling = max(0, lowest - padding), highest + padding
+    chart = Drawing(width, height)
+    for value in (floor, (floor + ceiling) / 2, ceiling):
+        y = bottom + (value - floor) * (top - bottom) / (ceiling - floor)
+        chart.add(Line(left, y, right, y, strokeColor=colors.lightgrey))
+        label = f'{number_format(value, decimal_pos=2)} {_("кг")}'
+        chart.add(String(left - 6, y - 3, label, fontName='Mediary', fontSize=8, textAnchor='end'))
+    positions = [
+        (
+            left + point['days'] * (right - left) / points[-1]['days'],
+            bottom + (point['weight'] - floor) * (top - bottom) / (ceiling - floor),
+        )
+        for point in points
+    ]
+    accent = colors.HexColor('#087f6b')
+    chart.add(PolyLine(positions, strokeColor=accent, strokeWidth=1.5))
+    for x, y in positions:
+        chart.add(Circle(x, y, 2.5, strokeColor=None, fillColor=accent))
+    chart.add(String(left, 8, points[0]['date'], fontName='Mediary', fontSize=8))
+    chart.add(
+        String(right, 8, points[-1]['date'], fontName='Mediary', fontSize=8, textAnchor='end')
+    )
+    return chart
+
+
+def observation_lines(entry):
+    if entry.sleep_duration_display:
+        yield f'{_("Сон")} · {entry.sleep_duration_display}'
+    if entry.sleep_quality is not None:
+        yield f'{_("Качество сна")} · {entry.get_sleep_quality_display()}'
+    if entry.sleep_bedtime is not None:
+        yield f'{_("Время засыпания")} · {entry.sleep_bedtime:%H:%M}'
+    if entry.sleep_wake_time is not None:
+        yield f'{_("Время пробуждения")} · {entry.sleep_wake_time:%H:%M}'
+    if entry.bowel_absent:
+        yield _('Стула не было')
+    for number, event in enumerate(entry.bowel_events.all(), start=1):
+        details = [_('Событие %(number)s') % {'number': number}]
+        if event.time is not None:
+            details.append(f'{event.time:%H:%M}')
+        if event.bristol_type:
+            details.append(_('Тип по Бристольской шкале: %(type)s') % {'type': event.bristol_type})
+        if event.note:
+            details.append(event.note)
+        yield ' · '.join(details)
+
+
+def intake_status(record):
+    if record.taken:
+        return _('Принято')
+    return _('Пропущено') if record.is_overdue else _('Ожидает')
+
+
+def report_table(records, kind, paragraph, width):
+    if kind == 'entries':
+        columns = [_('Дата'), _('Самочувствие'), _('Настроение'), _('Боль'), _('Наблюдения')]
+        fractions = (0.15, 0.19, 0.16, 0.08, 0.42)
+        values = [
+            (
+                f'{entry.date:%d.%m.%Y}',
+                entry.get_condition_display(),
+                entry.get_mood_display(),
+                f'{entry.pain_intensity}/10',
+                '\n'.join(filter(None, (entry.symptoms, entry.note, *observation_lines(entry)))),
+            )
+            for entry in records
+        ]
+    else:
+        columns = [
+            _('Дата'),
+            _('Препарат'),
+            _('Доза'),
+            _('Плановое время'),
+            _('Фактическое время'),
+            _('Статус и примечания'),
+        ]
+        fractions = (0.14, 0.18, 0.15, 0.15, 0.16, 0.22)
+        values = [
+            (
+                f'{record.date:%d.%m.%Y}',
+                record.medication.name,
+                record.medication.dosage,
+                record.scheduled_time.strftime('%H:%M')
+                if record.scheduled_time is not None
+                else '—',
+                timezone.localtime(record.taken_at).strftime('%d.%m.%Y %H:%M')
+                if record.taken_at
+                else '—',
+                '\n'.join(
+                    filter(
+                        None,
+                        (
+                            intake_status(record),
+                            _('Дополнительный приём')
+                            if record.is_extra or record.medication.as_needed
+                            else '',
+                            record.reason,
+                        ),
+                    )
+                ),
+            )
+            for record in records
+        ]
+    return LongTable(
+        [[paragraph(value) for value in row] for row in [columns, *values]],
+        colWidths=[width * fraction for fraction in fractions],
+        repeatRows=1,
+        splitInRow=1,
+        style=[
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#edf5f2')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('LINEBELOW', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+        ],
+    )
 
 
 def build_history_pdf(user, records, filters):
@@ -105,7 +232,11 @@ def build_history_pdf(user, records, filters):
             paragraph(
                 (
                     _('Сформирован: %(value1)s')
-                    % {'value1': format(timezone.localtime(), '%d.%m.%Y %H:%M')}
+                    % {
+                        'value1': format(
+                            timezone.localtime(filters.get('generated_at')), '%d.%m.%Y %H:%M'
+                        )
+                    }
                 )
             ),
         ]
@@ -113,9 +244,11 @@ def build_history_pdf(user, records, filters):
     if filters.get('q'):
         story.append(paragraph((_('Поиск: %(value1)s') % {'value1': filters['q']})))
 
-    count = 0
-    for record in records:
-        count += 1
+    count = len(records)
+    table_layout = filters.get('layout') == 'table'
+    if count and table_layout:
+        story.append(report_table(records, kind, paragraph, document.width - 12))
+    for record in () if table_layout else records:
         if kind == 'entries':
             story.append(paragraph(f'{record.date:%d.%m.%Y}', record_heading))
             story.append(
@@ -133,12 +266,9 @@ def build_history_pdf(user, records, filters):
             story.append(paragraph((_('Симптомы: %(value1)s') % {'value1': record.symptoms})))
             if record.note:
                 story.append(paragraph((_('Заметка: %(value1)s') % {'value1': record.note})))
+            story.extend(paragraph(line) for line in observation_lines(record))
         else:
-            status = (
-                _('Принято')
-                if record.taken
-                else (_('Пропущено') if record.is_overdue else _('Ожидает'))
-            )
+            status = intake_status(record)
             story.append(
                 paragraph(
                     f'{record.date:%d.%m.%Y} - {record.medication.name}',
@@ -182,6 +312,47 @@ def build_history_pdf(user, records, filters):
     story.append(paragraph((_('Всего записей: %(value1)s.') % {'value1': count})))
     if not count:
         story.append(paragraph(_('За выбранный период записи не найдены.')))
+
+    if kind == 'entries':
+        measurements = filters.get('measurements', ())
+        trend = weight_trend(measurements)
+        story.append(paragraph(_('Измерения веса и роста'), record_heading))
+        if len(trend['points']) > 1:
+            story.append(paragraph(f'{_("Изменение веса")} · {trend["change"]} {_("кг")}'))
+            story.append(draw_weight_chart(trend['points'], document.width - 12))
+        elif trend['points']:
+            story.append(paragraph(_('Для графика нужны измерения веса за разные даты.')))
+        else:
+            story.append(paragraph(_('Вес не отмечен.')))
+        if measurements:
+            rows = [[paragraph(_('Дата')), paragraph(_('Вес, кг')), paragraph(_('Рост, см'))]]
+            for measurement in measurements:
+                rows.append(
+                    [
+                        paragraph(f'{measurement.date:%d.%m.%Y}'),
+                        paragraph(
+                            number_format(measurement.weight_kg)
+                            if measurement.weight_kg is not None
+                            else '—'
+                        ),
+                        paragraph(
+                            number_format(measurement.height_cm)
+                            if measurement.height_cm is not None
+                            else '—'
+                        ),
+                    ]
+                )
+            story.append(
+                LongTable(
+                    rows,
+                    colWidths=[(document.width - 12) / 3] * 3,
+                    repeatRows=1,
+                    style=[
+                        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                        ('LINEBELOW', (0, 0), (-1, 0), 0.75, colors.lightgrey),
+                    ],
+                )
+            )
 
     def page_footer(canvas, doc):
         canvas.saveState()

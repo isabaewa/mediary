@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calendars.css' %}?v=theme-arrows">
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+{% endblock %}
+{% block content %}
+<a href="{% url 'profile' %}">{% translate "Личный кабинет" %}</a>
+<section class="card" aria-labelledby="activity-heading">
+    <h1 id="activity-heading">{% translate "Активность" %}</h1>
+    <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
+    <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+    <section class="calendar-grid" aria-labelledby="activity-calendar-title">
+        <h2 id="activity-calendar-title">{% translate "Календарь активности" %}</h2>
+        <div class="calendar-heading">
+            {% if previous_month %}<a href="?month={{ previous_month|date:'Y-m' }}" aria-label="{% translate 'Предыдущий месяц' %}">‹</a>{% else %}<span></span>{% endif %}
+            <h3 id="activity-month-title">{{ activity_month|date:"F Y" }}</h3>
+            {% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}" aria-label="{% translate 'Следующий месяц' %}">›</a>{% else %}<span></span>{% endif %}
+        </div>
+        <table aria-labelledby="activity-calendar-title activity-month-title">
+            {% include 'components/calendar_weekdays.html' %}
+            <tbody>
+                {% for week in activity_weeks %}
+                <tr>
+                    {% for cell in week %}
+                    <td>{% if cell %}
+                        <div class="calendar-day{% if cell.1 %} activity-calendar-day{% endif %}"{% if cell.0 == today %} aria-current="date"{% endif %}>
+                            <time datetime="{{ cell.0|date:'Y-m-d' }}">{{ cell.0.day }}</time>
+                            {% if cell.1 %}<small><span class="calendar-sr-only">{% translate "Записей" %} </span>{{ cell.1 }}</small>{% endif %}
+                        </div>
+                    {% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <h2 id="activity-days-heading">{% translate "Записи по дням" %}</h2>
+    {% if page_obj.object_list %}
+    <table aria-labelledby="activity-days-heading">
+        <thead><tr>
+            <th scope="col">{% translate "Дата" %}</th>
+            <th scope="col">{% translate "Записей" %}</th>
+        </tr></thead>
+        <tbody>
+            {% for day, count in page_obj %}
+            <tr><th scope="row">{{ day|date:"d.m.Y" }}</th><td>{{ count }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% include 'components/pagination.html' %}
+    {% else %}<p>{% translate "Записей пока нет." %}</p>{% endif %}
+</section>
+<section class="card" aria-labelledby="schedule-heading">
+    <h2 id="schedule-heading">{% translate "Выполнение расписания" %} · {{ activity_month|date:"F Y" }}</h2>
+    {% if scheduled_stats.total %}
+        <p>{% blocktranslate with taken=scheduled_stats.completed total=scheduled_stats.total %}Отмечено {{ taken }} из {{ total }} плановых приёмов{% endblocktranslate %} · {{ scheduled_stats.percent }}%</p>
+        <progress aria-labelledby="schedule-heading" max="{{ scheduled_stats.total }}" value="{{ scheduled_stats.completed }}"></progress>
+        <p>{% translate "Пропущено" %} · {{ scheduled_stats.missed }}</p>
+    {% else %}<p>{% translate "За этот период пока нет наступивших плановых приёмов." %}</p>{% endif %}
+    {% if scheduled_stats.pending %}<p>{% translate "Ещё предстоит сегодня" %} · {{ scheduled_stats.pending }}</p>{% endif %}
+</section>
+<section class="card" aria-labelledby="streak-heading">
+    <h2 id="streak-heading">{% translate "Серия дней" %}</h2>
+    <p>{% translate "Текущая серия, дней" %} · {{ streak.current }}</p>
+    <p>{% translate "Самая длинная серия, дней" %} · {{ streak.longest }}</p>
+    {% if streak.last_day %}<p>{% translate "Последний день серии" %} · {{ streak.last_day|date:"d.m.Y" }}</p>{% endif %}
+    <p class="text-muted">{% translate "Серия учитывает день, когда вы сохранили запись дневника, внесли измерение или отметили плановый приём." %}</p>
+</section>
+{% endblock %}

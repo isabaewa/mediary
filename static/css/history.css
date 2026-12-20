@@ -70,3 +70,11 @@
         flex-wrap: wrap;
     }
 }
+
+.history-export { margin: 0 0 1rem; }
+.history-export summary { cursor: pointer; }
+.history-export form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+
+.history-export-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.report-export-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; }
+.report-export-details dd { margin: 0; }

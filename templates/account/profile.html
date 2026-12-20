@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261210-admin">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=email-confirmation">
 {% endblock %}
 {% block content %}
 <header class="profile-heading">
@@ -45,6 +45,31 @@
                 <a class="profile-cancel" href="{% url 'profile' %}">{% translate "Отмена" %}</a>
             </div>
         </form>
+        {% if email_to_confirm or email_confirmed %}
+        <section class="profile-security profile-email" aria-labelledby="profile-email-title">
+            <div>
+                <h3 id="profile-email-title">{% translate "Подтверждение адреса" %}</h3>
+                {% if email_to_confirm %}
+                    <p class="profile-help">{% translate "Ожидает подтверждения" %} · {{ email_to_confirm }}</p>
+                {% endif %}
+                {% if email_confirmed %}
+                    <p class="profile-help">{% translate "Адрес для восстановления" %} · {{ user.email }}</p>
+                {% endif %}
+                {% if email_to_confirm and not account_email_enabled %}
+                    <p class="profile-help">{% translate "Отправка писем для подтверждения пока недоступна." %}</p>
+                {% endif %}
+            </div>
+            {% if email_to_confirm and account_email_enabled %}
+            <form action="{% url 'email_verification_send' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-light">{% translate "Отправить письмо" %}</button>
+            </form>
+            {% endif %}
+        </section>
+        {% endif %}
+        <div class="profile-security">
+            <a class="btn btn-light" href="{% url 'diary_preferences' %}">{% translate "Настройки дневника" %}</a>
+        </div>
         <div class="profile-security">
             <div>
                 <h3>{% translate "Пароль" %}</h3>
@@ -72,6 +97,24 @@
                 <strong id="profile-taken-count">{{ summary.taken_count }}</strong>
                 <span>{% translate "Отмеченных приёмов" %}</span>
             </a>
+        </div>
+        <div class="profile-recent">
+            <h3>{% translate "Активность" %}</h3>
+            <p>{% translate "Дней с записями" %} · {{ active_days }}</p>
+            <p>{% translate "Всего записей" %} · {{ activity_records }}</p>
+            <p>{% translate "Текущая серия, дней" %} · {{ streak.current }}</p>
+            <a href="{% url 'activity' %}">{% translate "Посмотреть по дням" %} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="profile-recent">
+            <h3>{% translate "Вес и рост" %}</h3>
+            {% if latest_weight %}
+                <p>{% translate "Вес" %} · {{ latest_weight.weight_kg }} {% translate "кг" %} · {{ latest_weight.date|date:"d.m.Y" }}</p>
+            {% endif %}
+            {% if latest_height %}
+                <p>{% translate "Рост" %} · {{ latest_height.height_cm }} {% translate "см" %} · {{ latest_height.date|date:"d.m.Y" }}</p>
+            {% endif %}
+            {% if not latest_weight and not latest_height %}<p>{% translate "Измерений пока нет." %}</p>{% endif %}
+            <a href="{% url 'measurements' %}">{% translate "История измерений" %} <span aria-hidden="true">→</span></a>
         </div>
         <div class="profile-recent">
             <p>{% if summary.last_entry_date %}{% translate "Последняя запись:" %} {{ summary.last_entry_date|date:"d.m.Y" }}{% else %}{% translate "Записей самочувствия пока нет." %}{% endif %}</p>

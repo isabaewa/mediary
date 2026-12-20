@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+{% endblock %}
+{% block content %}
+<a href="{% url 'medication_list' %}">{% translate "Мои препараты" %}</a>
+<h1>{% translate "Каталог препаратов" %}</h1>
+<form method="get" class="list-filters" role="search">
+    <label class="form-label" for="catalog-query">{% translate "Название, форма выпуска или содержание вещества" %}</label>
+    <input type="search" class="form-control" id="catalog-query" name="q" value="{{ query }}" maxlength="100">
+    <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">{% translate "Найти" %}</button>
+        <a href="{{ personal_url }}" class="btn btn-light">{% translate "Добавить личный препарат" %}</a>
+        <a href="{% url 'catalog_suggest' %}" class="btn btn-light">{% translate "Предложить позицию каталога" %}</a>
+    </div>
+</form>
+{% for item in page_obj %}
+<article class="card mb-3">
+    <h2>{{ item.name }}</h2>
+    <p>{{ item.release_form }}{% if item.strength %} · {{ item.strength }}{% endif %}</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'medication_create' %}?catalog={{ item.pk }}">{% translate "Выбрать препарат" %}</a>
+    <a class="btn btn-light btn-sm" href="{{ item.source_url }}" rel="noopener noreferrer">{% translate "Источник" %}</a>
+</article>
+{% empty %}<p class="list-empty">{% translate "Подходящие позиции каталога не найдены." %}</p>{% endfor %}
+{% include 'components/pagination.html' %}
+{% endblock %}

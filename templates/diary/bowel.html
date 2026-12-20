@@ -1,0 +1,22 @@
+{% load i18n %}
+{% with events=entry.bowel_events.all %}
+{% if entry.bowel_absent or events %}
+<details class="mb-3">
+    <summary>{% translate "Стул" %}</summary>
+    {% if entry.bowel_absent %}
+        <p>{% translate "Стула не было" %}</p>
+    {% else %}
+        <ol>
+            {% for event in events %}
+            <li>
+                {% if event.time != None %}{{ event.time|time:"H:i" }}{% endif %}
+                {% if event.bristol_type %}{% blocktranslate with type=event.bristol_type %}Тип {{ type }}{% endblocktranslate %}{% endif %}
+                {{ event.note }}
+                {% if event.time == None and not event.bristol_type and not event.note %}{% translate "Событие" %}{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</details>
+{% endif %}
+{% endwith %}

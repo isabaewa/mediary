@@ -1,0 +1,43 @@
+{% load i18n %}
+<section class="calendar-grid" aria-labelledby="dashboard-calendar-title">
+    <div class="calendar-heading">
+        {% if calendar.previous %}
+            {% if calendar.expanded %}<a href="?month={{ calendar.previous|date:'Y-m' }}" aria-label="{% translate 'Предыдущий месяц' %}">‹</a>
+            {% else %}<a href="?date={{ calendar.previous|date:'Y-m-d' }}&amp;view=week" aria-label="{% translate 'Предыдущая неделя' %}">‹</a>{% endif %}
+        {% else %}<span></span>{% endif %}
+        <h3 id="dashboard-calendar-title">
+            {% if calendar.expanded %}{{ calendar.month|date:"F Y" }}
+            {% else %}{{ calendar.first_day|date:"j M" }} – {{ calendar.last_day|date:"j M Y" }}{% endif %}
+        </h3>
+        {% if calendar.next %}
+            {% if calendar.expanded %}<a href="?month={{ calendar.next|date:'Y-m' }}" aria-label="{% translate 'Следующий месяц' %}">›</a>
+            {% else %}<a href="?date={{ calendar.next|date:'Y-m-d' }}&amp;view=week" aria-label="{% translate 'Следующая неделя' %}">›</a>{% endif %}
+        {% else %}<span></span>{% endif %}
+    </div>
+    <table aria-labelledby="dashboard-calendar-title">
+        {% include 'components/calendar_weekdays.html' %}
+        <tbody>
+            {% for week in calendar.weeks %}
+            <tr>
+                {% for cell in week %}
+                <td>{% if cell %}
+                    <a href="?date={{ cell.0|date:'Y-m-d' }}&amp;view={{ calendar.expanded|yesno:'month,week' }}" class="calendar-day{% if cell.0 == selected_date %} calendar-day--selected{% endif %}"{% if cell.0 == selected_date %} aria-describedby="selected-diary-title" data-other-record="{{ has_other_record|yesno:'true,false' }}"{% endif %}{% if cell.0 == today %} aria-current="date"{% endif %}>
+                        <time datetime="{{ cell.0|date:'Y-m-d' }}">{{ cell.0.day }}</time>
+                        <span class="calendar-marker"{% if not cell.1 %} hidden{% endif %}><span class="calendar-sr-only">{% translate "Есть записи" %}</span></span>
+                    </a>
+                {% endif %}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if calendar.expanded %}
+    <a class="calendar-view-link" href="?date={{ selected_date|date:'Y-m-d' }}&amp;view=week">
+        <span aria-hidden="true">←</span> {% translate "Показать неделю" %}
+    </a>
+    {% else %}
+    <a class="calendar-view-link" href="?date={{ selected_date|date:'Y-m-d' }}&amp;view=month">
+        {% translate "Показать месяц" %} <span aria-hidden="true">→</span>
+    </a>
+    {% endif %}
+</section>

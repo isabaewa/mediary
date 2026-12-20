@@ -9,11 +9,13 @@
         <div>
             <span class="badge bg-primary space-bottom-8">{{ medication.course_status }}</span>
             <h2 class="fw-bold list-title">{{ medication.name }}</h2>
+            {% if medication.release_form or medication.strength %}<p>{{ medication.release_form }}{% if medication.release_form and medication.strength %} · {% endif %}{{ medication.strength }}</p>{% endif %}
             <p><strong>{% translate "Назначение:" %}</strong> {{ medication.purpose|default:_("Не указано") }}</p>
             <p class="text-muted">{% if medication.as_needed %}{% translate "По необходимости" %}{% else %}{% translate "Приёмов в день:" %} {{ medication.daily_doses }}{% endif %}</p>
             <p class="text-muted medication-summary">{{ medication.dosage }}{% if medication.frequency %} · {{ medication.frequency }}{% endif %}</p>
         </div>
         <div class="d-flex gap-2">
+            {% if medication.can_repeat_course %}<a href="{% url 'medication_repeat' medication.pk %}" class="btn btn-sm btn-outline-primary">{% translate "Повторить курс" %}</a>{% endif %}
             <a href="{% url 'medication_update' medication.pk %}" class="btn btn-sm btn-light">{% translate "Редактировать" %}</a>
             <a href="{% url 'medication_delete' medication.pk %}" class="btn btn-sm btn-light button-delete">{% translate "Удалить препарат" %}</a>
         </div>

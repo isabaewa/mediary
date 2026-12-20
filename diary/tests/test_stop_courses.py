@@ -70,7 +70,7 @@ class StopCourseTests(FormDataTestCase):
         dashboard = self.client.get(reverse('dashboard'))
         self.assertEqual(dashboard.context['total_intakes'], 2)
         self.assertTrue(
-            all(i.medication_id == self.other.pk for i in dashboard.context['today_intakes'])
+            all(i.medication_id == self.other.pk for i in dashboard.context['planned_intakes'])
         )
         profile = self.client.get(reverse('profile'))
         self.assertEqual(profile.context['summary']['active_course_count'], 1)

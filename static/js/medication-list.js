@@ -1,7 +1,24 @@
 (() => {
     const form = document.getElementById('stop-courses');
+    if (!form) return;
+    const groups = [...form.querySelectorAll('[data-course-group]')];
+    groups.forEach(group => {
+        const key = `mediary-course-group-${form.dataset.userId}-${group.dataset.courseGroup}`;
+        try {
+            group.open = localStorage.getItem(key) !== 'closed';
+        } catch {
+            // Раскрытие работает через details и при недоступном хранилище.
+        }
+        group.addEventListener('toggle', () => {
+            try {
+                localStorage.setItem(key, group.open ? 'open' : 'closed');
+            } catch {
+                // Недоступное локальное хранилище не влияет на форму.
+            }
+        });
+    });
     const opener = document.getElementById('manage-courses');
-    if (!form || !opener) return;
+    if (!opener) return;
 
     const toolbar = document.getElementById('course-bulk-actions');
     const confirmation = document.getElementById('course-confirmation');
@@ -74,6 +91,13 @@
         toolbar.hidden = false;
     });
     cancel.addEventListener('click', closeSelection);
+    const activeGroup = opener.closest('[data-course-group]');
+    activeGroup?.addEventListener('toggle', () => {
+        if (!activeGroup.open && form.classList.contains('is-selecting')) {
+            closeSelection();
+            activeGroup.querySelector('summary').focus();
+        }
+    });
     review.addEventListener('click', () => {
         if (!selectedCount()) return;
         document.getElementById('course-confirmation-title').textContent =

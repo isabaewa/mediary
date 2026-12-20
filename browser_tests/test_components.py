@@ -2,14 +2,26 @@
 
 from datetime import timedelta
 
+from django.core import mail
+from django.test import override_settings
 from django.utils import timezone
 
-from diary.models import HealthEntry, Medication, MedicationIntake
+from diary.models import CatalogMedication, HealthEntry, Medication, MedicationIntake
 
 from .base import BrowserCase
 
 
 class ComponentTests(BrowserCase):
+    def test_catalog_suggestion_prefills_reference_fields(self):
+        CatalogMedication.objects.create(
+            name='Проверочная позиция',
+            release_form='Таблетки',
+            strength='25 мг',
+            source_url='https://example.test/reference',
+            status=CatalogMedication.Status.PUBLISHED,
+        )
+        self.run_browser('catalogSuggestion')
+
     def test_medication_filters_survive_navigation_and_reset(self):
         self.run_browser('savedFilters')
 
@@ -82,14 +94,22 @@ class ComponentTests(BrowserCase):
         self.assertEqual(self.medication.intakes.count(), 1)
         self.assertTrue(self.medication.intakes.get().taken)
 
+    @override_settings(
+        MAILERS={'default': {'BACKEND': 'django.core.mail.backends.locmem.EmailBackend'}}
+    )
     def test_profile_can_be_opened_and_edited_without_losing_session(self):
         self.run_browser('profile')
         self.user.refresh_from_db()
         self.assertEqual(self.user.username, 'updated_browser_user')
         self.assertEqual(self.user.first_name, 'Анна')
         self.assertEqual(self.user.last_name, 'Тестовая')
-        self.assertEqual(self.user.email, 'profile@example.test')
+        self.assertEqual(self.user.email, '')
+        self.assertEqual(self.user.email_verification.pending_email, 'profile@example.test')
         self.assertFalse(self.user.is_staff)
+        link = next(line for line in mail.outbox[-1].body.splitlines() if line.startswith('http'))
+        self.run_browser('emailConfirmation', parameters={'MEDIARY_TEST_CONFIRMATION_URL': link})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'profile@example.test')
 
     def test_medication_search_filters_sort_and_pagination(self):
         for index in range(25):

@@ -26,7 +26,8 @@
 
     /** Просрочка меняется с течением времени даже без действий пользователя. */
     function updatePendingState(button, state) {
-        const overdue = Boolean(button.dataset.scheduledAt) && Date.parse(button.dataset.scheduledAt) < Date.now();
+        const overdue = button.dataset.past === 'true'
+            || (Boolean(button.dataset.scheduledAt) && Date.parse(button.dataset.scheduledAt) < Date.now());
         state.classList.toggle('intake-missed', overdue);
         state.textContent = overdue ? gettext('Пропущено') : gettext('Ожидает отметки');
     }
@@ -45,6 +46,11 @@
         const bar = document.getElementById('day-progress-bar');
         if (!bar) return;
         const done = buttons.filter(button => button.getAttribute('aria-pressed') === 'true').length;
+        const selectedDay = document.querySelector('.calendar-day--selected');
+        if (selectedDay) {
+            const hasRecord = done > 0 || selectedDay.dataset.otherRecord === 'true';
+            selectedDay.querySelector('.calendar-marker').hidden = !hasRecord;
+        }
         const complete = buttons.length > 0 && done === buttons.length;
         bar.closest('.day-progress').classList.toggle('is-complete', complete);
         document.getElementById('day-complete').classList.toggle('is-hidden', !complete);

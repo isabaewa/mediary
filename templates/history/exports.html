@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lists.css' %}">
+<link rel="stylesheet" href="{% static 'css/history.css' %}">
+{% endblock %}
+{% block content %}
+<a href="{% url 'history' %}">{% translate "История записей и приёмов" %}</a>
+<h1>{% translate "Сформированные отчёты" %}</h1>
+<section class="card history-results">
+    {% for report in page_obj %}
+    <article class="history-record">
+        <h2>{{ report.get_kind_display }}</h2>
+        <dl class="report-export-details">
+            <dt>{% translate "Сформирован" %}</dt><dd>{{ report.generated_at|date:"d.m.Y H:i" }}</dd>
+            <dt>{% translate "Период" %}</dt><dd>
+                {% if report.date_from %}{{ report.date_from|date:"d.m.Y" }}{% else %}{% translate "с начала истории" %}{% endif %}
+                {% if report.date_to %} — {{ report.date_to|date:"d.m.Y" }}
+                {% else %} — {{ report.generated_at|date:"d.m.Y" }}{% endif %}
+            </dd>
+            <dt>{% translate "Формат" %}</dt><dd>{{ report.get_file_format_display }}{% if report.file_format == 'pdf' %} · {{ report.get_layout_display }}{% endif %}</dd>
+            <dt>{% translate "Записей" %}</dt><dd>{{ report.record_count }}</dd>
+            {% if report.measurement_count %}<dt>{% translate "Измерения" %}</dt><dd>{{ report.measurement_count }}</dd>{% endif %}
+            {% if report.observations %}<dt>{% translate "Наблюдения" %}</dt><dd>{{ report.observation_labels|join:", " }}</dd>{% endif %}
+            {% if report.query %}<dt>{% translate "Поиск" %}</dt><dd>{{ report.query }}</dd>{% endif %}
+        </dl>
+        {% if not report.has_snapshot %}<p class="text-muted">{% translate "Файл этой выгрузки не сохранён." %}</p>{% endif %}
+        <div class="history-export-actions">
+            {% if report.has_snapshot %}<a href="{% url 'report_download' report.pk %}" class="btn btn-light btn-sm">{% translate "Скачать снова" %}</a>{% endif %}
+            <a href="{% url 'report_delete' report.pk %}" class="btn btn-outline-danger btn-sm">{% translate "Удалить отчёт" %}</a>
+        </div>
+    </article>
+    {% empty %}<p class="list-empty">{% translate "Отчётов пока нет." %}</p>{% endfor %}
+</section>
+{% include 'components/pagination.html' %}
+{% endblock %}

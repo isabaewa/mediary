@@ -13,6 +13,7 @@
         <label class="remember-choice">{{ form.remember_me }} {{ form.remember_me.label }}</label>
         <button type="submit" class="btn btn-primary btn-w100">{% translate "Войти" %}</button>
     </form>
+    <p class="auth-footer"><a href="{% url 'password_reset' %}">{% translate "Забыли пароль?" %}</a></p>
     <p class="auth-footer">{% translate "Нет аккаунта?" %} <a href="{% url 'signup' %}" class="text-success">{% translate "Зарегистрироваться" %}</a></p>
 </div>
 {% endblock %}

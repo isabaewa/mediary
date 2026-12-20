@@ -1,9 +1,23 @@
 {% load i18n %}
 {# Контракт: MedicationForm с time_fields; поведение — medication-form.js. #}
-<div class="mb-3">
+<div class="mb-3"{% if show_catalog %} data-catalog-search="{% url 'catalog_list' %}"{% endif %}>
     <label class="form-label" for="id_name">{% translate "Название препарата" %}</label>
     {{ form.name }}
     {% include "components/field_errors.html" with field=form.name %}
+    {% if show_catalog %}
+    <ul id="catalog-suggestions" class="catalog-suggestions" aria-label="{% translate 'Подсказки из каталога' %}" hidden></ul>
+    <a class="btn btn-light btn-sm" href="{% url 'catalog_list' %}">{% translate "Открыть каталог препаратов" %}</a>
+    {% endif %}
+</div>
+<div class="form-grid">
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.release_form.id_for_label }}">{{ form.release_form.label }}</label>
+        {{ form.release_form }}{{ form.release_form.errors }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.strength.id_for_label }}">{{ form.strength.label }}</label>
+        {{ form.strength }}{{ form.strength.errors }}
+    </div>
 </div>
 <fieldset class="intake-mode" aria-describedby="intake-mode-hint">
     <legend class="form-label">{{ form.intake_mode.label }}</legend>

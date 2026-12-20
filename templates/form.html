@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=20261209-cleanup">
+<link rel="stylesheet" href="{% static 'css/forms.css' %}?v=medication-catalog">
 {% endblock %}
 {% block content %}
 <div class="row form-row-centered">
@@ -26,11 +26,12 @@
                     {% include 'medications/fields.html' %}
                 {% else %}
                     {% include 'diary/fields.html' %}
+                    <p><a href="{% url 'diary_preferences' %}">{% translate "Настройки дневника" %}</a></p>
                 {% endif %}
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary form-submit">{% if form_kind == 'medication' %}{% if form.instance.pk %}{% translate "Сохранить изменения" %}{% else %}{% translate "Добавить препарат" %}{% endif %}{% else %}{% translate "Сохранить запись" %}{% endif %}</button>
-                    <a href="{% if form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn form-cancel">{% translate "Отмена" %}</a>
+                    <a href="{% if cancel_url %}{{ cancel_url }}{% elif form_kind == 'medication' %}{% url 'medication_list' %}{% else %}{% url 'diary_list' %}{% endif %}" class="btn form-cancel">{% translate "Отмена" %}</a>
                 </div>
             </form>
         </div>
@@ -42,8 +43,10 @@
 {% block extra_js %}
 {% if form_kind == 'medication' %}
 <script src="{% static 'js/medication-form.js' %}?v=20261210-i18n" defer></script>
+{% if show_catalog %}<script src="{% static 'js/medication-catalog.js' %}" defer></script>{% endif %}
 {% else %}
 <script src="{% static 'js/health-entry.js' %}?v=20261210-i18n" defer></script>
+{% if form.bowel_formset %}<script src="{% static 'js/bowel-events.js' %}" defer></script>{% endif %}
 {% endif %}
 <script src="{% static 'js/form-feedback.js' %}?v=20261210-i18n" defer></script>
 {% endblock %}

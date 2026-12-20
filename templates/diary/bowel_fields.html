@@ -1,0 +1,18 @@
+{% load i18n %}
+<fieldset class="mb-3" data-bowel-events>
+    <legend>{% translate "Наблюдение за стулом" %}</legend>
+    <p class="text-muted">{% translate "Можно отметить отсутствие стула или добавить одно или несколько событий. Время, тип и примечания необязательны." %}</p>
+    <div class="mb-3">
+        <label>{{ form.bowel_absent }} {{ form.bowel_absent.label }}</label>
+        {{ form.bowel_absent.errors }}
+    </div>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    <div data-bowel-list>
+        {% for event in formset %}
+            {% include 'diary/bowel_event_fields.html' %}
+        {% endfor %}
+    </div>
+    <template data-bowel-template>{% include 'diary/bowel_event_fields.html' with event=formset.empty_form %}</template>
+    <button type="button" class="btn btn-light" data-bowel-add hidden>{% translate "Добавить ещё событие" %}</button>
+</fieldset>

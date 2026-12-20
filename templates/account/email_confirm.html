@@ -1,0 +1,15 @@
+{% extends 'registration/password_reset_base.html' %}
+{% load i18n %}
+{% block reset_content %}
+<h1 class="auth-title">{% translate "Подтверждение адреса" %}</h1>
+{% if validlink %}
+    <p>{% translate "Подтвердите адрес, чтобы использовать его для восстановления доступа к аккаунту." %}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary btn-w100" type="submit">{% translate "Подтвердить адрес" %}</button>
+    </form>
+{% else %}
+    <p>{% translate "Эта ссылка недействительна для текущего аккаунта. Новое письмо можно запросить в личном кабинете." %}</p>
+    <a href="{% url 'profile' %}" class="btn btn-primary">{% translate "Личный кабинет" %}</a>
+{% endif %}
+{% endblock %}

@@ -5,7 +5,7 @@ JSON используется только для отметки планово�
 через POST/redirect/GET и остаются доступны без асинхронных запросов.
 """
 
-from datetime import datetime, time
+from datetime import date, datetime, time
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -22,62 +22,121 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from .filter_forms import HealthEntryFilterForm, HistoryFilterForm, MedicationFilterForm
+from .calendars import month_weeks, shift_day, week_containing
+from .filter_forms import (
+    HealthEntryFilterForm,
+    HistoryFilterForm,
+    MedicationFilterForm,
+    ReportFilterForm,
+)
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
-from .models import HealthEntry, Medication, MedicationIntake
-from .selectors import health_entries_for, history_records_for, medications_for
+from .models import CatalogMedication, HealthEntry, Medication, MedicationIntake
+from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
 from .services import record_extra_intake, stop_courses, sync_intakes
+from .validators import DIARY_MIN_DATE
 
 
 # Главная и отметки приёмов
+def dashboard_calendar(user, selected_date, expanded):
+    month = selected_date.replace(day=1)
+    weeks = month_weeks(month) if expanded else [week_containing(selected_date)]
+    first_day = next(day for day in weeks[0] if day)
+    last_day = max(day for day in weeks[-1] if day)
+    dates = set(
+        recorded_dates(
+            HealthEntry.objects.filter(owner=user, date__range=(first_day, last_day)),
+            MedicationIntake.objects.filter(
+                medication__owner=user, date__range=(first_day, last_day)
+            ),
+        )
+    )
+    previous = shift_day(month, -1) if expanded else shift_day(selected_date, -7)
+    return {
+        'month': month,
+        'expanded': expanded,
+        'first_day': first_day,
+        'last_day': last_day,
+        'previous': previous.replace(day=1) if expanded and previous else previous,
+        'next': shift_day(last_day, 1) if expanded else shift_day(selected_date, 7),
+        'weeks': [[(day, day in dates) if day else None for day in week] for week in weeks],
+    }
+
+
 @login_required
 def dashboard_view(request):
-    """Собрать дневник и плановые приёмы текущего пользователя за сегодня."""
-    now = timezone.localtime(timezone.now())
-    today = now.date()
-    today_entry = HealthEntry.objects.filter(owner=request.user, date=today).first()
-    # select_related устраняет запрос на каждый препарат; порядок нужен для regroup в шаблоне.
-    today_intakes = list(
-        MedicationIntake.objects.filter(
-            medication__owner=request.user,
-            date=today,
-            medication__as_needed=False,
-            medication__stopped_on__isnull=True,
+    """Показать дневник и расписание выбранного дня."""
+    today = timezone.localdate()
+    try:
+        selected_date = date.fromisoformat(request.GET.get('date', ''))
+    except ValueError:
+        try:
+            month = date.fromisoformat(request.GET.get('month', '') + '-01')
+        except ValueError:
+            month = today.replace(day=1)
+        selected_date = today if month == today.replace(day=1) else month
+    can_mark = selected_date <= today
+    calendar_view = request.GET.get('view')
+    if calendar_view in ('week', 'month'):
+        if request.session.get('dashboard_calendar_view') != calendar_view:
+            request.session['dashboard_calendar_view'] = calendar_view
+    elif 'month' in request.GET:
+        calendar_view = 'month'
+    else:
+        calendar_view = request.session.get('dashboard_calendar_view', 'week')
+    expanded = calendar_view == 'month'
+    selected_entry = (
+        HealthEntry.objects.filter(owner=request.user, date=selected_date).first()
+        if can_mark
+        else None
+    )
+    intakes = MedicationIntake.objects.filter(
+        medication__owner=request.user, date=selected_date
+    ).select_related('medication')
+    planned = list(
+        intakes.filter(
             is_extra=False,
-            medication__start_date__lte=today,
-            medication__end_date__gte=today,
+            medication__as_needed=False,
+            medication__start_date__lte=selected_date,
+            medication__end_date__gte=selected_date,
         )
-        .select_related('medication')
+        .filter(
+            Q(medication__stopped_on__isnull=True) | Q(medication__stopped_on__gt=selected_date)
+        )
         .order_by('medication_id', 'slot')
     )
-    for intake in today_intakes:
+    for intake in planned:
         intake.scheduled_at = (
             timezone.make_aware(datetime.combine(intake.date, intake.scheduled_time))
             if intake.scheduled_time
             else None
         )
-    total_intakes = len(today_intakes)
-    taken_intakes = sum(intake.taken for intake in today_intakes)
-
+    other_taken = (
+        intakes.filter(taken=True).exclude(pk__in=[intake.pk for intake in planned])
+        if can_mark
+        else intakes.none()
+    )
+    taken_count = sum(intake.taken for intake in planned) if can_mark else 0
     context = {
         'today': today,
-        'as_needed_intakes': MedicationIntake.objects.filter(
-            medication__owner=request.user,
-            date=today,
-            taken=True,
-        )
-        .filter(Q(is_extra=True) | Q(medication__as_needed=True))
-        .select_related('medication'),
-        'quick_form': QuickIntakeForm(user=request.user),
-        'quick_medications_data': list(
-            Medication.objects.filter(owner=request.user).values('id', 'dosage')
-        ),
-        'today_entry': today_entry,
-        'today_intakes': today_intakes,
-        'total_intakes': total_intakes,
-        'taken_intakes': taken_intakes,
-        'intake_progress': round(taken_intakes * 100 / total_intakes) if total_intakes else 0,
+        'calendar': dashboard_calendar(request.user, selected_date, expanded),
+        'selected_date': selected_date,
+        'selected_entry': selected_entry,
+        'can_add_entry': DIARY_MIN_DATE <= selected_date <= today,
+        'can_mark': can_mark,
+        'has_other_record': bool(selected_entry) or bool(other_taken),
+        'other_taken_intakes': other_taken,
+        'planned_intakes': planned,
+        'total_intakes': len(planned),
+        'taken_intakes': taken_count,
+        'intake_progress': round(taken_count * 100 / len(planned)) if planned else 0,
     }
+    if selected_date == today:
+        context.update(
+            quick_form=QuickIntakeForm(user=request.user),
+            quick_medications_data=list(
+                Medication.objects.filter(owner=request.user).values('id', 'dosage')
+            ),
+        )
     return render(request, 'dashboard.html', context)
 
 
@@ -148,6 +207,10 @@ def toggle_intake_status_view(request, pk):
         intake = get_object_or_404(
             MedicationIntake.objects.select_for_update(), pk=pk, medication__owner=request.user
         )
+        if intake.date > timezone.localdate():
+            return JsonResponse(
+                {'error': _('Будущий приём можно отметить в день приёма.')}, status=409
+            )
         if (
             not intake.is_extra
             and intake.medication.stopped_on
@@ -159,7 +222,10 @@ def toggle_intake_status_view(request, pk):
         if taken != intake.taken:
             intake.taken = taken
             intake.taken_at = timezone.now() if taken else None
-            fields = ['taken', 'taken_at']
+            intake.marked_at = (
+                intake.taken_at if not intake.is_extra and not intake.medication.as_needed else None
+            )
+            fields = ['taken', 'taken_at', 'marked_at']
             if not taken:
                 # Курс мог измениться: восстановить актуальное время без конфликта истории.
                 times = intake.medication.scheduled_times
@@ -177,13 +243,10 @@ def toggle_intake_status_view(request, pk):
             intake.save(update_fields=fields)
     # Один маршрут поддерживает fetch и обычный POST без JavaScript.
     if 'application/json' in request.headers.get('Accept', ''):
+        actual = timezone.localtime(intake.taken_at) if intake.taken_at else None
+        time_format = '%d.%m.%Y %H:%M' if actual and actual.date() != intake.date else '%H:%M'
         return JsonResponse(
-            {
-                'taken': intake.taken,
-                'taken_at': timezone.localtime(intake.taken_at).strftime('%H:%M')
-                if intake.taken_at
-                else None,
-            }
+            {'taken': intake.taken, 'taken_at': actual.strftime(time_format) if actual else None}
         )
     if intake.taken:
         messages.success(
@@ -193,6 +256,12 @@ def toggle_intake_status_view(request, pk):
         messages.info(
             request, (_('Отметка о приёме %(value1)s снята.') % {'value1': intake.medication.name})
         )
+    if request.POST.get('calendar_date') == intake.date.isoformat():
+        query = {'date': intake.date.isoformat()}
+        calendar_view = request.POST.get('calendar_view')
+        if calendar_view in ('week', 'month'):
+            query['view'] = calendar_view
+        return redirect(reverse('dashboard', query=query))
     return redirect('dashboard')
 
 
@@ -238,6 +307,7 @@ def medication_list_view(request):
         }
         for medication in page:
             medication.list_group = groups[medication._course_rank]
+            medication.list_group_id = medication._course_rank
     return render(
         request,
         'medications/list.html',
@@ -317,8 +387,14 @@ def medication_detail_view(request, pk):
 
 
 @login_required
-def medication_create_view(request):
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def medication_create_view(request, repeat_pk=None):
     """Добавление лекарства"""
+    source = None
+    if repeat_pk is not None:
+        source = get_object_or_404(Medication, pk=repeat_pk, owner=request.user)
+        if not source.can_repeat_course:
+            raise Http404
     if request.method == 'POST':
         form = MedicationForm(request.POST)
         if form.is_valid():
@@ -332,15 +408,44 @@ def medication_create_view(request):
             )
             return redirect('medication_list')
     else:
-        today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
-        form = MedicationForm(initial={'start_date': today_str})
+        initial = {'start_date': timezone.localdate().isoformat()}
+        if source:
+            for field in (
+                'name',
+                'release_form',
+                'strength',
+                'purpose',
+                'dosage',
+                'frequency',
+                'daily_doses',
+            ):
+                initial[field] = getattr(source, field)
+            initial.update(
+                {f'dose_time_{n}': value for n, value in enumerate(source.scheduled_times, 1)}
+            )
+        elif (
+            (item_id := request.GET.get('catalog', '')).isascii()
+            and item_id.isdecimal()
+            and len(item_id) <= 18
+        ):
+            item = CatalogMedication.objects.filter(
+                pk=int(item_id), status=CatalogMedication.Status.PUBLISHED
+            ).first()
+            if item:
+                initial.update(
+                    name=item.name, release_form=item.release_form, strength=item.strength
+                )
+        elif name := request.GET.get('name', '').strip():
+            initial['name'] = name[:100]
+        form = MedicationForm(initial=initial)
     return render(
         request,
         'form.html',
         {
             'form': form,
             'form_kind': 'medication',
-            'title': _('Добавление препарата'),
+            'title': _('Новый курс') if source else _('Добавление препарата'),
+            'show_catalog': not source,
         },
     )
 
@@ -470,24 +575,40 @@ def diary_detail_view(request, pk):
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def diary_create_view(request):
-    """Создание записи в дневнике"""
+    """Создать запись, при переходе из календаря предложить выбранный день."""
+    today = timezone.localdate()
+    try:
+        selected_date = date.fromisoformat(request.GET.get('date', ''))
+    except ValueError:
+        selected_date = None
+    from_calendar = selected_date is not None and DIARY_MIN_DATE <= selected_date <= today
     if request.method == 'POST':
         form = HealthEntryForm(request.POST, user=request.user)
         if form.is_valid():
             entry = form.save(commit=False)
             entry.owner = request.user
-            entry.save()
+            entry.recorded_at = timezone.now()
+            with transaction.atomic():
+                entry.save()
+                if form.bowel_formset is not None:
+                    form.bowel_formset.save()
             messages.success(request, _('Запись в дневнике сохранена!'))
+            if from_calendar:
+                return redirect(reverse('dashboard', query={'date': entry.date.isoformat()}))
             return redirect('dashboard')
     else:
-        today_str = timezone.localtime(timezone.now()).date().strftime('%Y-%m-%d')
-        form = HealthEntryForm(initial={'date': today_str}, user=request.user)
+        form = HealthEntryForm(
+            initial={'date': selected_date if from_calendar else today}, user=request.user
+        )
     return render(
         request,
         'form.html',
         {
             'form': form,
             'form_kind': 'health',
+            'cancel_url': reverse('dashboard', query={'date': selected_date.isoformat()})
+            if from_calendar
+            else None,
             'title': _('Новая запись самочувствия'),
         },
     )
@@ -495,13 +616,19 @@ def diary_create_view(request):
 
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
+@transaction.atomic
 def diary_update_view(request, pk):
     """Обновить свою запись с проверкой даты и значений через форму."""
-    entry = get_object_or_404(HealthEntry, pk=pk, owner=request.user)
+    entries = HealthEntry.objects.all()
+    if request.method == 'POST':
+        entries = entries.select_for_update()
+    entry = get_object_or_404(entries, pk=pk, owner=request.user)
     if request.method == 'POST':
         form = HealthEntryForm(request.POST, instance=entry, user=request.user)
         if form.is_valid():
             form.save()
+            if form.bowel_formset is not None:
+                form.bowel_formset.save()
             messages.success(request, _('Изменения сохранены.'))
             return redirect('dashboard')
     else:
@@ -556,11 +683,14 @@ def history_view(request):
         tabs[name] = reverse('history') + '?' + tab_params.urlencode()
     export_params = params.copy()
     export_params.pop('page', None)
+    export_query = export_params.urlencode()
     context = {
         'filter_form': form,
         'kind': kind,
         'history_tabs': tabs,
-        'export_url': reverse('history_pdf') + '?' + export_params.urlencode(),
+        'export_url': reverse('history_pdf') + '?' + export_query,
+        'xlsx_export_url': reverse('history_xlsx') + '?' + export_query,
+        'export_form': ReportFilterForm(form.cleaned_data) if valid else None,
         'page_obj': page,
         'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         'reset_url': reverse('history') + '?' + urlencode({'kind': kind}),

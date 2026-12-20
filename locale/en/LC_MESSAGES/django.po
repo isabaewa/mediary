@@ -1334,3 +1334,576 @@ msgstr "🙁 Poor"
 msgid "🙂 Хорошее"
 msgstr "🙂 Good"
 
+
+msgid "Предыдущий месяц"
+msgstr "Previous month"
+
+msgid "Следующий месяц"
+msgstr "Next month"
+
+msgid "Пн"
+msgstr "Mon"
+
+msgid "Вт"
+msgstr "Tue"
+
+msgid "Ср"
+msgstr "Wed"
+
+msgid "Чт"
+msgstr "Thu"
+
+msgid "Пт"
+msgstr "Fri"
+
+msgid "Сб"
+msgstr "Sat"
+
+msgid "Вс"
+msgstr "Sun"
+
+msgid "Есть записи"
+msgstr "Has records"
+
+msgid "Дневник за"
+msgstr "Diary for"
+
+msgid "За этот день пока нет записи."
+msgstr "There is no entry for this day yet."
+
+msgid "Настройки дневника"
+msgstr "Diary settings"
+
+msgid "Выберите поля для формы дневника. Ранее сохранённые наблюдения останутся в записях."
+msgstr "Choose which fields appear in the diary form. Previously saved observations stay in your entries."
+
+msgid "Настройки дневника сохранены."
+msgstr "Diary settings saved."
+
+msgid "Сон"
+msgstr "Sleep"
+
+msgid "Часы сна"
+msgstr "Hours slept"
+
+msgid "Минуты сна"
+msgstr "Minutes slept"
+
+msgid "Качество сна"
+msgstr "Sleep quality"
+
+msgid "Очень плохое (1)"
+msgstr "Very poor (1)"
+
+msgid "Плохое (2)"
+msgstr "Poor (2)"
+
+msgid "Среднее (3)"
+msgstr "Fair (3)"
+
+msgid "Хорошее (4)"
+msgstr "Good (4)"
+
+msgid "Отличное (5)"
+msgstr "Excellent (5)"
+
+msgid "Время засыпания"
+msgstr "Bedtime"
+
+msgid "Время пробуждения"
+msgstr "Wake-up time"
+
+msgid "Продолжительность сна не может превышать 24 часа."
+msgstr "Sleep duration cannot exceed 24 hours."
+
+msgid "Укажите сон за ночь перед выбранной датой."
+msgstr "Record sleep from the night before the selected date."
+
+msgid "%(hours)s ч %(minutes)s мин"
+msgstr "%(hours)s h %(minutes)s min"
+
+msgid "Длительность сна"
+msgstr "Sleep duration"
+
+msgid "Не отмечено"
+msgstr "Not recorded"
+
+msgid "Наблюдение за стулом"
+msgstr "Bowel tracking"
+
+msgid "Стула не было"
+msgstr "No bowel movement"
+
+msgid "Время события"
+msgstr "Time of event"
+
+msgid "Тип по Бристольской шкале"
+msgstr "Bristol stool type"
+
+msgid "Примечания"
+msgstr "Notes"
+
+msgid "Отметить событие"
+msgstr "Record event"
+
+msgid "Удалить событие"
+msgstr "Remove event"
+
+msgid "Добавить ещё событие"
+msgstr "Add another event"
+
+msgid "Можно отметить отсутствие стула или добавить одно или несколько событий. Время, тип и примечания необязательны."
+msgstr "Record no bowel movement or add one or more events. Time, type and notes are optional."
+
+msgid "Снимите отметку об отсутствии стула или удалите события."
+msgstr "Clear the no-bowel-movement checkbox or remove the events."
+
+msgid "Проверьте события стула."
+msgstr "Check the bowel events."
+
+msgid "Стул"
+msgstr "Bowel movements"
+
+msgid "Событие"
+msgstr "Event"
+
+msgid "Тип %(type)s"
+msgstr "Type %(type)s"
+
+msgid "Наблюдения"
+msgstr "Observations"
+
+msgid "Вес и рост"
+msgstr "Weight and height"
+
+msgid "Вес, кг"
+msgstr "Weight (kg)"
+
+msgid "Рост, см"
+msgstr "Height (cm)"
+
+msgid "Вес"
+msgstr "Weight"
+
+msgid "Рост"
+msgstr "Height"
+
+msgid "кг"
+msgstr "kg"
+
+msgid "см"
+msgstr "cm"
+
+msgid "Укажите вес или рост."
+msgstr "Enter weight or height."
+
+msgid "Дата измерения не может быть в будущем."
+msgstr "The measurement date cannot be in the future."
+
+msgid "Измерение сохранено."
+msgstr "Measurement saved."
+
+msgid "Добавить измерение"
+msgstr "Add measurement"
+
+msgid "История измерений"
+msgstr "Measurement history"
+
+msgid "Измерений пока нет."
+msgstr "There are no measurements yet."
+
+msgid "График веса"
+msgstr "Weight chart"
+
+msgid "Изменение веса"
+msgstr "Weight change"
+
+msgid "Вес не отмечен."
+msgstr "No weight measurements have been recorded."
+
+msgid "Для графика нужны измерения веса за разные даты."
+msgstr "The chart needs weight measurements on different dates."
+
+msgid "Измерения веса и роста"
+msgstr "Weight and height measurements"
+
+msgid "Последний вес"
+msgstr "Latest weight"
+
+msgid "Активность"
+msgstr "Activity"
+
+msgid "Дней с записями"
+msgstr "Days with records"
+
+msgid "Всего записей"
+msgstr "Total records"
+
+msgid "Посмотреть по дням"
+msgstr "View by day"
+
+msgid "Записей пока нет."
+msgstr "There are no records yet."
+
+msgid "Записей"
+msgstr "Records"
+
+msgid "Измерения"
+msgstr "Measurements"
+
+msgid "Серия дней"
+msgstr "Day streak"
+
+msgid "Текущая серия, дней"
+msgstr "Current streak (days)"
+
+msgid "Самая длинная серия, дней"
+msgstr "Longest streak (days)"
+
+msgid "Серия учитывает день, когда вы сохранили запись дневника, внесли измерение или отметили плановый приём."
+msgstr "The streak counts the day you saved a diary entry, recorded a measurement, or marked a scheduled dose."
+
+msgid "Последний день серии"
+msgstr "Last streak day"
+
+msgid "Настройки PDF"
+msgstr "PDF options"
+
+msgid "Оформление"
+msgstr "Layout"
+
+msgid "Подробное"
+msgstr "Detailed"
+
+msgid "Таблица"
+msgstr "Table"
+
+msgid "Период по фильтрам"
+msgstr "Filtered dates"
+
+msgid "За всё время"
+msgstr "All time"
+
+msgid "Доза"
+msgstr "Dose"
+
+msgid "Плановое время"
+msgstr "Scheduled time"
+
+msgid "Фактическое время"
+msgstr "Actual time"
+
+msgid "Статус и примечания"
+msgstr "Status and notes"
+
+msgid "Тип по Бристольской шкале: %(type)s"
+msgstr "Bristol stool type: %(type)s"
+
+msgid "Событие %(number)s"
+msgstr "Event %(number)s"
+
+msgid "История отчётов"
+msgstr "Report history"
+
+msgid "Сформированные отчёты"
+msgstr "Generated reports"
+
+msgid "Сформирован"
+msgstr "Generated"
+
+msgid "Состав отчёта"
+msgstr "Included data"
+
+msgid "Формат"
+msgstr "Format"
+
+msgid "Отчётов пока нет."
+msgstr "There are no generated reports yet."
+
+msgid "Вся история"
+msgstr "Full history"
+
+msgid "Период"
+msgstr "Period"
+
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+msgid "Восстановление пароля"
+msgstr "Reset password"
+
+msgid "Укажите электронную почту из профиля."
+msgstr "Enter the email address from your profile."
+
+msgid "Отправить ссылку"
+msgstr "Send reset link"
+
+msgid "Проверьте почту"
+msgstr "Check your inbox"
+
+msgid "Если этот адрес подтверждён в Mediary, мы отправим письмо со ссылкой для сброса пароля."
+msgstr "If this address is confirmed in Mediary, we will send a password reset link."
+
+msgid "Проверьте также папку «Спам»."
+msgstr "Check your spam folder as well."
+
+msgid "Вернуться ко входу"
+msgstr "Back to sign in"
+
+msgid "Установите новый пароль"
+msgstr "Set a new password"
+
+msgid "Срок действия ссылки истёк или она уже использована."
+msgstr "The link has expired or has already been used."
+
+msgid "Запросить новую ссылку"
+msgstr "Request a new link"
+
+msgid "Пароль изменён"
+msgstr "Password changed"
+
+msgid "Войдите с новым паролем."
+msgstr "Sign in with your new password."
+
+msgid "Сброс пароля Mediary"
+msgstr "Mediary password reset"
+
+msgid "Чтобы установить новый пароль для аккаунта %(username)s в Mediary, откройте ссылку:"
+msgstr "Open the link to set a new password for the Mediary account %(username)s:"
+
+msgid "Ссылка действует один час. Если вы не запрашивали сброс, пропустите это письмо."
+msgstr "The link is valid for one hour. If you did not request a reset, ignore this email."
+
+msgid "Используется для восстановления пароля."
+msgstr "Used to reset your password."
+
+msgid "Отправка писем для сброса пароля пока недоступна."
+msgstr "Password reset email is currently unavailable."
+
+msgid "После подтверждения адрес можно использовать для восстановления пароля."
+msgstr "After confirmation, you can use this address to reset your password."
+
+msgid "Письмо для подтверждения адреса отправлено."
+msgstr "Confirmation email sent."
+
+msgid "Не удалось отправить письмо. Попробуйте ещё раз."
+msgstr "Could not send the email. Please try again."
+
+msgid "Адрес электронной почты подтверждён."
+msgstr "Email address confirmed."
+
+msgid "Войдите в свой аккаунт Mediary и откройте ссылку, чтобы подтвердить адрес электронной почты."
+msgstr "Sign in to your Mediary account and open the link to confirm your email address."
+
+msgid "Ссылка действует один час. Если вы не запрашивали подтверждение, пропустите это письмо."
+msgstr "The link is valid for one hour. If you did not request confirmation, ignore this email."
+
+msgid "Подтверждение адреса в Mediary"
+msgstr "Mediary email confirmation"
+
+msgid "Подтверждение адреса"
+msgstr "Email confirmation"
+
+msgid "Подтвердите адрес, чтобы использовать его для восстановления доступа к аккаунту."
+msgstr "Confirm this email address to use it for account recovery."
+
+msgid "Подтвердить адрес"
+msgstr "Confirm email address"
+
+msgid "Эта ссылка недействительна для текущего аккаунта. Новое письмо можно запросить в личном кабинете."
+msgstr "This link is invalid for the current account. You can request a new email from your account settings."
+
+msgid "Ожидает подтверждения"
+msgstr "Awaiting confirmation"
+
+msgid "Адрес для восстановления"
+msgstr "Recovery email"
+
+msgid "Отправка писем для подтверждения пока недоступна."
+msgstr "Email confirmation is currently unavailable."
+
+msgid "Отправить письмо"
+msgstr "Send email"
+
+msgid "Скачать снова"
+msgstr "Download again"
+
+msgid "Файл этой выгрузки не сохранён."
+msgstr "This export file was not saved."
+
+msgid "Удалить отчёт"
+msgstr "Delete report"
+
+msgid "Удалить отчёт?"
+msgstr "Delete this report?"
+
+msgid "Запись о выгрузке и сохранённый файл будут удалены из журнала."
+msgstr "The export entry and its saved file will be removed from the report history."
+
+msgid "Отчёт удалён."
+msgstr "Report deleted."
+
+msgid "Скачать Excel"
+msgstr "Download Excel"
+
+msgid "Настройки отчёта"
+msgstr "Report options"
+
+msgid "Оформление PDF"
+msgstr "PDF layout"
+
+msgid "Для Excel слишком много строк. Выберите более короткий период."
+msgstr "The workbook has too many rows. Choose a shorter period."
+
+msgid "Событий стула"
+msgstr "Bowel movements"
+
+msgid "Динамика веса"
+msgstr "Weight trend"
+
+msgid "Параметры отчёта"
+msgstr "Report details"
+
+msgid "Раздел"
+msgstr "Section"
+
+msgid "Продолжение текста"
+msgstr "Continued text"
+
+msgid "Лист"
+msgstr "Sheet"
+
+msgid "Строка"
+msgstr "Row"
+
+msgid "Столбец"
+msgstr "Column"
+
+msgid "Фрагмент"
+msgstr "Part"
+
+msgid "Текст"
+msgstr "Text"
+
+msgid "Причина"
+msgstr "Reason"
+
+msgid "Новый курс"
+msgstr "New course"
+
+msgid "Повторить курс"
+msgstr "Repeat course"
+
+msgid "Предыдущая неделя"
+msgstr "Previous week"
+
+msgid "Следующая неделя"
+msgstr "Next week"
+
+msgid "Показать неделю"
+msgstr "Show week"
+
+msgid "Показать месяц"
+msgstr "Show month"
+
+msgid "Будущий приём можно отметить в день приёма."
+msgstr "A future dose can be marked on its scheduled day."
+
+msgid "Приёмы лекарств"
+msgstr "Medication doses"
+
+msgid "Все приёмы за этот день отмечены"
+msgstr "All doses for this day have been marked"
+
+msgid "Приёмы лекарств за выбранный день"
+msgstr "Medication doses for the selected day"
+
+msgid "Запланировано"
+msgstr "Scheduled"
+
+msgid "На этот день приёмы лекарств не запланированы."
+msgstr "No doses are scheduled for this day."
+
+msgid "Другие отмеченные приёмы"
+msgstr "Other recorded doses"
+
+msgid "Календарь активности"
+msgstr "Activity calendar"
+
+msgid "Записи по дням"
+msgstr "Records by day"
+
+msgid "Выполнение расписания"
+msgstr "Schedule adherence"
+
+msgid "Отмечено %(taken)s из %(total)s плановых приёмов"
+msgstr "Marked %(taken)s of %(total)s scheduled doses"
+
+msgid "За этот период пока нет наступивших плановых приёмов."
+msgstr "No scheduled doses are due in this period yet."
+
+msgid "Ещё предстоит сегодня"
+msgstr "Still due today"
+
+msgid "Форма выпуска"
+msgstr "Release form"
+
+msgid "Содержание действующего вещества"
+msgstr "Active ingredient strength"
+
+msgid "На проверке"
+msgstr "Pending review"
+
+msgid "Опубликовано"
+msgstr "Published"
+
+msgid "Отклонено"
+msgstr "Rejected"
+
+msgid "Ссылка на источник"
+msgstr "Source link"
+
+msgid "Перед публикацией сверьте название, форму и содержание вещества с источником."
+msgstr "Check the product name, form, and strength against the source before publishing."
+
+msgid "Каталог препаратов"
+msgstr "Medication catalog"
+
+msgid "Позиция каталога"
+msgstr "Catalog item"
+
+msgid "Предложение отправлено на проверку."
+msgstr "Suggestion sent for review."
+
+msgid "Название, форма выпуска или содержание вещества"
+msgstr "Name, release form, or strength"
+
+msgid "Добавить личный препарат"
+msgstr "Add a personal medication"
+
+msgid "Предложить позицию каталога"
+msgstr "Suggest a catalog item"
+
+msgid "Выбрать препарат"
+msgstr "Select medication"
+
+msgid "Источник"
+msgstr "Source"
+
+msgid "Подходящие позиции каталога не найдены."
+msgstr "No matching catalog items."
+
+msgid "Отправить на проверку"
+msgstr "Submit for review"
+
+msgid "Мои предложения"
+msgstr "My suggestions"
+
+msgid "Предложений пока нет."
+msgstr "There are no suggestions yet."
+
+msgid "Подсказки из каталога"
+msgstr "Catalog suggestions"
+
+msgid "Открыть каталог препаратов"
+msgstr "Open medication catalog"
