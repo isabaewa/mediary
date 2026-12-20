@@ -1,35 +1,34 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/calendars.css' %}">
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/calendars.css' %}?v=theme-arrows">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=calendar-spacing">
 {% endblock %}
 {% block content %}
 <div class="row">
     {# Сводка дневника и переходы к формам. #}
     <div class="col-md-5">
-        <div class="card">
+        <div class="card dashboard-calendar-card">
             <h2 class="fw-bold welcome-title" id="dashboard-greeting" data-name="{{ user.first_name|default:'' }}">
                 <span class="greeting-text">{% translate "Привет" %}{% if user.first_name %}, {{ user.first_name }}{% endif %}!</span>
                 <span class="greeting-emoji" aria-hidden="true"></span>
             </h2>
 
-            
             {% include 'components/dashboard_calendar.html' %}
 
-            <section aria-labelledby="selected-diary-title">
+            <section class="dashboard-diary" aria-labelledby="selected-diary-title">
                 <h3 id="selected-diary-title" class="entry-success-title">{% translate "Дневник за" %} {{ selected_date|date:"j E Y" }}</h3>
                 {% if selected_entry %}
-                    <div class="alert-success space-bottom-20 entry-summary">
-                        <strong>{% translate "Физическое состояние:" %}</strong> {{ selected_entry.get_condition_display }}<br>
-                        <strong>{% translate "Настроение:" %}</strong> {{ selected_entry.get_mood_display }}<br>
-                        <strong>{% translate "Интенсивность боли" %}</strong> {{ selected_entry.pain_intensity }} / 10<br>
-                        <strong>{% translate "Симптомы:" %}</strong> {{ selected_entry.symptoms }}
+                    <div class="alert-success entry-summary">
+                        <p><strong>{% translate "Физическое состояние:" %}</strong> {{ selected_entry.get_condition_display }}</p>
+                        <p><strong>{% translate "Настроение:" %}</strong> {{ selected_entry.get_mood_display }}</p>
+                        <p><strong>{% translate "Интенсивность боли" %}</strong> {{ selected_entry.pain_intensity }} / 10</p>
+                        <p><strong>{% translate "Симптомы:" %}</strong> {{ selected_entry.symptoms }}</p>
                         {% if selected_entry.note %}<details><summary>{% translate "Заметка" %}</summary>{{ selected_entry.note|linebreaksbr }}</details>{% endif %}
                         {% include 'diary/sleep.html' with entry=selected_entry %}
                         {% include 'diary/bowel.html' with entry=selected_entry %}
                     </div>
-                    <a href="{% url 'diary_detail' selected_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100 space-top-5">{% translate "Посмотреть запись" %}</a>
+                    <a href="{% url 'diary_detail' selected_entry.pk %}" class="btn btn-outline-primary btn-sm btn-w100">{% translate "Посмотреть запись" %}</a>
                 {% else %}
                     <p class="text-muted compact-description">{% translate "За этот день пока нет записи." %}</p>
                     {% if can_add_entry %}
@@ -82,7 +81,7 @@
                             <div>
                                 <form class="intake-toggle" method="post" action="{% url 'toggle_intake' intake.pk %}">{% csrf_token %}
                                 <input type="hidden" name="calendar_date" value="{{ selected_date|date:'Y-m-d' }}">
-                                {% if calendar.expanded %}<input type="hidden" name="calendar_view" value="month">{% endif %}
+                                <input type="hidden" name="calendar_view" value="{{ calendar.expanded|yesno:'month,week' }}">
                                 <button type="submit" 
                                    data-scheduled-at="{% if intake.scheduled_at %}{{ intake.scheduled_at|date:"c" }}{% endif %}" data-name="{{ intake.medication.name }}" data-slot="{{ intake.slot }}" data-past="{% if selected_date < today %}true{% endif %}"
                                    class="pill-button {% if intake.taken %}taken{% endif %}"

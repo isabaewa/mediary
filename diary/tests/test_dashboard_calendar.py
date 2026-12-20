@@ -57,6 +57,11 @@ class DashboardCalendarTests(OwnedTestCase):
         response = self.client.get(reverse('dashboard'), {'date': '2026-10-01', 'view': 'month'})
         self.assertGreater(len(response.context['calendar']['weeks']), 1)
         self.assertEqual(response.context['selected_date'], date(2026, 10, 1))
+        self.assertContains(response, '?date=2026-10-01&amp;view=week')
+        self.assertTrue(self.client.get(reverse('dashboard')).context['calendar']['expanded'])
+
+        self.client.get(reverse('dashboard'), {'view': 'week'})
+        self.assertFalse(self.client.get(reverse('dashboard')).context['calendar']['expanded'])
 
     def test_calendar_uses_the_selected_schedule_and_refuses_future_marks(self):
         today = timezone.localdate()

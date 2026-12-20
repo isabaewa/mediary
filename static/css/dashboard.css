@@ -1,3 +1,36 @@
+.dashboard-calendar-card {
+    display: grid;
+    gap: 20px;
+}
+
+.dashboard-calendar-card .welcome-title,
+.dashboard-calendar-card .calendar-grid,
+.dashboard-diary .entry-success-title {
+    margin: 0;
+}
+
+.dashboard-calendar-card .calendar-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.dashboard-diary {
+    display: grid;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.dashboard-diary .entry-summary {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+
+.dashboard-diary .entry-summary > * {
+    margin-block: 0;
+}
+
 .extra-intakes {
     border-top: 1px solid var(--line, #e2e8f0);
     margin-top: 16px;

@@ -6,7 +6,22 @@
     text-align: center;
 }
 .calendar-heading h3 { margin: 0; font-size: 1rem; }
-.calendar-heading a { font-size: 1.5rem; text-decoration: none; }
+.calendar-heading a {
+    border-radius: 8px;
+    color: var(--green-text, #047857);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.calendar-heading a:hover {
+    background: var(--green-surface, #eaf8f2);
+}
+
+.calendar-heading a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
 .calendar-grid table { width: 100%; table-layout: fixed; text-align: center; }
 .calendar-grid th { font-size: .8rem; font-weight: 500; }
 .calendar-day {
@@ -39,6 +54,27 @@
 a.calendar-day { text-decoration: none; color: inherit; }
 a.calendar-day:hover { text-decoration: underline; }
 a.calendar-day--selected { background: var(--primary, #1767aa); color: white; font-weight: 700; }
+
+.calendar-view-link {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: .4rem;
+    min-height: 36px;
+    color: var(--green-text, #047857);
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.calendar-view-link:hover {
+    text-decoration: underline;
+}
+
+.calendar-view-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
 
 .activity-calendar-day {
     background: var(--green-surface, #eaf8f2);

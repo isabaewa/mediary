@@ -75,7 +75,15 @@ def dashboard_view(request):
             month = today.replace(day=1)
         selected_date = today if month == today.replace(day=1) else month
     can_mark = selected_date <= today
-    expanded = request.GET.get('view') == 'month' or 'month' in request.GET
+    calendar_view = request.GET.get('view')
+    if calendar_view in ('week', 'month'):
+        if request.session.get('dashboard_calendar_view') != calendar_view:
+            request.session['dashboard_calendar_view'] = calendar_view
+    elif 'month' in request.GET:
+        calendar_view = 'month'
+    else:
+        calendar_view = request.session.get('dashboard_calendar_view', 'week')
+    expanded = calendar_view == 'month'
     selected_entry = (
         HealthEntry.objects.filter(owner=request.user, date=selected_date).first()
         if can_mark
@@ -250,8 +258,9 @@ def toggle_intake_status_view(request, pk):
         )
     if request.POST.get('calendar_date') == intake.date.isoformat():
         query = {'date': intake.date.isoformat()}
-        if request.POST.get('calendar_view') == 'month':
-            query['view'] = 'month'
+        calendar_view = request.POST.get('calendar_view')
+        if calendar_view in ('week', 'month'):
+            query['view'] = calendar_view
         return redirect(reverse('dashboard', query=query))
     return redirect('dashboard')
 
