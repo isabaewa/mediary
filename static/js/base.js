@@ -1,21 +1,22 @@
-/** Общее поведение шапки. Подключается один раз через базовый шаблон. */
+/** Общие элементы управления. Подключается один раз через базовый шаблон. */
 (() => {
     const languageForm = document.querySelector('.language-switch');
     if (languageForm) {
         languageForm.querySelector('select').addEventListener('change', () => languageForm.requestSubmit());
         languageForm.querySelector('button').hidden = true;
     }
-    const accountMenu = document.querySelector('.account-menu');
-    if (!accountMenu) return;
-    const trigger = accountMenu.querySelector('summary');
+    const menuSelector = 'details[data-dismissable-menu][open]';
 
-    // Escape возвращает фокус к кнопке, а клик вне меню сохраняет естественный фокус.
-    accountMenu.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || !accountMenu.open) return;
-        accountMenu.open = false;
-        trigger.focus();
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        const menu = event.target.closest?.(menuSelector);
+        if (!menu) return;
+        menu.open = false;
+        menu.querySelector('summary').focus();
     });
     document.addEventListener('click', event => {
-        if (!accountMenu.contains(event.target)) accountMenu.open = false;
+        for (const menu of document.querySelectorAll(menuSelector)) {
+            if (!menu.contains(event.target)) menu.open = false;
+        }
     });
 })();

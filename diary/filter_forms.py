@@ -129,7 +129,9 @@ class HistoryFilterForm(ListFilterForm):
     """Общий период и поиск для двух разделов личной истории."""
 
     kind = forms.ChoiceField(
-        choices=ReportExport.Kind.choices,
+        choices=[
+            (kind, kind.label) for kind in (ReportExport.Kind.INTAKES, ReportExport.Kind.ENTRIES)
+        ],
         widget=forms.HiddenInput,
     )
     date_from = forms.DateField(
@@ -161,6 +163,9 @@ class HistoryFilterForm(ListFilterForm):
 
 
 class ReportFilterForm(HistoryFilterForm):
+    kind = forms.ChoiceField(choices=ReportExport.Kind.choices)
+    include_weight = forms.BooleanField(required=False)
+    include_height = forms.BooleanField(required=False)
     layout = forms.ChoiceField(label=_('Оформление'), choices=ReportExport.Layout.choices)
     period = forms.ChoiceField(
         label=_('Период'),
@@ -169,6 +174,11 @@ class ReportFilterForm(HistoryFilterForm):
 
     def __init__(self, data):
         data = data.copy()
+        if data.get('kind') == ReportExport.Kind.ENTRIES and not (
+            'include_weight' in data or 'include_height' in data
+        ):
+            # Сохранить состав выгрузки по старым ссылкам без параметров измерений.
+            data['include_weight'] = data['include_height'] = True
         data.setdefault('layout', ReportExport.Layout.DETAILED)
         data.setdefault('period', 'filtered')
         if data['period'] == 'all':

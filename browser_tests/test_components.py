@@ -6,12 +6,25 @@ from django.core import mail
 from django.test import override_settings
 from django.utils import timezone
 
-from diary.models import CatalogMedication, HealthEntry, Medication, MedicationIntake
+from diary.models import (
+    CatalogMedication,
+    DiaryPreferences,
+    HealthEntry,
+    Medication,
+    MedicationIntake,
+)
 
 from .base import BrowserCase
 
 
 class ComponentTests(BrowserCase):
+    def test_bowel_controls_save_selected_type_and_explicit_removals(self):
+        DiaryPreferences.objects.create(owner=self.user, show_bowel=True)
+        self.run_browser('bowelControls')
+        self.entry.refresh_from_db()
+        self.assertTrue(self.entry.bowel_absent)
+        self.assertFalse(self.entry.bowel_events.exists())
+
     def test_catalog_suggestion_prefills_reference_fields(self):
         CatalogMedication.objects.create(
             name='Проверочная позиция',

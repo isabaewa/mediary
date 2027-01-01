@@ -8,10 +8,10 @@
     <title>{% translate "Mediary — Личный трекер здоровья" %}</title>
     <script src="{% url 'javascript-catalog' %}"></script>
     <script src="{% static 'js/theme.js' %}?v=20261210-i18n"></script>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261210-i18n-2">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=responsive-header">
     <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20261209-brand">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=responsive-header">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
                 </ul>
             </nav>
             <div class="header-tools">
-            <details class="account-menu">
+            <details class="account-menu" data-dismissable-menu>
                 <summary{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'password_change' %} class="active"{% endif %}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
                     <span class="account-label">{% if user.is_staff %}{% translate "Администратор" %}{% else %}{% translate "Профиль" %}{% endif %}</span>
@@ -88,7 +88,7 @@
     <footer class="footer"><div class="container"><p class="footer-note">{% translate "Mediary — дневник самочувствия и приёма лекарств." %}<br>{% translate "Помогает вести записи и не заменяет консультацию врача." %}</p></div></footer>
 
 {# defer запускает код после разбора HTML, не блокируя загрузку страницы. #}
-<script src="{% static 'js/base.js' %}?v=20261210-i18n" defer></script>
+<script src="{% static 'js/base.js' %}?v=download-menu" defer></script>
 <script src="{% static 'js/navigation.js' %}?v=20261210-i18n" defer></script>
 {% block extra_js %}{% endblock %}
 {% include 'components/unsaved_changes.html' %}

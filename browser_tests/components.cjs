@@ -16,6 +16,65 @@ async function waitForProgress(page, value) {
 }
 
 const scenarios = {
+    async bowelControls(page) {
+        await page.goto(root + '/');
+        const calendar = page.locator('.dashboard-calendar-card .calendar-grid');
+        const diary = page.locator('.dashboard-diary');
+        const calendarBounds = await calendar.boundingBox();
+        const diaryBounds = await diary.boundingBox();
+        assert.ok(diaryBounds.y - (calendarBounds.y + calendarBounds.height) >= 16);
+        for (const width of [320, 390, 768, 960, 1024, 1280]) {
+            await page.setViewportSize({width, height: 900});
+            const nav = page.locator('.primary-nav');
+            const links = await nav.getByRole('link').evaluateAll(items => items.map(link => link.getBoundingClientRect().top));
+            assert.equal(new Set(links).size, 1, `Navigation wrapped at ${width}px`);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Overflow at ${width}px`);
+        }
+
+        await page.setViewportSize({width: 390, height: 844});
+        const editUrl = root + '/diary/' + config.MEDIARY_TEST_ENTRY + '/edit/';
+        await page.goto(editUrl);
+        const section = page.locator('[data-bowel-events]');
+        const cards = section.locator('[data-bowel-card]:visible');
+        const add = section.getByRole('button', {name: 'Добавить событие', exact: true});
+        const absent = section.getByRole('switch', {name: 'Стула не было'});
+        const toggle = section.getByText('Стула не было', {exact: true});
+        const save = () => Promise.all([
+            page.waitForURL(root + '/'),
+            page.getByRole('button', {name: 'Сохранить запись', exact: true}).click(),
+        ]);
+
+        assert.equal(await cards.count(), 0);
+        await toggle.click();
+        assert.equal(await absent.isChecked(), true);
+        assert.equal(await add.isVisible(), false);
+        await toggle.click();
+        await add.click();
+        await cards.first().getByText('Гладкая мягкая колбаска', {exact: true}).click();
+        await add.click();
+        await cards.last().getByText('Бугристая колбаска', {exact: true}).click();
+        assert.equal(await cards.count(), 2);
+        assert.equal(await cards.first().getByRole('radio', {name: 'Гладкая мягкая колбаска'}).isChecked(), true);
+        await save();
+
+        await page.goto(editUrl);
+        assert.equal(await cards.count(), 2);
+        assert.equal(await cards.last().getByRole('radio', {name: 'Бугристая колбаска'}).isChecked(), true);
+        await cards.first().getByRole('button', {name: 'Удалить событие'}).click();
+        await section.getByRole('button', {name: 'Вернуть событие'}).click();
+        assert.equal(await cards.count(), 2);
+        await toggle.click();
+        assert.equal(await absent.isChecked(), false);
+        assert.equal(await section.locator('[data-bowel-conflict]').isVisible(), true);
+        while (await cards.count()) {
+            await cards.first().getByRole('button', {name: 'Удалить событие'}).click();
+        }
+        await toggle.click();
+        assert.equal(await absent.isChecked(), true);
+        assert.equal(await add.isVisible(), false);
+        await save();
+    },
+
     async savedFilters(page) {
         await page.goto(root + '/medications/');
         const form = page.locator('form[role="search"]');
@@ -61,7 +120,7 @@ const scenarios = {
         assert.equal(new URL(page.url()).searchParams.get('date_from'), config.MEDIARY_TEST_DATE_FROM);
         await update(() => page.goBack());
         assert.equal(await page.locator('.history-record').count(), 20);
-        await update(() => form.getByRole('link', {name:'Дневник самочувствия',exact:true}).click());
+        await update(() => page.locator('.history-tabs').getByRole('link', {name:'Дневник самочувствия',exact:true}).click());
         assert.equal(await page.locator('.history-record').count(), 20);
         assert.equal(new URL(page.url()).searchParams.get('kind'), 'entries');
         assert.equal(new URL(page.url()).searchParams.has('page'), false);
@@ -79,6 +138,9 @@ const scenarios = {
         await page.unroute('**/history/?**');
         await update(() => form.getByRole('button', {name:'Применить',exact:true}).click());
         assert.equal(await page.locator('#history-list-status').isVisible(), false);
+        await page.setViewportSize({width: 320, height: 844});
+        await page.locator('.history-download summary').click();
+        assert.equal(await page.getByRole('button', {name: 'Скачать PDF', exact: true}).isVisible(), true);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     },
 
@@ -91,9 +153,19 @@ const scenarios = {
         assert.equal(await page.locator('.history-record').count(), 20);
         await Promise.all([page.waitForEvent('load'), page.locator('a[rel="next"]').click()]);
         assert.equal(await page.locator('.history-record').count(), 5);
-        await Promise.all([page.waitForEvent('load'), form.getByRole('link', {name:'Дневник самочувствия',exact:true}).click()]);
+        await Promise.all([page.waitForEvent('load'), page.locator('.history-tabs').getByRole('link', {name:'Дневник самочувствия',exact:true}).click()]);
         assert.equal(new URL(page.url()).searchParams.get('kind'), 'entries');
         assert.equal(await page.locator('.history-record').count(), 20);
+        const downloadMenu = page.locator('.history-download');
+        const pdf = downloadMenu.getByRole('button', {name: 'Скачать PDF', exact: true});
+        assert.equal(await pdf.isVisible(), false);
+        await downloadMenu.locator('summary').click();
+        assert.equal(await pdf.isVisible(), true);
+        const reportForm = downloadMenu.locator('form');
+        assert.equal(await reportForm.locator('[name="kind"]').inputValue(), 'entries');
+        assert.equal(await reportForm.locator('[name="date_to"]').inputValue(), config.MEDIARY_TEST_DATE_TO);
+        assert.equal(await reportForm.locator('[name="q"]').inputValue(), 'Проверка');
+        assert.equal(await reportForm.getByRole('switch', {name: 'Вес', exact: true}).isChecked(), false);
     },
 
     async profile(page) {
@@ -246,7 +318,27 @@ const scenarios = {
         assert.equal(await page.locator('#course-bulk-actions').isVisible(), false);
         await snapshot('idle');
 
+        const activeGroup = page.locator('.medication-group').first();
+        const position = () => activeGroup.evaluate(group => ({
+            header: group.querySelector('summary').getBoundingClientRect().top,
+            card: group.querySelector('.medication-card').getBoundingClientRect().top,
+            nextGroup: group.nextElementSibling.getBoundingClientRect().top,
+            scroll: window.scrollY,
+        }));
+        const viewport = page.viewportSize();
+        await page.setViewportSize({width: 320, height: viewport.height});
+        await opener.scrollIntoViewIfNeeded();
+        const compactPosition = await position();
         await opener.click();
+        assert.deepEqual(await position(), compactPosition);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.getByRole('button', {name: 'Отмена', exact: true}).click();
+        assert.deepEqual(await position(), compactPosition);
+        await page.setViewportSize(viewport);
+        await opener.scrollIntoViewIfNeeded();
+        const desktopPosition = await position();
+        await opener.click();
+        assert.deepEqual(await position(), desktopPosition);
         const selectAll = page.getByRole('checkbox', {name: 'Выбрать все активные курсы на странице'});
         assert.equal(await selectAll.isChecked(), false);
         assert.equal(await selectAll.evaluate(input => input.indeterminate), false);
@@ -274,9 +366,13 @@ const scenarios = {
         assert.equal(await page.locator('.medication-card.is-unavailable').count(), 0);
         await opener.click();
         await selectAll.check();
-        await page.getByRole('button', {name: 'Завершить (2)', exact: true}).click();
+        const reviewCourses = page.getByRole('button', {name: 'Завершить (2)', exact: true});
+        await reviewCourses.scrollIntoViewIfNeeded();
+        const beforeConfirmation = await position();
+        await reviewCourses.click();
         assert.equal(await page.locator('#course-confirmation').isVisible(), true);
         assert.match(await page.locator('#course-confirmation').innerText(), /История приёмов сохранится/);
+        assert.deepEqual(await position(), beforeConfirmation);
         await snapshot('confirmation');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#course-confirmation').isVisible(), false);
@@ -640,18 +736,37 @@ await page.locator('#id_name').fill('Незаполненная форма');
             page.getByRole('button',{name:'Apply',exact:true}).click(),
         ]);
         await page.locator('#history-list[aria-busy]').waitFor({state:'detached'});
+        const downloadMenu = page.locator('.history-download');
+        const downloadButton = downloadMenu.getByText('Download report', {exact: true});
+        const pdfOption = downloadMenu.getByRole('button', {name: 'Download PDF', exact: true});
+        const excelOption = downloadMenu.getByRole('button', {name: 'Download Excel', exact: true});
+        assert.equal(await page.getByText('Report options', {exact: true}).count(), 0);
+        assert.equal(await pdfOption.isVisible(), false);
+        await downloadButton.click();
+        await excelOption.press('Escape');
+        assert.equal(await pdfOption.isVisible(), false);
+        assert.equal(await downloadButton.evaluate(button => button === document.activeElement), true);
+        await downloadButton.click();
         const [download] = await Promise.all([
             page.waitForEvent('download'),
-            page.getByRole('link',{name:'Download PDF',exact:true}).click(),
+            pdfOption.click(),
         ]);
         assert.ok(download.suggestedFilename().endsWith(' - dose records.pdf'));
-        await page.getByText('Report options', {exact: true}).click();
-        await page.getByLabel('Period', {exact: true}).selectOption('all');
+        await downloadMenu.getByLabel('Included data', {exact: true}).selectOption('both');
+        await downloadMenu.getByRole('switch', {name: 'Weight', exact: true}).check();
         const [excel] = await Promise.all([
             page.waitForEvent('download'),
-            page.getByRole('button', {name: 'Download Excel', exact: true}).click(),
+            excelOption.click(),
         ]);
-        assert.ok(excel.suggestedFilename().endsWith(' - dose records.xlsx'));
+        assert.ok(excel.suggestedFilename().endsWith(' - dose records and wellbeing.xlsx'));
+        const excelFilters = new URL(excel.url()).searchParams;
+        assert.equal(excelFilters.get('kind'), 'both');
+        assert.deepEqual(excelFilters.getAll('include_weight'), ['false', 'true']);
+        assert.deepEqual(excelFilters.getAll('include_height'), ['false']);
+        for (const file of [download, excel]) {
+            assert.equal(new URL(file.url()).searchParams.get('q'), 'English test');
+            assert.equal(await file.failure(), null);
+        }
         await page.getByRole('link', {name: 'Report history', exact: true}).click();
         const excelReport = page.locator('.history-record').filter({
             has: page.getByText('Excel', {exact: true}),

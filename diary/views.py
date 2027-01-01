@@ -27,10 +27,9 @@ from .filter_forms import (
     HealthEntryFilterForm,
     HistoryFilterForm,
     MedicationFilterForm,
-    ReportFilterForm,
 )
 from .forms import HealthEntryForm, MedicationForm, MedicationStopForm, QuickIntakeForm
-from .models import CatalogMedication, HealthEntry, Medication, MedicationIntake
+from .models import CatalogMedication, HealthEntry, Medication, MedicationIntake, ReportExport
 from .selectors import health_entries_for, history_records_for, medications_for, recorded_dates
 from .services import record_extra_intake, stop_courses, sync_intakes
 from .validators import DIARY_MIN_DATE
@@ -681,22 +680,18 @@ def history_view(request):
         tab_params['kind'] = name
         tab_params.pop('page', None)
         tabs[name] = reverse('history') + '?' + tab_params.urlencode()
-    export_params = params.copy()
-    export_params.pop('page', None)
-    export_query = export_params.urlencode()
     context = {
         'filter_form': form,
         'kind': kind,
         'history_tabs': tabs,
-        'export_url': reverse('history_pdf') + '?' + export_query,
-        'xlsx_export_url': reverse('history_xlsx') + '?' + export_query,
-        'export_form': ReportFilterForm(form.cleaned_data) if valid else None,
         'page_obj': page,
         'page_numbers': page.paginator.get_elided_page_range(page.number, on_each_side=1),
         'reset_url': reverse('history') + '?' + urlencode({'kind': kind}),
         'all_intakes': page.object_list if kind == 'intakes' else MedicationIntake.objects.none(),
         'all_entries': page.object_list if kind == 'entries' else HealthEntry.objects.none(),
     }
+    if valid:
+        context['report_kinds'] = ReportExport.Kind.choices
     template = (
         'history/list_fragment.html'
         if request.headers.get('X-History-Fragment') == '1'

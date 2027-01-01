@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=catalog">
+<link rel="stylesheet" href="{% static 'css/medications.css' %}?v=course-selection-layout">
 <link rel="stylesheet" href="{% static 'css/lists.css' %}">
 {% endblock %}
 {% block content %}
@@ -61,23 +61,14 @@
 <form id="stop-courses" method="post" action="{% url 'medication_stop' %}?{{ request.GET.urlencode }}" data-user-id="{{ user.pk }}">
     {% csrf_token %}
     {% if can_stop_courses %}
-    <div class="course-bulk-actions" id="course-bulk-actions" hidden>
-        <span id="course-selection-count" role="status">{% translate "Выбрано: 0" %}</span>
+    <dialog class="course-confirmation" id="course-confirmation" aria-labelledby="course-confirmation-title" aria-describedby="course-confirmation-description">
+        <h3 id="course-confirmation-title">{% translate "Завершить выбранные курсы?" %}</h3>
+        <p id="course-confirmation-description">{% translate "Оставшееся расписание отменится. История приёмов сохранится." %}</p>
         <div class="course-bulk-buttons">
-            <button type="button" class="btn btn-primary btn-sm" id="review-courses" disabled>{% translate "Завершить" %}</button>
-            <button type="button" class="course-action" id="cancel-course-selection">{% translate "Отмена" %}</button>
-        </div>
-    </div>
-    <div class="course-confirmation" id="course-confirmation" role="region" aria-labelledby="course-confirmation-title" hidden>
-        <div>
-            <strong id="course-confirmation-title">{% translate "Завершить выбранные курсы?" %}</strong>
-            <p>{% translate "Оставшееся расписание отменится. История приёмов сохранится." %}</p>
-        </div>
-        <div class="course-bulk-buttons">
+            <button type="button" class="btn btn-light btn-sm" id="back-to-courses" autofocus>{% translate "Назад" %}</button>
             <button type="submit" class="btn btn-primary btn-sm" id="stop-courses-submit">{% translate "Завершить курсы" %}</button>
-            <button type="button" class="course-action" id="back-to-courses">{% translate "Назад" %}</button>
         </div>
-    </div>
+    </dialog>
     {% endif %}
     {% if grouped_by_status %}
         {% regroup medications by list_group as medication_groups %}
@@ -86,7 +77,7 @@
             <details open data-course-group="{{ group.list.0.list_group_id }}">
                 <summary><h3 id="medication-group-{{ forloop.counter }}" class="medication-group-title">{{ group.grouper }}</h3></summary>
                 {% if group.list.0.is_active_course %}
-                    <div class="course-controls-row">{% include 'medications/course_controls.html' %}</div>
+                    {% include 'medications/course_controls.html' %}
                 {% endif %}
                 <div class="medication-grid">{% include 'medications/cards.html' with items=group.list %}</div>
             </details>
@@ -94,7 +85,7 @@
         {% endfor %}
     {% else %}
         {% if can_stop_courses %}
-        <div class="course-controls-row">{% include 'medications/course_controls.html' %}</div>
+            {% include 'medications/course_controls.html' %}
         {% endif %}
         <div class="medication-grid">{% include 'medications/cards.html' with items=medications %}</div>
     {% endif %}
@@ -106,5 +97,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/medication-list.js' %}?v=course-groups" defer></script>
+<script src="{% static 'js/medication-list.js' %}?v=course-toolbar" defer></script>
 {% endblock %}

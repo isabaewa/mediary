@@ -1,18 +1,22 @@
 {% load i18n %}
-<fieldset class="mb-3" data-bowel-events>
+<fieldset class="bowel-events" data-bowel-events>
     <legend>{% translate "Наблюдение за стулом" %}</legend>
-    <p class="text-muted">{% translate "Можно отметить отсутствие стула или добавить одно или несколько событий. Время, тип и примечания необязательны." %}</p>
-    <div class="mb-3">
-        <label>{{ form.bowel_absent }} {{ form.bowel_absent.label }}</label>
-        {{ form.bowel_absent.errors }}
-    </div>
+    <label class="bowel-switch">
+        {{ form.bowel_absent }}
+        <span class="bowel-switch-track" aria-hidden="true"></span>
+        <span>{{ form.bowel_absent.label }}</span>
+    </label>
+    {% include 'components/field_errors.html' with field=form.bowel_absent %}
+    <p class="bowel-conflict text-error" data-bowel-conflict role="alert" hidden>{% translate "Чтобы отметить отсутствие стула, сначала уберите события этого дня." %}</p>
     {{ formset.management_form }}
     {{ formset.non_form_errors }}
-    <div data-bowel-list>
-        {% for event in formset %}
-            {% include 'diary/bowel_event_fields.html' %}
-        {% endfor %}
+    <div data-bowel-content>
+        <div class="bowel-list" data-bowel-list>
+            {% for event in formset %}
+                {% include 'diary/bowel_event_fields.html' %}
+            {% endfor %}
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-bowel-add hidden>{% translate "Добавить событие" %}</button>
     </div>
     <template data-bowel-template>{% include 'diary/bowel_event_fields.html' with event=formset.empty_form %}</template>
-    <button type="button" class="btn btn-light" data-bowel-add hidden>{% translate "Добавить ещё событие" %}</button>
 </fieldset>

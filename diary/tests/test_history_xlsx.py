@@ -1,6 +1,5 @@
 from datetime import time, timedelta
 from io import BytesIO
-from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -115,9 +114,7 @@ class HistoryXlsxTests(OwnedTestCase):
         params = {'kind': 'intakes', 'q': 'Искомая', 'date_from': today}
         history = self.client.get(reverse('history'), params)
         self.assertContains(history, 'Скачать Excel')
-        self.assertEqual(
-            parse_qs(urlsplit(history.context['xlsx_export_url']).query)['q'], ['Искомая']
-        )
+        self.assertContains(history, 'name="q" value="Искомая"')
 
         response = self.client.get(reverse('history_xlsx'), {**params, 'period': 'all'})
         self.assertEqual(response.status_code, 200)
@@ -131,6 +128,44 @@ class HistoryXlsxTests(OwnedTestCase):
         report = self.user.report_exports.get()
         self.assertIsNone(report.date_from)
         self.assertEqual(report.record_count, 1)
+
+    def test_combined_report_includes_only_the_selected_measurement_columns(self):
+        today = timezone.localdate()
+        medication = Medication.objects.create(
+            owner=self.user, name='Проверка препарата', dosage='1', as_needed=True
+        )
+        MedicationIntake.objects.create(medication=medication, date=today)
+        HealthEntry.objects.create(
+            owner=self.user, date=today, pain_intensity=0, symptoms='Проверка дневника'
+        )
+        BodyMeasurement.objects.create(owner=self.user, date=today, weight_kg='70', height_cm='170')
+        BodyMeasurement.objects.create(owner=self.user, date=today, weight_kg='72')
+        other = get_user_model().objects.create_user(username='other_height_owner')
+        BodyMeasurement.objects.create(owner=other, date=today, height_cm='190')
+        response = self.client.get(
+            reverse('history_xlsx'),
+            {
+                'kind': 'both',
+                'q': 'Проверка',
+                'include_weight': 'false',
+                'include_height': ['false', 'true'],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        with ZipFile(BytesIO(response.content)) as workbook:
+            strings = workbook_strings(workbook)
+            self.assertTrue({'Проверка препарата', 'Проверка дневника', 'Рост, см'} <= strings)
+            self.assertNotIn('Вес, кг', strings)
+            self.assertNotIn('xl/charts/chart1.xml', workbook.namelist())
+            measurements = sheet_cells(workbook, index=3)
+            self.assertAlmostEqual(float(measurements['B2'].findtext(f'{{{MAIN_NS}}}v')), 170)
+            self.assertNotIn('C2', measurements)
+            self.assertNotIn('B3', measurements)
+        report = self.user.report_exports.get()
+        self.assertEqual(
+            (report.kind, report.record_count, report.measurement_count), ('both', 2, 1)
+        )
+        self.assertEqual(report.observations, ['height'])
 
     def test_text_longer_than_one_cell_is_kept_in_a_continuation_sheet(self):
         note = 'А' * 34000 + 'Конец длинной заметки'

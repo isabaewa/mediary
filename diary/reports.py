@@ -17,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer
 
 from .measurements import weight_trend
+from .models import ReportExport
 
 
 def draw_weight_chart(points, width):
@@ -79,7 +80,7 @@ def intake_status(record):
     return _('Пропущено') if record.is_overdue else _('Ожидает')
 
 
-def report_table(records, kind, paragraph, width):
+def report_table(records, kind, paragraph, width, header_style):
     if kind == 'entries':
         columns = [_('Дата'), _('Самочувствие'), _('Настроение'), _('Боль'), _('Наблюдения')]
         fractions = (0.15, 0.19, 0.16, 0.08, 0.42)
@@ -102,7 +103,7 @@ def report_table(records, kind, paragraph, width):
             _('Фактическое время'),
             _('Статус и примечания'),
         ]
-        fractions = (0.14, 0.18, 0.15, 0.15, 0.16, 0.22)
+        fractions = (0.14, 0.17, 0.14, 0.15, 0.18, 0.22)
         values = [
             (
                 f'{record.date:%d.%m.%Y}',
@@ -130,7 +131,10 @@ def report_table(records, kind, paragraph, width):
             for record in records
         ]
     return LongTable(
-        [[paragraph(value) for value in row] for row in [columns, *values]],
+        [
+            [paragraph(label, header_style) for label in columns],
+            *([paragraph(value) for value in row] for row in values),
+        ],
         colWidths=[width * fraction for fraction in fractions],
         repeatRows=1,
         splitInRow=1,
@@ -142,113 +146,8 @@ def report_table(records, kind, paragraph, width):
     )
 
 
-def build_history_pdf(user, records, filters):
-    """Сформировать все результаты фильтра, без ограничения страницей сайта."""
-    font_dir = Path(__file__).parent / 'fonts'
-    # Шрифты поставляются с проектом, поэтому PDF не зависит от шрифтов сервера.
-    if 'Mediary' not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont('Mediary', str(font_dir / 'DejaVuSans.ttf')))
-        pdfmetrics.registerFont(TTFont('MediaryBold', str(font_dir / 'DejaVuSans-Bold.ttf')))
-        pdfmetrics.registerFontFamily(
-            'Mediary',
-            normal='Mediary',
-            bold='MediaryBold',
-            italic='Mediary',
-            boldItalic='MediaryBold',
-        )
-
-    styles = getSampleStyleSheet()
-    body = ParagraphStyle(
-        'ReportBody',
-        fontName='Mediary',
-        fontSize=10,
-        leading=15,
-        spaceAfter=6,
-        wordWrap='CJK',
-    )
-    heading = ParagraphStyle(
-        'ReportHeading',
-        parent=body,
-        fontName='MediaryBold',
-        fontSize=17,
-        leading=23,
-        textColor=colors.HexColor('#087f6b'),
-        spaceAfter=14,
-    )
-    record_heading = ParagraphStyle(
-        'RecordHeading',
-        parent=body,
-        fontName='MediaryBold',
-        spaceBefore=13,
-        keepWithNext=True,
-    )
-    footer_style = ParagraphStyle(
-        'Footer',
-        parent=styles['Normal'],
-        fontName='Mediary',
-        fontSize=8,
-        alignment=TA_CENTER,
-    )
-    output = BytesIO()
-    document = SimpleDocTemplate(
-        output,
-        pagesize=A4,
-        rightMargin=42,
-        leftMargin=42,
-        topMargin=42,
-        bottomMargin=45,
-        title=_('Mediary - История'),
-        author=user.get_username(),
-    )
-    story = [Paragraph(_('Mediary - отчёт по истории'), heading)]
-
-    def paragraph(text, style=body):
-        # Пользовательский текст не должен интерпретироваться как разметка PDF.
-        return Paragraph(escape(str(text)).replace('\n', '<br/>'), style)
-
-    kind = filters['kind']
-    section = _('Дневник самочувствия') if kind == 'entries' else _('Приёмы препаратов')
-    date_from = filters.get('date_from')
-    date_to = filters.get('date_to')
-    period = (
-        (_('с %(value1)s') % {'value1': format(date_from, '%d.%m.%Y')})
-        if date_from
-        else _('с начала истории')
-    ) + (
-        (_(' по %(value1)s') % {'value1': format(date_to, '%d.%m.%Y')})
-        if date_to
-        else _(' по текущую дату')
-    )
-    story.extend(
-        [
-            paragraph(
-                (
-                    _('Пользователь: %(value1)s')
-                    % {'value1': user.get_full_name() or user.get_username()}
-                )
-            ),
-            paragraph((_('Раздел: %(value1)s') % {'value1': section})),
-            paragraph((_('Период: %(value1)s') % {'value1': period})),
-            paragraph(
-                (
-                    _('Сформирован: %(value1)s')
-                    % {
-                        'value1': format(
-                            timezone.localtime(filters.get('generated_at')), '%d.%m.%Y %H:%M'
-                        )
-                    }
-                )
-            ),
-        ]
-    )
-    if filters.get('q'):
-        story.append(paragraph((_('Поиск: %(value1)s') % {'value1': filters['q']})))
-
-    count = len(records)
-    table_layout = filters.get('layout') == 'table'
-    if count and table_layout:
-        story.append(report_table(records, kind, paragraph, document.width - 12))
-    for record in () if table_layout else records:
+def add_detailed_records(story, records, kind, paragraph, record_heading):
+    for record in records:
         if kind == 'entries':
             story.append(paragraph(f'{record.date:%d.%m.%Y}', record_heading))
             story.append(
@@ -308,44 +207,161 @@ def build_history_pdf(user, records, filters):
             if record.reason:
                 story.append(paragraph((_('Причина: %(value1)s') % {'value1': record.reason})))
 
+
+def build_history_pdf(user, sections, filters):
+    """Сформировать все результаты фильтра, без ограничения страницей сайта."""
+    font_dir = Path(__file__).parent / 'fonts'
+    # Шрифты поставляются с проектом, поэтому PDF не зависит от шрифтов сервера.
+    if 'Mediary' not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont('Mediary', str(font_dir / 'DejaVuSans.ttf')))
+        pdfmetrics.registerFont(TTFont('MediaryBold', str(font_dir / 'DejaVuSans-Bold.ttf')))
+        pdfmetrics.registerFontFamily(
+            'Mediary',
+            normal='Mediary',
+            bold='MediaryBold',
+            italic='Mediary',
+            boldItalic='MediaryBold',
+        )
+
+    styles = getSampleStyleSheet()
+    body = ParagraphStyle(
+        'ReportBody',
+        fontName='Mediary',
+        fontSize=10,
+        leading=15,
+        spaceAfter=6,
+        wordWrap='CJK',
+    )
+    heading = ParagraphStyle(
+        'ReportHeading',
+        parent=body,
+        fontName='MediaryBold',
+        fontSize=17,
+        leading=23,
+        textColor=colors.HexColor('#087f6b'),
+        spaceAfter=14,
+    )
+    record_heading = ParagraphStyle(
+        'RecordHeading',
+        parent=body,
+        fontName='MediaryBold',
+        spaceBefore=13,
+        keepWithNext=True,
+    )
+    table_heading = ParagraphStyle('TableHeading', parent=body, wordWrap=None)
+    footer_style = ParagraphStyle(
+        'Footer',
+        parent=styles['Normal'],
+        fontName='Mediary',
+        fontSize=8,
+        alignment=TA_CENTER,
+    )
+    output = BytesIO()
+    document = SimpleDocTemplate(
+        output,
+        pagesize=A4,
+        rightMargin=42,
+        leftMargin=42,
+        topMargin=42,
+        bottomMargin=45,
+        title=_('Mediary - История'),
+        author=user.get_username(),
+    )
+    story = [Paragraph(_('Mediary - отчёт по истории'), heading)]
+
+    def paragraph(text, style=body):
+        # Пользовательский текст не должен интерпретироваться как разметка PDF.
+        return Paragraph(escape(str(text)).replace('\n', '<br/>'), style)
+
+    section = ReportExport.Kind(filters['kind']).label
+    date_from = filters.get('date_from')
+    date_to = filters.get('date_to')
+    period = (
+        (_('с %(value1)s') % {'value1': format(date_from, '%d.%m.%Y')})
+        if date_from
+        else _('с начала истории')
+    ) + (
+        (_(' по %(value1)s') % {'value1': format(date_to, '%d.%m.%Y')})
+        if date_to
+        else _(' по текущую дату')
+    )
+    story.extend(
+        [
+            paragraph(
+                (
+                    _('Пользователь: %(value1)s')
+                    % {'value1': user.get_full_name() or user.get_username()}
+                )
+            ),
+            paragraph((_('Раздел: %(value1)s') % {'value1': section})),
+            paragraph((_('Период: %(value1)s') % {'value1': period})),
+            paragraph(
+                (
+                    _('Сформирован: %(value1)s')
+                    % {
+                        'value1': format(
+                            timezone.localtime(filters.get('generated_at')), '%d.%m.%Y %H:%M'
+                        )
+                    }
+                )
+            ),
+        ]
+    )
+    if filters.get('q'):
+        story.append(paragraph((_('Поиск: %(value1)s') % {'value1': filters['q']})))
+
+    count = sum(len(records) for records in sections.values())
+    table_layout = filters.get('layout') == 'table'
+    if count:
+        for section_kind, records in sections.items():
+            if len(sections) > 1:
+                story.append(paragraph(section_kind.label, record_heading))
+            if not records:
+                story.append(paragraph(_('За выбранный период записи не найдены.')))
+            elif table_layout:
+                story.append(
+                    report_table(
+                        records, section_kind, paragraph, document.width - 12, table_heading
+                    )
+                )
+            else:
+                add_detailed_records(story, records, section_kind, paragraph, record_heading)
+
     story.append(Spacer(1, 14))
     story.append(paragraph((_('Всего записей: %(value1)s.') % {'value1': count})))
     if not count:
         story.append(paragraph(_('За выбранный период записи не найдены.')))
 
-    if kind == 'entries':
-        measurements = filters.get('measurements', ())
-        trend = weight_trend(measurements)
-        story.append(paragraph(_('Измерения веса и роста'), record_heading))
-        if len(trend['points']) > 1:
-            story.append(paragraph(f'{_("Изменение веса")} · {trend["change"]} {_("кг")}'))
-            story.append(draw_weight_chart(trend['points'], document.width - 12))
-        elif trend['points']:
-            story.append(paragraph(_('Для графика нужны измерения веса за разные даты.')))
-        else:
-            story.append(paragraph(_('Вес не отмечен.')))
+    columns = filters['measurement_columns']
+    if columns:
+        measurements = filters['measurements']
+        story.append(paragraph(_('Измерения'), record_heading))
+        if filters['include_weight']:
+            trend = weight_trend(measurements)
+            if len(trend['points']) > 1:
+                story.append(paragraph(f'{_("Изменение веса")} · {trend["change"]} {_("кг")}'))
+                story.append(draw_weight_chart(trend['points'], document.width - 12))
+            elif trend['points']:
+                story.append(paragraph(_('Для графика нужны измерения веса за разные даты.')))
+            else:
+                story.append(paragraph(_('Вес не отмечен.')))
         if measurements:
-            rows = [[paragraph(_('Дата')), paragraph(_('Вес, кг')), paragraph(_('Рост, см'))]]
+            rows = [[paragraph(_('Дата')), *(paragraph(label) for _, label in columns)]]
             for measurement in measurements:
+                values = (getattr(measurement, field) for field, _ in columns)
                 rows.append(
                     [
                         paragraph(f'{measurement.date:%d.%m.%Y}'),
-                        paragraph(
-                            number_format(measurement.weight_kg)
-                            if measurement.weight_kg is not None
-                            else '—'
-                        ),
-                        paragraph(
-                            number_format(measurement.height_cm)
-                            if measurement.height_cm is not None
-                            else '—'
+                        *(
+                            paragraph(number_format(value) if value is not None else '—')
+                            for value in values
                         ),
                     ]
                 )
             story.append(
                 LongTable(
                     rows,
-                    colWidths=[(document.width - 12) / 3] * 3,
+                    colWidths=[(document.width - 12) / len(rows[0])] * len(rows[0]),
                     repeatRows=1,
                     style=[
                         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
@@ -353,6 +369,8 @@ def build_history_pdf(user, records, filters):
                     ],
                 )
             )
+        else:
+            story.append(paragraph(_('За выбранный период измерения не найдены.')))
 
     def page_footer(canvas, doc):
         canvas.saveState()
