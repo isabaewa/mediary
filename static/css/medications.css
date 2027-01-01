@@ -165,11 +165,18 @@
 }
 
 .course-selection input {
+    order: 1;
     width: 18px;
     height: 18px;
     margin: 0;
     accent-color: var(--primary, #009b72);
     flex-shrink: 0;
+}
+
+.course-selection input[hidden] {
+    /* Сохраняем место для флажка, чтобы заголовок не переносился при выборе курса. */
+    display: block !important;
+    visibility: hidden;
 }
 
 .medication-card.is-selected {
