@@ -1,17 +1,48 @@
 {% load i18n %}
-<fieldset class="mb-3">
-    <legend>{% translate "Событие" %}</legend>
-    {{ event.non_field_errors }}
-    {% for field in event.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
-    {% if not event.instance.pk %}<div class="mb-3"><label>{{ event.recorded }} {{ event.recorded.label }}</label></div>{% endif %}
-    {% for field in event.visible_fields %}
-        {% if field.name != 'recorded' and field.name != 'DELETE' %}
-        <div class="mb-3">
-            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% include "components/field_errors.html" with field=field %}
-        </div>
+<div data-bowel-row{% if not event.instance.pk and not event.has_changed %} data-bowel-spare{% endif %}>
+    <fieldset class="bowel-event" data-bowel-card>
+        <legend>{% translate "Событие" %}</legend>
+        {{ event.non_field_errors }}
+        {% for field in event.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+        {% if event.instance.pk %}
+            {{ event.recorded.as_hidden }}
+        {% else %}
+            <div data-bowel-fallback><label>{{ event.recorded }} {{ event.recorded.label }}</label></div>
         {% endif %}
-    {% endfor %}
-    {% if event.DELETE %}<label>{{ event.DELETE }} {% translate "Удалить событие" %}</label>{% endif %}
-</fieldset>
+        <div>
+            <label class="form-label" for="{{ event.time.id_for_label }}">{{ event.time.label }}</label>
+            {{ event.time }}
+            {% include 'components/field_errors.html' with field=event.time %}
+        </div>
+        <fieldset class="bristol-field">
+            <legend class="form-label">{{ event.bristol_type.label }}</legend>
+            <div class="bristol-options">
+                {% for option in event.bristol_type %}
+                    <label class="bristol-option{% if option.data.value == '' %} bristol-option-empty{% endif %}">
+                        {{ option.tag }}
+                        {% if option.data.value != '' %}
+                            <span class="bristol-icon bristol-icon--{{ option.data.value }}" aria-hidden="true"></span>
+                        {% endif %}
+                        <span>{{ option.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            {% include 'components/field_errors.html' with field=event.bristol_type %}
+        </fieldset>
+        <div>
+            <label class="form-label" for="{{ event.note.id_for_label }}">{{ event.note.label }}</label>
+            {{ event.note }}
+            {% include 'components/field_errors.html' with field=event.note %}
+        </div>
+        <label class="bowel-delete-fallback btn btn-light btn-sm" data-bowel-fallback>
+            {{ event.DELETE }}
+            <span>{% translate "Удалить событие" %}</span>
+            <span>{% translate "Вернуть событие" %}</span>
+        </label>
+        <button type="button" class="btn btn-light btn-sm bowel-remove" data-bowel-remove hidden>{% translate "Удалить событие" %}</button>
+    </fieldset>
+    <div class="bowel-removed" data-bowel-removed hidden>
+        <span>{% if event.instance.pk %}{% translate "Событие удалится при сохранении" %}{% else %}{% translate "Событие убрано" %}{% endif %}</span>
+        <button type="button" class="btn btn-light btn-sm" data-bowel-undo>{% translate "Вернуть событие" %}</button>
+    </div>
+</div>

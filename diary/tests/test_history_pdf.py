@@ -8,7 +8,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
-from diary.models import HealthEntry, Medication, MedicationIntake, ReportSnapshot
+from diary.models import BodyMeasurement, HealthEntry, Medication, MedicationIntake, ReportSnapshot
 from diary.reports import build_history_pdf
 
 from .base import OwnedTestCase
@@ -44,7 +44,7 @@ class HistoryPdfTests(OwnedTestCase):
         self.entry(self.user, self.today + timedelta(days=1))
         with patch('diary.report_views.build_history_pdf', wraps=build_history_pdf) as build:
             response = self.client.get(self.url, {'kind': 'entries', 'page': 2})
-            records = list(build.call_args.args[1])
+            records = list(build.call_args.args[1]['entries'])
         self.assertEqual(len(records), 23)
         self.assertTrue(all(record.owner_id == self.user.pk for record in records))
         self.assertEqual(response.status_code, 200)
@@ -66,7 +66,7 @@ class HistoryPdfTests(OwnedTestCase):
                     'date_to': self.today,
                 },
             )
-            self.assertEqual(list(build.call_args.args[1]), [wanted])
+            self.assertEqual(list(build.call_args.args[1]['entries']), [wanted])
         self.assertEqual(response.status_code, 200)
 
     def test_invalid_filters_and_empty_results(self):
@@ -104,9 +104,9 @@ class HistoryPdfTests(OwnedTestCase):
             },
         )
         self.assertContains(page, 'Скачать PDF')
-        self.assertIn('q=', page.context['export_url'])
-        self.assertIn('date_from=', page.context['export_url'])
-        self.assertNotIn('page=', page.context['export_url'])
+        self.assertContains(page, 'name="q" value="контроль"')
+        self.assertContains(page, f'name="date_from" value="{self.today.isoformat()}"')
+        self.assertNotContains(page, 'type="hidden" name="page"')
 
     def test_table_layout_and_all_time_override_dates(self):
         old = self.entry(
@@ -127,11 +127,37 @@ class HistoryPdfTests(OwnedTestCase):
                     'date_from': self.today,
                 },
             )
-            self.assertEqual(list(build.call_args.args[1]), [new, old])
+            self.assertEqual(list(build.call_args.args[1]['entries']), [new, old])
             self.assertEqual(build.call_args.args[2]['layout'], 'table')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.content.startswith(b'%PDF-'))
         self.assertEqual(self.client.get(self.url, {'layout': 'unknown'}).status_code, 400)
+
+    def test_combined_pdf_keeps_both_sections_and_respects_measurement_switches(self):
+        entry = self.entry(self.user, self.today)
+        medication = Medication.objects.create(
+            owner=self.user, name='Препарат', dosage='1', as_needed=True
+        )
+        intake = MedicationIntake.objects.create(medication=medication, date=self.today)
+        BodyMeasurement.objects.create(
+            owner=self.user, date=self.today, weight_kg='70', height_cm='170'
+        )
+        with patch('diary.report_views.build_history_pdf', wraps=build_history_pdf) as build:
+            response = self.client.get(
+                self.url, {'kind': 'both', 'include_weight': 'false', 'include_height': 'false'}
+            )
+            _user, sections, filters = build.call_args.args
+        self.assertEqual(list(sections['intakes']), [intake])
+        self.assertEqual(list(sections['entries']), [entry])
+        self.assertEqual(filters['measurement_columns'], [])
+        self.assertEqual(filters['measurements'], [])
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+        report = self.user.report_exports.get()
+        self.assertEqual(
+            (report.kind, report.record_count, report.measurement_count), ('both', 2, 0)
+        )
+        self.assertEqual(report.observations, [])
 
     def test_journal_records_successful_exports_and_is_private(self):
         self.entry(self.user, self.today, note='Проверка', sleep_duration=0, bowel_absent=True)

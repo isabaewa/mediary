@@ -11,7 +11,7 @@
     align-items: start;
 }
 .history-filter-grid .form-label {
-    margin-top: 0;
+    margin: 0 0 8px;
 }
 .history-filter-grid .form-control {
     margin: 0;
@@ -71,10 +71,178 @@
     }
 }
 
-.history-export { margin: 0 0 1rem; }
-.history-export summary { cursor: pointer; }
-.history-export form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.history-filters.card {
+    padding: 20px;
+    margin: 0;
+}
+
+#history-filter-title {
+    margin: 0 0 14px;
+    font-size: 1rem;
+}
 
 .history-export-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+
+.history-reports {
+    margin-block: 16px;
+}
+
+.history-reports h3,
+.history-results-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.history-report-actions,
+.history-results-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.history-report-actions {
+    margin-top: 12px;
+}
+
+.history-results-heading {
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.history-results-heading .list-result-count {
+    margin: 0;
+}
+
+.history-reports-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: var(--green-text);
+    font-size: .85rem;
+    text-decoration: none;
+}
+
+.history-reports-link > span {
+    font-weight: 700;
+}
+
+.history-reports-link:hover {
+    text-decoration: underline;
+}
+
+.history-download {
+    position: relative;
+}
+
+.history-download summary {
+    gap: .55rem;
+    list-style: none;
+}
+
+.history-download summary::-webkit-details-marker {
+    display: none;
+}
+
+.history-download summary::after {
+    content: '';
+    width: .38rem;
+    height: .38rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.history-download[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.history-download-options {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(100% + .35rem);
+    inset-inline-start: 0;
+    inline-size: min(19rem, calc(100vw - 80px));
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .16);
+}
+
+.history-download-options .form-label {
+    margin: 0 0 6px;
+}
+
+.history-download-options .form-select {
+    margin-top: 0;
+}
+
+.history-report-measurements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    min-inline-size: 0;
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+}
+
+.history-report-measurements label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    font-size: .85rem;
+    cursor: pointer;
+}
+
+.history-report-measurements input[type="checkbox"] {
+    display: flex;
+    align-items: center;
+    appearance: none;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 1px solid var(--muted);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.history-report-measurements input[type="checkbox"]::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.history-report-measurements input:checked {
+    justify-content: end;
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.history-report-measurements input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.history-report-formats {
+    display: flex;
+    gap: 8px;
+}
+
+.history-report-formats .btn {
+    flex: 1;
+}
+
 .report-export-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; }
 .report-export-details dd { margin: 0; }

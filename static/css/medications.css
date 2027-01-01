@@ -14,7 +14,7 @@
 .medication-card-top {
     display: flex;
     gap: 12px;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 12px;
 }
@@ -78,11 +78,7 @@
 }
 
 .medication-results-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin: 20px 0 14px;
+    margin: 20px 0 26px;
 }
 
 .medication-results-row .list-result-count {
@@ -111,21 +107,10 @@
     border-radius: 3px;
 }
 
-.course-action[hidden],
-.course-bulk-actions[hidden],
-.course-confirmation[hidden],
-.course-selection input[hidden] {
-    display: none;
-}
-
 .course-bulk-actions {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin-bottom: 16px;
-    padding: 0 0 12px;
-    border-bottom: 1px solid var(--line, #dce5e0);
+    gap: 12px;
 }
 
 #course-selection-count {
@@ -135,25 +120,33 @@
 
 .course-bulk-buttons {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: 16px;
-    margin-left: auto;
+    gap: 8px;
 }
 
 .course-confirmation {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-    margin-bottom: 16px;
-    padding: 16px;
-    background: var(--muted-surface, #eef3f0);
-    border-radius: 12px;
-    font-size: .9rem;
+    box-sizing: border-box;
+    width: min(440px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.course-confirmation::backdrop {
+    background: rgb(15 25 20 / .4);
+}
+
+.course-confirmation h3 {
+    margin: 0;
+    font-size: 1.1rem;
 }
 
 .course-confirmation p {
-    margin: 4px 0 0;
+    margin: 8px 0 20px;
     color: var(--muted, #64748b);
     font-size: .85rem;
 }
@@ -174,6 +167,7 @@
 .course-selection input {
     width: 18px;
     height: 18px;
+    margin: 0;
     accent-color: var(--primary, #009b72);
     flex-shrink: 0;
 }
@@ -183,34 +177,12 @@
     box-shadow: 0 0 0 1px var(--primary, #059669);
 }
 
-@media (max-width: 600px) {
-    .medication-results-row {
-        align-items: baseline;
-    }
-
-    .medication-results-row .course-action {
-        font-size: .8rem;
-        white-space: nowrap;
-    }
-
-    .course-bulk-actions {
-        gap: 8px 14px;
-    }
-
-    .course-bulk-buttons {
-        gap: 14px;
-    }
-
-    .course-confirmation .course-bulk-buttons {
-        margin-left: 0;
-    }
-}
-
-/* Действие относится к активным курсам, а не к заголовку всей страницы. */
 .course-controls {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
-    flex-shrink: 0;
+    min-height: 40px;
+    margin-bottom: 12px;
 }
 
 .course-manage {
@@ -239,10 +211,6 @@
     outline-offset: 3px;
 }
 
-.course-manage[hidden] {
-    display: none;
-}
-
 .medication-group + .medication-group {
     margin-top: 28px;
 }
@@ -260,6 +228,26 @@
     margin-bottom: 12px;
 }
 
+@media (min-width: 651px) {
+    .medication-group details:has(> .course-controls) {
+        position: relative;
+    }
+
+    .medication-group details:has(> .course-controls) > summary {
+        width: fit-content;
+        max-width: calc(100% - 25rem);
+        min-height: 40px;
+        align-content: center;
+    }
+
+    .medication-group .course-controls {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        margin: 0;
+    }
+}
+
 .medication-status.is-active {
     padding: 4px 8px;
     border-radius: 6px;
@@ -271,12 +259,6 @@
     opacity: .4;
 }
 
-.course-controls-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 12px;
-}
-
 .course-select-all {
     display: inline-flex;
     align-items: center;
@@ -286,10 +268,6 @@
     font-size: .85rem;
     cursor: pointer;
     white-space: nowrap;
-}
-
-.course-select-all[hidden] {
-    display: none;
 }
 
 .course-select-all input {
@@ -304,10 +282,24 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
     .course-select-all,
-    .course-manage {
+    .course-manage,
+    .course-bulk-actions button {
         font-size: .8rem;
+    }
+
+    .course-bulk-actions {
+        gap: 8px;
+    }
+
+    #course-selection-count {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 

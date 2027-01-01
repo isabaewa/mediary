@@ -142,7 +142,7 @@ hr {
     background: #b91c1c;
     color: #fff;
 }
-@media (max-width: 720px) {
+@media (max-width: 960px) {
     .header-tools {
         grid-area: 1 / 2;
     }

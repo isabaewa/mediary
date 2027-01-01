@@ -157,7 +157,7 @@ class DiaryPreferencesForm(forms.ModelForm):
 
 
 class BowelEventForm(forms.ModelForm):
-    recorded = forms.BooleanField(required=False, label=_('Отметить событие'))
+    recorded = forms.BooleanField(required=False, label=_('Сохранить событие без подробностей'))
 
     class Meta:
         model = BowelEvent
@@ -166,17 +166,27 @@ class BowelEventForm(forms.ModelForm):
             'time': forms.TimeInput(
                 format='%H:%M', attrs={'type': 'time', 'class': 'form-control'}
             ),
-            'bristol_type': forms.Select(attrs={'class': 'form-select'}),
+            'bristol_type': forms.RadioSelect,
             'note': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial['recorded'] = bool(self.instance.pk)
+        self.fields['bristol_type'].choices = [
+            (1, _('Отдельные твёрдые комочки')),
+            (2, _('Бугристая колбаска')),
+            (3, _('Колбаска с трещинами')),
+            (4, _('Гладкая мягкая колбаска')),
+            (5, _('Мягкие кусочки с чёткими краями')),
+            (6, _('Кашицеобразные кусочки с неровными краями')),
+            (7, _('Водянистый, без твёрдых частиц')),
+            ('', _('Не указано')),
+        ]
 
 
 BowelEventFormSet = forms.inlineformset_factory(
-    HealthEntry, BowelEvent, form=BowelEventForm, extra=2
+    HealthEntry, BowelEvent, form=BowelEventForm, extra=1
 )
 
 
@@ -288,6 +298,7 @@ class HealthEntryForm(forms.ModelForm):
             'bowel_absent',
         ]
         widgets = {
+            'bowel_absent': forms.CheckboxInput(attrs={'role': 'switch'}),
             'sleep_quality': forms.Select(attrs={'class': 'form-select'}),
             'sleep_bedtime': forms.TimeInput(
                 format='%H:%M', attrs={'type': 'time', 'class': 'form-control'}

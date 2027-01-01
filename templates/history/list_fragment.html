@@ -1,10 +1,11 @@
 {% load i18n %}
-<form method="get" class="list-filters history-filters" role="search" aria-label="{% translate "Поиск по истории" %}">
+<nav class="history-tabs" aria-label="{% translate 'Раздел истории' %}">
+    <a href="{{ history_tabs.intakes }}" class="btn btn-sm {% if kind == 'intakes' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'intakes' %}aria-current="page"{% endif %}>{% translate "Приёмы препаратов" %}</a>
+    <a href="{{ history_tabs.entries }}" class="btn btn-sm {% if kind == 'entries' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'entries' %}aria-current="page"{% endif %}>{% translate "Дневник самочувствия" %}</a>
+</nav>
+<form method="get" class="card list-filters history-filters" role="search" aria-labelledby="history-filter-title">
+    <h3 id="history-filter-title">{% translate "Фильтры" %}</h3>
     {{ filter_form.kind }}{{ filter_form.kind.errors }}
-    <div class="history-tabs" aria-label="{% translate "Раздел истории" %}">
-        <a href="{{ history_tabs.intakes }}" class="btn btn-sm {% if kind == 'intakes' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'intakes' %}aria-current="page"{% endif %}>{% translate "Приёмы препаратов" %}</a>
-        <a href="{{ history_tabs.entries }}" class="btn btn-sm {% if kind == 'entries' %}btn-primary{% else %}btn-light{% endif %}" {% if kind == 'entries' %}aria-current="page"{% endif %}>{% translate "Дневник самочувствия" %}</a>
-    </div>
     {% if filter_form.errors %}<p class="filter-error-summary" role="alert">{% translate "Проверьте параметры поиска и периода." %}</p>{% endif %}
     <div class="history-filter-grid">
         <div class="filter-field history-search">
@@ -19,36 +20,44 @@
         </div>
     </div>
 </form>
-<div class="history-export-actions">
-    {% if export_form %}
-    <a href="{{ export_url }}" class="btn btn-light btn-sm" data-pdf-export>{% translate "Скачать PDF" %}</a>
-    <a href="{{ xlsx_export_url }}" class="btn btn-light btn-sm">{% translate "Скачать Excel" %}</a>
-    {% endif %}
-    <a href="{% url 'report_exports' %}" class="btn btn-light btn-sm">{% translate "История отчётов" %}</a>
-</div>
-{% if export_form %}
-<details class="history-export">
-    <summary>{% translate "Настройки отчёта" %}</summary>
-    <form method="get" action="{% url 'history_pdf' %}">
-        <input type="hidden" name="kind" value="{{ kind }}">
-        <input type="hidden" name="q" value="{{ filter_form.q.value|default_if_none:'' }}">
-        <input type="hidden" name="date_from" value="{{ filter_form.date_from.value|default_if_none:'' }}">
-        <input type="hidden" name="date_to" value="{{ filter_form.date_to.value|default_if_none:'' }}">
-        <div class="filter-field">
-            <label for="{{ export_form.layout.id_for_label }}">{% translate "Оформление PDF" %}</label>
-            {{ export_form.layout }}
-        </div>
-        <div class="filter-field">
-            <label for="{{ export_form.period.id_for_label }}">{{ export_form.period.label }}</label>
-            {{ export_form.period }}
-        </div>
-        <button type="submit" class="btn btn-light btn-sm">{% translate "Скачать PDF" %}</button>
-        <button type="submit" class="btn btn-light btn-sm" formaction="{% url 'history_xlsx' %}">{% translate "Скачать Excel" %}</button>
-    </form>
-</details>
-{% endif %}
-{% if not filter_form.errors %}<p class="list-result-count" role="status">{% translate "Найдено:" %} {{ page_obj.paginator.count }}</p>{% endif %}
-<section class="card history-results" aria-label="{% translate "Результаты истории" %}">
+<section class="card history-reports" aria-labelledby="history-reports-title">
+    <h3 id="history-reports-title">{% translate "Отчёты" %}</h3>
+    <div class="history-report-actions">
+        {% if report_kinds %}
+        <details class="history-download" data-dismissable-menu>
+            <summary class="btn btn-primary btn-sm">{% translate "Скачать отчёт" %}</summary>
+            <form class="history-download-options" method="get" action="{% url 'history_pdf' %}">
+                <input type="hidden" name="q" value="{{ filter_form.cleaned_data.q }}">
+                <input type="hidden" name="date_from" value="{{ filter_form.cleaned_data.date_from|date:'Y-m-d' }}">
+                <input type="hidden" name="date_to" value="{{ filter_form.cleaned_data.date_to|date:'Y-m-d' }}">
+                <label class="form-label" for="report-kind">{% translate "Состав отчёта" %}</label>
+                <select class="form-select" id="report-kind" name="kind">
+                    {% for value, label in report_kinds %}
+                    <option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <fieldset class="history-report-measurements">
+                    <legend class="form-label">{% translate "Измерения" %}</legend>
+                    <input type="hidden" name="include_weight" value="false">
+                    <input type="hidden" name="include_height" value="false">
+                    <label><input type="checkbox" role="switch" name="include_weight" value="true"> {% translate "Вес" %}</label>
+                    <label><input type="checkbox" role="switch" name="include_height" value="true"> {% translate "Рост" %}</label>
+                </fieldset>
+                <div class="history-report-formats">
+                    <button class="btn btn-light btn-sm" type="submit" aria-label="{% translate 'Скачать PDF' %}">PDF</button>
+                    <button class="btn btn-light btn-sm" type="submit" formaction="{% url 'history_xlsx' %}" aria-label="{% translate 'Скачать Excel' %}">Excel</button>
+                </div>
+            </form>
+        </details>
+        {% endif %}
+        <a href="{% url 'report_exports' %}" class="history-reports-link">{% translate "История отчётов" %} <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+<section class="card history-results" aria-labelledby="history-results-title">
+    <header class="history-results-heading">
+        <h3 id="history-results-title">{% translate "История" %}</h3>
+        {% if not filter_form.errors %}<p class="list-result-count" role="status">{% translate "Найдено:" %} {{ page_obj.paginator.count }}</p>{% endif %}
+    </header>
     {% if kind == 'entries' %}
         {% for entry in all_entries %}
         <article class="history-record">

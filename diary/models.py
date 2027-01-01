@@ -360,6 +360,7 @@ class ReportExport(models.Model):
     class Kind(models.TextChoices):
         INTAKES = 'intakes', _('Приёмы препаратов')
         ENTRIES = 'entries', _('Дневник самочувствия')
+        BOTH = 'both', _('Приёмы и самочувствие')
 
     class Layout(models.TextChoices):
         DETAILED = 'detailed', _('Подробное')

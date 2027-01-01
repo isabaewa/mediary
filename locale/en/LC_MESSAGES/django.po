@@ -1085,6 +1085,21 @@ msgstr "Symptoms:"
 msgid "Симптомы: %(value1)s"
 msgstr "Symptoms: %(value1)s"
 
+msgid "Отчёты"
+msgstr "Reports"
+
+msgid "Скачать отчёт"
+msgstr "Download report"
+
+msgid "Приёмы и самочувствие"
+msgstr "Dose records and wellbeing"
+
+msgid "приёмы и самочувствие"
+msgstr "dose records and wellbeing"
+
+msgid "За выбранный период измерения не найдены."
+msgstr "No measurements were found for the selected period."
+
 msgid "Скачать PDF"
 msgstr "Download PDF"
 
@@ -1443,20 +1458,50 @@ msgstr "Bristol stool type"
 msgid "Примечания"
 msgstr "Notes"
 
-msgid "Отметить событие"
-msgstr "Record event"
+msgid "Сохранить событие без подробностей"
+msgstr "Save event without details"
 
 msgid "Удалить событие"
 msgstr "Remove event"
 
-msgid "Добавить ещё событие"
-msgstr "Add another event"
+msgid "Добавить событие"
+msgstr "Add event"
 
-msgid "Можно отметить отсутствие стула или добавить одно или несколько событий. Время, тип и примечания необязательны."
-msgstr "Record no bowel movement or add one or more events. Time, type and notes are optional."
+msgid "Вернуть событие"
+msgstr "Restore event"
+
+msgid "Событие удалится при сохранении"
+msgstr "Event will be removed when you save"
+
+msgid "Событие убрано"
+msgstr "Event removed"
+
+msgid "Чтобы отметить отсутствие стула, сначала уберите события этого дня."
+msgstr "Remove the events for this day before marking no bowel movement."
+
+msgid "Отдельные твёрдые комочки"
+msgstr "Separate hard lumps"
+
+msgid "Бугристая колбаска"
+msgstr "Lumpy sausage shape"
+
+msgid "Колбаска с трещинами"
+msgstr "Sausage shape with cracks"
+
+msgid "Гладкая мягкая колбаска"
+msgstr "Smooth, soft sausage shape"
+
+msgid "Мягкие кусочки с чёткими краями"
+msgstr "Soft pieces with clear edges"
+
+msgid "Кашицеобразные кусочки с неровными краями"
+msgstr "Mushy pieces with ragged edges"
+
+msgid "Водянистый, без твёрдых частиц"
+msgstr "Watery, with no solid pieces"
 
 msgid "Снимите отметку об отсутствии стула или удалите события."
-msgstr "Clear the no-bowel-movement checkbox or remove the events."
+msgstr "Turn off no bowel movement or remove the events."
 
 msgid "Проверьте события стула."
 msgstr "Check the bowel events."
@@ -1745,12 +1790,6 @@ msgstr "Report deleted."
 
 msgid "Скачать Excel"
 msgstr "Download Excel"
-
-msgid "Настройки отчёта"
-msgstr "Report options"
-
-msgid "Оформление PDF"
-msgstr "PDF layout"
 
 msgid "Для Excel слишком много строк. Выберите более короткий период."
 msgstr "The workbook has too many rows. Choose a shorter period."

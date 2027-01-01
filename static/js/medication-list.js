@@ -52,10 +52,10 @@
         choices.forEach(input => {
             input.closest('.medication-card').classList.toggle('is-selected', input.checked);
         });
-        confirmation.hidden = true;
     }
 
     function closeSelection() {
+        if (confirmation.open) confirmation.close();
         choices.forEach(input => {
             input.checked = false;
             input.hidden = true;
@@ -67,14 +67,11 @@
         toolbar.hidden = true;
         selectAllLabel.hidden = true;
         opener.hidden = false;
-        opener.setAttribute('aria-expanded', 'false');
-        opener.focus({preventScroll: true});
     }
 
     opener.hidden = false;
     opener.addEventListener('click', () => {
         opener.hidden = true;
-        opener.setAttribute('aria-expanded', 'true');
         toolbar.hidden = false;
         selectAllLabel.hidden = choices.length < 2;
         form.classList.add('is-selecting');
@@ -86,39 +83,42 @@
     selectAll.addEventListener('change', () => {
         choices.forEach(input => { input.checked = selectAll.checked; });
     });
-    form.addEventListener('change', () => {
-        updateSelection();
-        toolbar.hidden = false;
+    form.addEventListener('change', event => {
+        if (event.target === selectAll || choices.includes(event.target)) updateSelection();
     });
-    cancel.addEventListener('click', closeSelection);
+    cancel.addEventListener('click', () => {
+        closeSelection();
+        opener.focus({preventScroll: true});
+    });
     const activeGroup = opener.closest('[data-course-group]');
     activeGroup?.addEventListener('toggle', () => {
         if (!activeGroup.open && form.classList.contains('is-selecting')) {
             closeSelection();
-            activeGroup.querySelector('summary').focus();
+            activeGroup.querySelector('summary').focus({preventScroll: true});
         }
     });
     review.addEventListener('click', () => {
         if (!selectedCount()) return;
         document.getElementById('course-confirmation-title').textContent =
             interpolate(gettext('Завершить курсы (%(count)s)?'), {count: selectedCount()}, true);
-        toolbar.hidden = true;
-        confirmation.hidden = false;
-        submit.focus({preventScroll: true});
+        confirmation.showModal();
     });
-    back.addEventListener('click', () => {
-        confirmation.hidden = true;
-        toolbar.hidden = false;
+    function dismissConfirmation() {
+        confirmation.close();
         review.focus({preventScroll: true});
+    }
+    back.addEventListener('click', dismissConfirmation);
+    confirmation.addEventListener('cancel', event => {
+        event.preventDefault();
+        dismissConfirmation();
     });
     form.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape' || confirmation.open || !form.classList.contains('is-selecting')) return;
         event.preventDefault();
-        if (!confirmation.hidden) back.click();
-        else closeSelection();
+        cancel.click();
     });
     form.addEventListener('submit', event => {
-        if (confirmation.hidden || !selectedCount()) {
+        if (!confirmation.open || !selectedCount()) {
             event.preventDefault();
             return;
         }
@@ -128,17 +128,6 @@
     window.addEventListener('pageshow', () => {
         submit.disabled = false;
         form.removeAttribute('aria-busy');
-        choices.forEach(input => {
-            input.checked = false;
-            input.hidden = true;
-            input.disabled = true;
-        });
-        form.classList.remove('is-selecting');
-        setInactiveCards(false);
-        updateSelection();
-        toolbar.hidden = true;
-        selectAllLabel.hidden = true;
-        opener.hidden = false;
-        opener.setAttribute('aria-expanded', 'false');
+        closeSelection();
     });
 })();

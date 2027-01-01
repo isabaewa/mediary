@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from xlsxwriter import Workbook
 
 from .measurements import daily_weights
+from .models import ReportExport
 from .reports import intake_status
 
 EXCEL_FIRST_DATE = date(1900, 1, 1)
@@ -139,7 +140,7 @@ def intake_rows(intakes):
         )
 
 
-def add_diary_sheets(report, entries, measurements):
+def add_diary_sheets(report, entries):
     report.add_table(
         _('Дневник самочувствия'),
         [
@@ -173,40 +174,27 @@ def add_diary_sheets(report, entries, measurements):
                 for number, event in enumerate(entry.bowel_events.all(), start=1)
             ),
         )
-    report.add_table(
-        _('Измерения'),
-        [(_('Дата'), 16, 'date'), (_('Вес, кг'), 15, 'decimal'), (_('Рост, см'), 15, 'decimal')],
-        (
-            (measurement.date, measurement.weight_kg, measurement.height_cm)
-            for measurement in measurements
-        ),
-    )
 
 
-def add_report_info(report, user, records, filters, weights):
+def add_report_info(report, user, sections, filters, weights):
     sheet = report.workbook.add_worksheet(_('Параметры отчёта'))
     sheet.set_column(0, 0, 26)
     sheet.set_column(1, 1, 48, report.formats['text'])
     now = timezone.localtime(filters['generated_at'])
-    diary_report = filters['kind'] == 'entries'
     metadata = [
         (_('Сформирован'), now.replace(tzinfo=None), 'datetime'),
         (_('Пользователь'), user.get_full_name() or user.get_username(), 'text'),
-        (
-            _('Раздел'),
-            _('Дневник самочувствия') if diary_report else _('Приёмы препаратов'),
-            'text',
-        ),
+        (_('Раздел'), str(ReportExport.Kind(filters['kind']).label), 'text'),
         (_('С даты'), filters['date_from'] or _('с начала истории'), 'date'),
         (_('По дату'), filters['date_to'] or now.date(), 'date'),
         (_('Поиск'), filters['q'], 'text'),
-        (_('Записей'), len(records), None),
+        (_('Записей'), sum(len(records) for records in sections.values()), None),
     ]
     if len(weights) > 1:
         metadata.append(
             (f'{_("Изменение веса")}, {_("кг")}', weights[-1][1] - weights[0][1], 'change')
         )
-    elif diary_report:
+    elif filters['include_weight']:
         note = (
             _('Для графика нужны измерения веса за разные даты.')
             if weights
@@ -218,21 +206,13 @@ def add_report_info(report, user, records, filters, weights):
         sheet.write(row, 1, value, report.formats.get(format_name))
 
 
-def build_history_xlsx(user, records, filters):
-    """Выгрузить тот же раздел и период, что и при формировании PDF."""
+def build_history_xlsx(user, sections, filters):
+    """Выгрузить выбранные разделы и измерения на отдельных листах."""
     output = BytesIO()
     options = {'in_memory': True, 'strings_to_formulas': False, 'strings_to_urls': False}
     with Workbook(output, options) as workbook:
         report = ReportWorkbook(workbook)
-        measurements = filters.get('measurements', ())
-        weights = daily_weights(measurements)
-        if filters['kind'] == 'entries':
-            add_diary_sheets(report, records, measurements)
-            # Для оси дат Excel нужны даты не раньше 1900 года.
-            chart_weights = [(day, weight) for day, weight in weights if day >= EXCEL_FIRST_DATE]
-            if len(chart_weights) > 1:
-                report.add_weight_chart(chart_weights)
-        else:
+        if ReportExport.Kind.INTAKES in sections:
             report.add_table(
                 _('Приёмы препаратов'),
                 [
@@ -245,8 +225,26 @@ def build_history_xlsx(user, records, filters):
                     (_('Статус'), 14, None),
                     (_('Причина'), 36, 'text'),
                 ],
-                intake_rows(records),
+                intake_rows(sections[ReportExport.Kind.INTAKES]),
             )
-        add_report_info(report, user, records, filters, weights)
+        if ReportExport.Kind.ENTRIES in sections:
+            add_diary_sheets(report, sections[ReportExport.Kind.ENTRIES])
+        columns = filters['measurement_columns']
+        measurements = filters['measurements']
+        if columns:
+            report.add_table(
+                _('Измерения'),
+                [(_('Дата'), 16, 'date'), *((label, 15, 'decimal') for _, label in columns)],
+                (
+                    (row.date, *(getattr(row, field) for field, _ in columns))
+                    for row in measurements
+                ),
+            )
+        weights = daily_weights(measurements) if filters['include_weight'] else []
+        # Для оси дат Excel нужны даты не раньше 1900 года.
+        chart_weights = [(day, weight) for day, weight in weights if day >= EXCEL_FIRST_DATE]
+        if len(chart_weights) > 1:
+            report.add_weight_chart(chart_weights)
+        add_report_info(report, user, sections, filters, weights)
         report.add_text_continuations()
     return output.getvalue()
